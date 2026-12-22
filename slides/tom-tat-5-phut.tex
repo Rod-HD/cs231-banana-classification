@@ -1,0 +1,140 @@
+% Slide tóm tắt 5 phút, sau đó chạy demo. Biên dịch trong thư mục slides/: pdflatex tom-tat-5-phut.tex (2 lần)
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{vietnam}
+\usepackage{lmodern}
+\usepackage{array,booktabs,colortbl}
+\usetheme{UIT}
+\title[Nhận diện giống chuối từ ảnh]{Nhận diện giống chuối từ ảnh}
+\subtitle{Đồ án môn CS231.R12: Nhập môn Thị giác máy tính}
+\author{Hoàng Quốc Duy \quad 24520373 \\ Nguyễn Thái Duy \quad 24520390 \\ Nguyễn Anh Khoa \quad 24520819}
+\institute{Giảng viên hướng dẫn: TS. Mai Tiến Dũng}
+\date{}
+\newcommand{\hinh}[2]{\begin{center}\includegraphics[width=\linewidth,height=#1\textheight,keepaspectratio]{#2}\end{center}}
+% Tài liệu tham khảo ở góc dưới bên phải; số [k] theo mục 7.1 của báo cáo
+\newcommand{\tailieu}[1]{\vfill{\raggedleft\scriptsize\color{uitgray}\hypersetup{urlcolor=uitlightblue}Tài liệu: #1\par}}
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+\begin{frame}{Bài toán}
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{itemize}
+\item \textbf{Input:} ảnh màu chụp \textbf{một quả chuối} trên nền trơn
+\item \textbf{Output:} giống chuối và xác suất của 4 lớp:\\ Bangla, Champa, Sabri, Sagor Kola
+\item \textbf{Vì sao chọn:} các giống khác nhau về giá và cách dùng, ở chợ vẫn nhận bằng mắt
+\item Không định vị quả, không phân độ chín, không có lớp ``khác''
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\hinh{0.72}{../results/figures/data_samples.png}
+\end{column}
+\end{columns}
+\tailieu{\mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/2}{[1] Ferdaus và cộng sự (2024), BananaImageBD V2}}}
+\end{frame}
+
+\begin{frame}{Dữ liệu và cách đánh giá}
+\begin{itemize}
+\item \textbf{BananaImageBD V2} (Mendeley Data, CC BY 4.0): 2471 ảnh, 4 giống, lệch lớp (994 so với 444)
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Lớp} & \textbf{Train} & \textbf{Val} & \textbf{Test} & \textbf{Tổng}\\
+\midrule
+Bangla Kola & 311 & 66 & 67 & 444\\
+Champa Kola & 695 & 150 & 149 & 994\\
+Sabri Kola & 356 & 76 & 77 & 509\\
+Sagor Kola & 367 & 79 & 78 & 524\\
+\midrule
+Tổng & 1729 & 371 & 371 & 2471\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Chia 70 / 15 / 15 trên \textbf{ảnh gốc}; không dùng bản tăng cường có sẵn để tránh rò rỉ
+\item Chỉ số chính: \textbf{macro-F1}; chọn cấu hình bằng 5-fold CV (truyền thống) hoặc val (CNN), không chọn bằng test
+\end{itemize}
+\tailieu{\mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/2}{[1] Ferdaus và cộng sự (2024), BananaImageBD V2}} \textbullet{} \mbox{\href{https://scikit-learn.org/1.9/modules/model_evaluation.html\#from-binary-to-multiclass-and-multilabel}{[12] scikit-learn: trung bình macro}} \textbullet{} \mbox{\href{https://ijcai.org/proceedings/1995/0147.pdf\#page=3}{[38] Kohavi (1995), cross-validation, mục 2.2}}}
+\end{frame}
+
+\begin{frame}{Phương pháp: hai hướng}
+\hinh{0.58}{figures/method_overview_cat.png}
+\begin{itemize}\small
+\item Truyền thống: lưới 1925 cấu hình. CNN: LeNet học từ đầu, VGG16 đóng băng (transfer learning)
+\end{itemize}
+\tailieu{\mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{[5] Pass và cộng sự (1996), CCV, tr. 2-3}} \textbullet{} \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{[6] Dalal, Triggs (2005), HOG, mục 3}} \textbullet{} \mbox{\href{https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf}{[8] Cover, Hart (1967), KNN}} \textbullet{} \mbox{\href{https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf\#page=229}{[17] Bishop (2006), PRML, mục 4.3.4}} \textbullet{} \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{[10] Simonyan, Zisserman (2015), VGG, bảng 1}}}
+\end{frame}
+
+\begin{frame}{Kết quả trên test (371 ảnh)}
+\begin{center}\small
+\begin{tabular}{llcc}
+\toprule
+\textbf{Nhóm} & \textbf{Mô hình} & \textbf{Macro-F1} & \textbf{Sai / 371}\\
+\midrule
+Màu & CCV + LogReg & 0.9965 & 1\\
+Cạnh & Roberts + KNN ($k=1$) & 0.9641 & 12\\
+Hình dạng & HOG + LogReg & 0.9899 & 3\\
+\rowcolor{uitbg}\textbf{Ghép} & \textbf{Hist H-S + HOG + LogReg} & \textbf{1.0000} & \textbf{0}\\
+CNN & LeNet (học từ đầu) & 0.9583 & 14\\
+\rowcolor{uitbg}\textbf{CNN} & \textbf{VGG16 (transfer learning)} & \textbf{0.9933} & \textbf{2}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Lưới L1 (CV): ghép màu với HOG hơn từng phần dùng riêng ở 6/6 đặc trưng màu
+\item Khoảng tin cậy 95\% của các mô hình dẫn đầu chồng lên nhau: không xếp hạng trong nhóm này
+\end{itemize}
+\tailieu{\mbox{\href{https://sites.stat.washington.edu/courses/stat527/s13/readings/ann_stat1979.pdf\#page=4}{[25] Efron (1979), bootstrap, mục 2}}}
+\end{frame}
+
+\begin{frame}{Điểm cao chưa chắc học đúng}
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Mô hình} (macro-F1) & \textbf{Test} & \textbf{Nền hoán đổi} & \textbf{Điểm bền}\\
+\midrule
+Ghép H-S + HOG & 1.0000 & \alert{0.4099} & 0.7276\\
+LeNet & 0.9583 & 0.7713 & 0.7961\\
+VGG16 & 0.9933 & 0.6875 & \textbf{0.8971}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item Nền hoán đổi: ghép quả lên nền của ảnh khác lớp
+\item Điểm bền (nhóm tự đặt): trung bình macro-F1 của 6 bộ ảnh biến đổi
+\item Chỉ nhìn \textbf{vùng nền}, các cấu hình truyền thống vẫn đạt 0.93 đến 0.99 (CV): dữ liệu \textbf{thiên lệch theo nền}
+\end{itemize}
+\tailieu{\mbox{\href{https://webspace.science.uu.nl/~telea001/uploads/PAPERS/JGT04/paper.pdf\#page=3}{[11] Telea (2004), inpainting, mục 2}}}
+\end{frame}
+
+\begin{frame}{Kết luận}
+\begin{itemize}
+\item Cấu hình ghép truyền thống đúng \textbf{371 / 371} ảnh test; VGG16 bền nhất khi ảnh bị biến đổi
+\item \textbf{Hạn chế:} dựa một phần vào nền; chia ảnh không tách theo quả; test chỉ 371 ảnh
+\item \textbf{Hướng phát triển:} ảnh ở bối cảnh khác, chia theo quả, thêm lớp ``không thuộc 4 giống''
+\end{itemize}
+\vfill
+{\tiny Có dùng AI (Claude Code, Codex CLI) hỗ trợ; chi tiết ở mục 7.3 báo cáo. Mã nguồn: github.com/Rod-HD/banana-classification\par}
+\end{frame}
+
+\begin{frame}{Demo chương trình}
+\begin{columns}[c]
+\begin{column}{0.38\textwidth}
+\begin{enumerate}
+\item Dự đoán một ảnh
+\item So sánh hai mô hình
+\item Grad-CAM
+\item Thử độ bền: thêm nhiễu
+\end{enumerate}
+{\footnotesize Gradio, mô hình LeNet và cấu hình ghép truyền thống}
+\end{column}
+\begin{column}{0.60\textwidth}
+\hinh{0.7}{../results/figures/demo_screenshot.png}
+\end{column}
+\end{columns}
+\tailieu{\mbox{\href{https://arxiv.org/abs/1906.02569}{[28] Abid và cộng sự (2019), Gradio}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1610.02391\#page=4}{[29] Selvaraju và cộng sự (2017), Grad-CAM, mục 3}}}
+\end{frame}
+\end{document}
