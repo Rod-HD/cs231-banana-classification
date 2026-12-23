@@ -1,5 +1,4 @@
 % Slide trình bày đồ án, Beamer, style UIT. Biên dịch: pdflatex bao-cao-do-an.tex (2 lần), hoặc tải thư mục slides/ lên Overleaf.
-% Bật trang ghi chú thuyết trình: đổi \setbeameroption{hide notes} thành \setbeameroption{show notes}.
 \documentclass[aspectratio=169,10pt]{beamer}
 \usepackage[utf8]{vietnam}
 \usepackage{lmodern}
@@ -9,7 +8,6 @@
 \usetikzlibrary{positioning}
 \usetheme{UIT}
 \AtBeginSection[]{\begin{frame}\vfill\centering{\usebeamerfont{title}\usebeamercolor[fg]{structure}\insertsectionhead}\vfill\end{frame}}
-\ifdefined\shownotes\setbeameroption{show notes}\else\setbeameroption{hide notes}\fi
 \title[Nhận diện giống chuối từ ảnh]{Nhận diện giống chuối từ ảnh}
 \subtitle{Đồ án môn CS231.R12: Nhập môn Thị giác máy tính}
 \author{Hoàng Quốc Duy \quad 24520373 \\ Nguyễn Thái Duy \quad 24520390 \\ Nguyễn Anh Khoa \quad 24520819}
@@ -18,11 +16,9 @@
 \begin{document}
 \begin{frame}[plain]
 \titlepage
-\note{Kính chào thầy và các bạn. Em là Hoàng Quốc Duy, cùng nhóm với hai bạn Nguyễn Thái Duy và Nguyễn Anh Khoa. Hôm nay nhóm em báo cáo đồ án nhận diện giống chuối từ ảnh.}
 \end{frame}
 \begin{frame}{Nội dung báo cáo}\relax
 \tableofcontents
-\note{Bài có năm phần. Phần nào thầy đã dạy thì nhóm em nói nhanh, để dành thời gian cho chỗ nhóm em làm khác.}
 \end{frame}
 
 \section{Lý do, cơ sở thực hiện đề tài}
@@ -45,7 +41,6 @@
 \end{column}
 \end{columns}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.7455/ijfs/7.2.2018.a8}{\color{uitlightblue}[46] Sad và cộng sự (2018), thành phần dinh dưỡng của các giống chuối}} \textbullet{} \mbox{\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11742353/}{\color{uitlightblue}[12] Ferdaus và cộng sự (2025), Data in Brief}}\par}
-\note{Mỗi giống chuối có thành phần dinh dưỡng khác nhau, nên muốn chọn chuối đúng nhu cầu ăn uống hay chế biến thì trước hết phải xác định được giống. Bài toán này cũng hợp với môn học: bốn giống khác nhau cả màu lẫn hình dạng, nên nhóm em so được đặc trưng màu, đặc trưng hình dạng và CNN.}
 \end{frame}
 
 \section{Phát biểu và minh họa bài toán}
@@ -60,7 +55,6 @@
 \textbf{Đầu ra (Output):} mô hình $f$; với ảnh mới $x$, $f$ cho xác suất của bốn giống
 \[ f(x)=(p_1,p_2,p_3,p_4),\qquad p_k\ge 0,\quad \sum_{k=1}^{4}p_k=1 \]
 và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=\arg\max_k p_k$
-\note{Đây là bài toán phân loại ảnh. Từ tập ảnh đã ghi sẵn tên giống, nhóm em học ra mô hình f. Đưa vào ảnh một quả chuối, mô hình trả về bốn xác suất, giống nào cao nhất thì lấy làm kết quả.}
 \end{frame}
 
 \begin{frame}{Phạm vi và giả định}\relax
@@ -77,12 +71,10 @@ và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=
 \item Ảnh ngoài bốn giống \textbf{vẫn bị gán vào một trong bốn lớp}.
 \end{itemize}
 \end{block}
-\note{Nhóm em chỉ làm với bốn giống có trong bộ dữ liệu, mỗi ảnh một quả trên nền trơn. Mô hình luôn trả lời một trong bốn giống, nên nếu đưa vào giống khác hoặc ảnh không phải chuối thì kết quả không có ý nghĩa.}
 \end{frame}
 
 \begin{frame}{Minh họa bài toán}\relax
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{figures/problem_io_cat.png}\end{center}
-\note{Đây là hai ảnh thật chạy qua LeNet. [Chỉ hàng trên] Ảnh này đoán đúng là Bangla, gần như chắc chắn. [Chỉ hàng dưới] Ảnh này đoán đúng là Champa, nhưng vẫn chia một ít xác suất cho Sabri. $|$ Chuyển: Bạn Nguyễn Thái Duy trình bày tổng quan và nhóm phương pháp đầu tiên.}
 \end{frame}
 
 \section{Phương pháp giải quyết}
@@ -93,7 +85,6 @@ và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=
 \item \textbf{Hoàng Quốc Duy:} HOG, Logistic Regression, ghép đặc trưng, chọn mô hình
 \item \textbf{Nguyễn Anh Khoa:} LeNet, VGG16, huấn luyện CNN
 \end{itemize}
-\note{Nhóm em làm theo hai hướng. [Chỉ hàng trên] Hướng truyền thống rút đặc trưng màu và hình dạng rồi đưa vào bộ phân lớp. [Chỉ hàng dưới] Hướng học sâu để CNN tự học đặc trưng. Hai hướng dùng chung cách chia dữ liệu và độ đo. Em bắt đầu với đặc trưng màu.}
 \end{frame}
 
 \begin{frame}{Đặc trưng màu: ý tưởng}\relax
@@ -104,7 +95,6 @@ và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=
 \item CCV tách mỗi màu thành phần nằm trong mảng lớn và phần rời rạc
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}} \textbullet{} \mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{\color{uitlightblue}[5] Pass và cộng sự (1996), CCV, tr. 2-3}}\par}
-\note{Phần của em gồm màu, cạnh, KNN và phân đoạn. Đầu tiên là màu. Histogram thầy đã dạy nên em chỉ nhắc một điểm ở hình thứ hai: xáo trộn các ô của ảnh thì histogram không đổi, tức là nó mất vị trí. CCV giữ lại được một phần, vì nó tách màu nằm thành mảng lớn với màu lốm đốm.}
 \end{frame}
 
 \begin{frame}{Đặc trưng màu: cách nhóm áp dụng}\relax
@@ -129,7 +119,6 @@ và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=
 \item CCV: \textbf{512 màu}, vùng lớn là vùng liền từ \textbf{0.5\%} ảnh trở lên; mức chia chọn bằng kết quả trên dev
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://github.com/opencv/opencv/blob/4.x/modules/imgproc/doc/colors.markdown}{\color{uitlightblue}[24] OpenCV: đổi RGB sang HSV}} \textbullet{} \mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{\color{uitlightblue}[5] Pass và cộng sự (1996), CCV, tr. 2-3}}\par}
-\note{Sơ đồ là các bước tính CCV, đặc trưng màu nhóm em chọn; các đặc trưng bên dưới nhóm em cũng đã thử. Mức chia màu thì nhóm em không lấy sẵn trong bài giảng mà dò lại trên dev. Chia mịn hơn, thành 512 màu, thì kết quả tốt hơn. Nhóm em cũng thêm histogram chỉ có H và S, vì kênh V đổi nhiều khi ảnh sáng tối khác nhau. $|$ Hỏi: Vì sao HSV dùng 8 $\times$ 8 $\times$ 8 bin? Đáp: Đó là số bin của bài giảng. Nhóm dò thêm 4 và 16 bin: 16 bin chỉ hơn 0.0013, chưa tới một độ lệch chuẩn, mà số chiều gấp 8 lần, nên giữ mức 8. (PL 2) $|$ Hỏi: Vì sao bỏ kênh V? Đáp: Nhân kênh V với 0.6 rồi chấm lại, Logistic Regression: histogram HSV từ 0.9913 còn 0.3181, histogram H-S từ 0.9854 còn 0.9587. (PL 36) $|$ Hỏi: Code ở đâu? Đáp: Code: src/features/color.py, các hàm rgb\_hist, hsv\_hist, hs\_hist, color\_moments, dominant\_colors, ccv. Tham số: src/params.py (RGB\_BINS, HSV\_BINS, HS\_BINS, DOMINANT\_K, CCV\_GRID).}
 \end{frame}
 
 \begin{frame}{Đặc trưng cạnh: ý tưởng}\relax
@@ -140,7 +129,6 @@ và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=
 \item Vector cạnh mô tả \textbf{hình dạng}, không chứa màu
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/roberts.htm}{\color{uitlightblue}[29] mặt nạ Roberts, theo HIPR2}} \textbullet{} \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/sobel.htm}{\color{uitlightblue}[31] Sobel, Feldman (1968), theo HIPR2}}\par}
-\note{Đặc trưng màu không biết quả dài hay tròn, nên nhóm em làm thêm đặc trưng cạnh. Trên hình, chỗ sáng là chỗ mức xám đổi mạnh, gồm đường biên quả và các vết thâm. Vì vậy vector cạnh cho biết hình dáng quả, còn màu thì không có.}
 \end{frame}
 
 \begin{frame}{Đặc trưng cạnh: cách nhóm áp dụng}\relax
@@ -164,7 +152,6 @@ và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=
 \item Mỗi toán tử cho một vector cạnh riêng, chạy với cả hai bộ phân lớp
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/roberts.htm}{\color{uitlightblue}[29] mặt nạ Roberts, theo HIPR2}} \textbullet{} \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/sobel.htm}{\color{uitlightblue}[31] Sobel, Feldman (1968), theo HIPR2}}\par}
-\note{Cách tạo vector giống bài giảng: cộng độ lớn gradient theo từng hàng và từng cột, được 512 chiều. Chỗ khác là bài giảng làm ví dụ với Sobel, còn nhóm em thử cả bốn toán tử trên dev rồi mới chọn. Điểm yếu là xoay quả đi thì vector cũng thay đổi. $|$ Hỏi: Vì sao chọn Roberts dù toán tử này nhạy với nhiễu? Đáp: Roberts có macro-F1 dev cao nhất, nhưng chênh với Prewitt và Sobel nhỏ hơn độ lệch chuẩn. Khi cộng nhiễu Gauss vào ảnh thì Roberts giảm nhiều hơn hai toán tử kia; ảnh của bộ dữ liệu ít nhiễu nên nhóm vẫn chọn theo điểm dev. (PL 46) $|$ Hỏi: 512 là kích thước ảnh hay số chiều? Đáp: Ảnh có kích thước 256 $\times$ 256. Số chiều 512 là của feature vector: 256 tổng theo hàng nối với 256 tổng theo cột. $|$ Hỏi: Code ở đâu? Đáp: Code: src/features/edge.py, hàm gradient\_magnitude và edge\_vector. Tham số: src/params.py (EDGE\_OPS).}
 \end{frame}
 
 \begin{frame}{KNN: ý tưởng}\relax
@@ -175,7 +162,6 @@ và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=
 \item Không học tham số; khoảng cách được tính lúc dự đoán
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf}{\color{uitlightblue}[8] Cover, Hart (1967), KNN}}\par}
-\note{KNN thầy đã dạy kỹ nên em nói nhanh. Mỗi chấm là một ảnh train, ngôi sao là ảnh cần đoán. Phóng to ra thì ảnh gần nó nhất là một quả Sabri, nên nó được đoán là Sabri. KNN không học tham số nào, nên kết quả phụ thuộc vào đặc trưng và cách đo khoảng cách.}
 \end{frame}
 
 \begin{frame}{KNN: cách nhóm áp dụng}\relax
@@ -196,7 +182,6 @@ Tìm láng giềng & so với mọi ảnh train \\
 \item \textbf{z-score} đạt 0.9116; vector đơn vị chỉ đạt 0.8498 (Euclidean)
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://scikit-learn.org/1.9/modules/generated/sklearn.neighbors.KNeighborsClassifier.html}{\color{uitlightblue}[11] scikit-learn: KNeighborsClassifier}}\par}
-\note{Bài giảng gợi ý k bằng số lớp cộng một. Nhóm em thử trên dev thì k bằng 1 tốt hơn, đúng như thầy từng nói là thực tế hay gặp. Chỗ khác thứ hai là chuẩn hóa. Đưa về vector đơn vị thì các chiều vẫn lệch thang nhau. z-score đưa từng chiều về cùng thang, nên với đa số đặc trưng của nhóm em nó tốt hơn. $|$ Hỏi: Vì sao z-score mà không đưa về vector đơn vị? Đáp: z-score đưa các chiều về cùng thang; vector đơn vị chỉ chia cả vector cho độ dài của nó nên chiều có giá trị lớn vẫn lấn át. So từng cặp cấu hình KNN chỉ khác cách chuẩn hóa, z-score tốt hơn ở 85.5\% số cặp. Không phải lúc nào cũng vậy: HOG đã chuẩn hóa sẵn theo block, với Euclidean thì vector đơn vị tốt hơn (0.9542 so với 0.9462). (PL 6) $|$ Hỏi: Vì sao k = 1, và khi đó ưu tiên điểm gần có tác dụng gì? Đáp: k = 1 cao nhất ở cả ba đặc trưng đã thử, tăng k thì điểm giảm dần. Khi k = 1 thì hai cách bình chọn cho cùng kết quả. Lưu ý: một quả có thể có nhiều ảnh, nên láng giềng gần nhất có khi là ảnh khác của chính quả đó. (PL 5) $|$ Hỏi: Sao không dùng K-D Tree? Code ở đâu? Đáp: Kết quả giống hệt nhưng chậm hơn khi nhiều chiều: với HOG, đoán 420 ảnh mất 2318 ms so với 76 ms. Code: src/models/traditional.py, hàm make\_clf. Tham số: src/params.py (KNN\_K, KNN\_SCALINGS, KNN\_WEIGHTS). (PL 7)}
 \end{frame}
 
 \begin{frame}{Phân đoạn: ý tưởng}\relax
@@ -207,7 +192,6 @@ Tìm láng giềng & so với mọi ảnh train \\
 \item Vỏ vàng sáng gần bằng nền, nên \textbf{ngưỡng trên ảnh xám cắt mất một phần quả}
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}} \textbullet{} \mbox{\href{https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown}{\color{uitlightblue}[24] OpenCV: ngưỡng cố định, Otsu, thích nghi}}\par}
-\note{Mảng cuối của em là tách quả khỏi nền, nhóm em dùng để kiểm tra mô hình nhìn quả hay nhìn nền. Trên hình, ngưỡng cố định và Otsu trên ảnh xám đều cắt mất một phần quả, vì vỏ chuối vàng sáng gần bằng nền. Cột cuối là cách của nhóm em, mask giữ được gần đủ quả.}
 \end{frame}
 
 \begin{frame}{Phân đoạn: cách nhóm áp dụng}\relax
@@ -228,7 +212,6 @@ Tìm láng giềng & so với mọi ảnh train \\
 \item Mask dùng để kiểm tra mô hình nhìn quả hay nhìn nền; mô hình chốt vẫn học trên toàn ảnh
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}} \textbullet{} \mbox{\href{https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_imgproc/py_morphological_ops/py_morphological_ops.markdown}{\color{uitlightblue}[24] OpenCV: phép mở, đóng}}\par}
-\note{Quả thường nằm giữa ảnh, nên nhóm em lấy màu ở viền ảnh làm màu nền. Sau đó tính khoảng cách màu từ từng điểm ảnh tới màu nền, rồi mới chạy Otsu trên khoảng cách này. Mask lúc này còn vài lỗ nhỏ, nên nhóm em thêm phép đóng và phép mở để nó liền một khối. $|$ Hỏi: Vì sao cần phép đóng và phép mở? Đáp: Sau Otsu, mask còn mảnh vụn và lỗ nhỏ do vết thâm, vết bóng trên vỏ. Phép đóng lấp khe nhỏ, phép mở bỏ chấm vụn; phần tử cấu trúc ellipse 5 $\times$ 5 đủ nhỏ để không làm đổi dáng quả. (PL 8) $|$ Hỏi: Vì sao dùng Lab? Đáp: Khoảng cách Euclidean trong Lab gần với cảm nhận khác màu của mắt hơn trong RGB, nên hợp để đo một điểm ảnh khác màu nền bao nhiêu. $|$ Hỏi: Code ở đâu? Đáp: Code: src/core/segmentation.py, hàm otsu\_color\_distance (ngưỡng), clean (hậu xử lý), banana\_mask (gộp hai bước). Tham số: src/params.py (SEGMENT). $|$ Chuyển: Tiếp theo, bạn Hoàng Quốc Duy trình bày HOG và Logistic Regression.}
 \end{frame}
 
 \begin{frame}{HOG: ý tưởng}\relax
@@ -239,7 +222,6 @@ Tìm láng giềng & so với mọi ảnh train \\
 \item Chuẩn hóa theo block để bớt phụ thuộc độ sáng
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 3}}\par}
-\note{Phần của em gồm HOG, Logistic Regression, ghép đặc trưng và cách chọn mô hình. HOG thầy đã dạy nên em chỉ nhắc ý chính: nó ghi lại hướng của đường viền theo từng vùng ảnh, nên giữ được hình dáng quả chuối. [Chỉ hình bên phải] Các ô nằm trên viền quả có hướng rất rõ, còn ô nền gần như trống. $|$ Hỏi: Chuẩn hóa block giúp tới đâu? Đáp: Khi làm ảnh tối đi, HOG có chuẩn hóa giảm 0.0041 macro-F1, bỏ chuẩn hóa giảm 0.0793. Khi tăng sáng mạnh thì chuẩn hóa không cứu được (giảm 0.2155), vì nhiều điểm ảnh bị cháy sáng nên mất cạnh. (PL 49) $|$ Hỏi: Quả bị che một phần thì sao? Đáp: Che 25\% ảnh, HOG giảm 0.1917, vector cạnh Sobel giảm 0.6169. HOG chia theo ô nên chủ yếu các ô bị che thay đổi. (PL 56)}
 \end{frame}
 
 \begin{frame}{HOG: cách nhóm áp dụng}\relax
@@ -262,7 +244,6 @@ Tìm láng giềng & so với mọi ảnh train \\
 \item \textbf{Nhóm tự cài HOG}, thử 12 bộ tham số: không bộ nào tốt hơn rõ rệt bộ của bài giảng
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}} \textbullet{} \mbox{\href{https://scikit-image.org/docs/stable/api/skimage.feature.html\#skimage.feature.hog}{\color{uitlightblue}[21] scikit-image: skimage.feature.hog}}\par}
-\note{Nhóm em giữ bộ tham số trong bài giảng nên số chiều giống ví dụ thầy đã tính. Chỗ khác là nhóm em tự cài HOG, để tắt được bước chuẩn hóa khi thử nghiệm. Nhóm em có đổi thử kích thước ảnh, kích thước cell và số hướng, nhưng không bộ nào tốt hơn rõ rệt nên vẫn dùng tham số của bài giảng. $|$ Hỏi: Vì sao giữ 64 $\times$ 128, cell 8, 9 hướng? Đáp: Nhóm đã dò kích thước ảnh, cell và số bin. Cell 16 kém hẳn (0.9594 so với 0.9853). Bộ tốt nhất chỉ hơn bộ của bài giảng 0.0009, chưa tới một độ lệch chuẩn, mà vector dài hơn nhiều nên nhóm giữ tham số bài giảng. (PL 84) $|$ Hỏi: Ảnh vuông ép về 64 $\times$ 128 có làm méo quả không? Đáp: Có, nhưng mọi ảnh bị ép giống nhau. Thử ảnh 128 $\times$ 128 thì macro-F1 là 0.9861, so với 0.9853, tức gần như không đổi. (PL 53) $|$ Hỏi: Code ở đâu, có đúng với thư viện không? Đáp: Code: src/features/hog.py, hàm hog\_batch; tham số ở src/params.py, biến HOG. Khi mỗi điểm ảnh chỉ bỏ phiếu vào một bin, kết quả trùng với hàm hog của scikit-image. Bản nhóm dùng chia phiếu cho hai bin gần nhất như bài giảng, chỉ khác là tâm bin ở 10, 30, 50 độ thay vì 0, 20, 40 độ.}
 \end{frame}
 
 \begin{frame}{Logistic Regression: ý tưởng}\relax
@@ -273,7 +254,6 @@ Tìm láng giềng & so với mọi ảnh train \\
 \item Đầu ra là xác suất của từng lớp, chọn lớp có xác suất cao nhất
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf\#page=229}{\color{uitlightblue}[16] Bishop (2006), PRML, mục 4.3.4}}\par}
-\note{Logistic Regression thầy cũng đã dạy. [Chỉ đường đen] Hình vẽ biên giữa Bangla và Champa trên hai đặc trưng màu. Nhóm em dùng thêm nó bên cạnh KNN, vì đặc trưng ít chiều như moment màu thì KNN tốt hơn, còn đặc trưng nhiều chiều như HOG thì Logistic Regression tốt hơn. $|$ Hỏi: Logistic Regression hay KNN tốt hơn? Đáp: Tùy số chiều. Moment màu (9 chiều): KNN 0.9716, Logistic Regression 0.9079. HOG (3780 chiều): KNN 0.9462, Logistic Regression 0.9853. Đo với KNN k = 5 và C = 1. (PL 65)}
 \end{frame}
 
 \begin{frame}{Logistic Regression: cách nhóm áp dụng}\relax
@@ -292,7 +272,6 @@ Hệ số C & thử 0.01, 0.1, 1, 10, 100 \\
 \item Bài giảng có 2 lớp nên dùng sigmoid, nhóm có 4 lớp nên dùng \textbf{softmax}
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://scikit-learn.org/1.9/modules/generated/sklearn.linear_model.LogisticRegression.html}{\color{uitlightblue}[11] scikit-learn: LogisticRegression}} \textbullet{} \mbox{\href{https://scikit-learn.org/1.9/modules/generated/sklearn.preprocessing.StandardScaler.html}{\color{uitlightblue}[11] scikit-learn: StandardScaler}}\par}
-\note{Bài giảng minh họa với hai lớp và hàm sigmoid, còn nhóm em có bốn giống chuối nên dùng softmax. Mỗi chiều được đưa về cùng thang bằng z-score. Trung bình và độ lệch chuẩn chỉ lấy từ phần train của từng fold, để không lộ thông tin của ảnh dùng để chấm. $|$ Hỏi: C là gì? Đáp: C là nghịch đảo của mức phạt trọng số: C nhỏ thì phạt mạnh, trọng số bị ép nhỏ và mô hình đơn giản hơn; C lớn thì mô hình bám dữ liệu train hơn. (PL 80) $|$ Hỏi: Vì sao z-score chỉ tính trên phần train của fold? Đáp: Nếu tính trên cả fold dùng để chấm thì mô hình đã biết trước một phần thông tin của ảnh cần đoán, điểm sẽ cao hơn thực tế. $|$ Hỏi: Code ở đâu? Đáp: Code: src/models/traditional.py, hàm make\_clf; các mức C ở src/params.py, biến LOGREG\_C.}
 \end{frame}
 
 \begin{frame}{Ghép đặc trưng: ý tưởng}\relax
@@ -301,7 +280,6 @@ Hệ số C & thử 0.01, 0.1, 1, 10, 100 \\
 \item Màu không cho biết hình dáng, HOG không cho biết màu: nối hai vector để bù cho nhau
 \item HOG có 3780 chiều, histogram H-S chỉ 64 chiều: nối thẳng thì \textbf{HOG lấn át màu}
 \end{itemize}
-\note{Đặc trưng màu không biết quả cong hay thẳng, HOG không biết quả màu gì, nên nhóm em nối hai vector lại. Nhưng HOG có quá nhiều chiều. [Chỉ cột bên trái của biểu đồ] Nếu nối thẳng, màu chỉ góp khoảng 2 phần trăm vào khoảng cách giữa hai ảnh. Vì vậy phải cân lại hai phần trước khi nối.}
 \end{frame}
 
 \begin{frame}{Ghép đặc trưng: cách nhóm áp dụng}\relax
@@ -323,7 +301,6 @@ Hệ số C & thử 0.01, 0.1, 1, 10, 100 \\
 \item Thử 6 đặc trưng màu $\times$ 5 đặc trưng hình dạng = 30 cặp; so với cách nối thẳng rồi z-score cả vector
 \item Tính cả đặc trưng đơn: 1925 cấu hình
 \end{itemize}
-\note{Nhóm em chuẩn hóa từng phần riêng, chia cho căn bậc hai số chiều của phần đó, rồi mới nối. Nói đơn giản, phần nào dài thì mỗi chiều được tính nhẹ đi, nên màu và HOG góp ngang nhau. Để kiểm tra, nhóm em ghép mọi đặc trưng màu với mọi đặc trưng hình dạng bằng cả hai cách. Tính cả đặc trưng đơn là 1925 cấu hình. $|$ Hỏi: Vì sao chia cho $\surd$d? Đáp: Sau z-score mỗi chiều có phương sai 1, nên phần có d chiều góp khoảng d vào bình phương khoảng cách. Chia cho $\surd$d thì phần nào cũng góp 1. $|$ Hỏi: Có số liệu nào cho thấy cách này tốt hơn không? Đáp: Có. Mỗi cách dùng tham số tốt nhất của nó thì chuẩn hóa từng phần hơn ở 26/30 cặp với Logistic Regression và 26/30 cặp với KNN. (PL 19) $|$ Hỏi: Code ở đâu? Đáp: Code: src/models/traditional.py, lớp BlockScaler; lưới ở src/experiments/quocduy/grid.py.}
 \end{frame}
 
 \begin{frame}{Đánh giá và chọn mô hình}\relax
@@ -342,7 +319,6 @@ Tập test & \textbf{không dùng để chọn}, chỉ để báo cáo \\
 \item Chỉ đổi sang cấu hình mới khi nó hơn quá một độ lệch chuẩn giữa các fold
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://ijcai.org/proceedings/1995/0147.pdf\#page=3}{\color{uitlightblue}[36] Kohavi (1995), cross-validation, mục 2.2}} \textbullet{} \mbox{\href{https://scikit-learn.org/1.9/modules/cross_validation.html\#stratified-k-fold}{\color{uitlightblue}[11] scikit-learn: Stratified K-fold}}\par}
-\note{Với mô hình truyền thống, nhóm em gộp train và val thành dev, chia năm fold và giữ đúng tỉ lệ các giống chuối. Cấu hình có macro-F1 trung bình cao nhất được chọn. Khi thử thêm, cấu hình mới phải hơn quá một độ lệch chuẩn thì nhóm em mới đổi, vì chênh ít hơn có thể chỉ do cách chia fold. Tập test chỉ để báo cáo. $|$ Hỏi: Vì sao cần ngưỡng một độ lệch chuẩn? Đáp: Điểm của 5 fold vốn đã lệch nhau. Chênh lệch nhỏ hơn mức đó có thể chỉ do cách chia fold. Quy tắc này nhóm đặt trước khi chạy các lưới bổ sung. (PL 9) $|$ Hỏi: Sao không chọn theo test cho điểm cao hơn? Đáp: Khi đã dùng test để chọn thì điểm test không còn cho biết mô hình làm tốt tới đâu trên ảnh mới. Mô hình chốt được học lại trên train và val rồi mới chấm test. $|$ Hỏi: Code ở đâu? Đáp: Code: src/core/cv.py, hàm cv\_eval; quy tắc ở src/experiments/chung/grid.py, hàm keep\_or\_replace. $|$ Chuyển: Tiếp theo, bạn Nguyễn Anh Khoa trình bày LeNet và VGG16.}
 \end{frame}
 
 \begin{frame}{LeNet: ý tưởng}\relax
@@ -354,7 +330,6 @@ Tập test & \textbf{không dùng để chọn}, chỉ để báo cáo \\
 \item Các lớp Dense kết hợp đặc trưng rồi cho xác suất của từng lớp
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{\color{uitlightblue}[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}} \textbullet{} \mbox{\href{https://commons.wikimedia.org/wiki/File:LeNet-5_architecture.svg}{\color{uitlightblue}[47] hình: Zhang và cộng sự (2023), Dive into Deep Learning, CC BY-SA 4.0}}\par}
-\note{Em trình bày hai mạng CNN. LeNet thầy đã dạy nên em chỉ nhắc một ý: ở phần màu và HOG, nhóm em tự chọn cách tính đặc trưng, còn ở đây mạng tự học bộ lọc từ ảnh train. [Chỉ hình] Hình là LeNet gốc cho ảnh chữ số. Nhóm em huấn luyện LeNet từ đầu, để làm mốc so với VGG16.}
 \end{frame}
 
 \begin{frame}{LeNet: cách nhóm áp dụng}\relax
@@ -377,7 +352,6 @@ Số tham số & 61 706 & 1 628 216 \\
 \item Ảnh lớn nên lớp Dense đầu chiếm gần hết số tham số
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{\color{uitlightblue}[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}}\par}
-\note{Các lớp Conv và Dense nhóm em giữ như bài giảng. Ảnh vào là ảnh màu, vì bốn giống chuối khác nhau nhiều ở màu vỏ, còn cỡ ảnh thì chọn bằng thực nghiệm. Lớp Conv đầu không đệm, vì sát mép ảnh hầu như chỉ có nền. Do ảnh lớn nên mạng có khoảng 1.6 triệu tham số, gần hết nằm ở lớp Dense đầu tiên. $|$ Hỏi: Vì sao Conv đầu không đệm? Có thử chưa? Đáp: Không đệm thì mỗi cạnh mất 2 điểm ảnh sát mép, hầu như chỉ là nền. Nhóm chưa chạy so sánh có đệm và không đệm. $|$ Hỏi: 1.6 triệu tham số ở đâu ra? Đáp: Sau hai lần Conv và pooling còn 29 $\times$ 29 $\times$ 16 = 13456 giá trị. Lớp Dense 120 có (13456 + 1) $\times$ 120 = 1614840 tham số. Nhóm tính tay từng lớp, khớp với Keras. Code: src/models/cnn/models.py, hàm a\_lenet. (PL 11) $|$ Hỏi: Bài giảng cũng có LeNet cho ảnh màu? Đáp: Có, trang cuối bài CNN có bản nhận ảnh 32 $\times$ 32 $\times$ 3. Bảng này so với ví dụ chính, ảnh chữ số 28 $\times$ 28. Ảnh của nhóm vào ở thang 0-255, lớp Rescaling chia 255.}
 \end{frame}
 
 \begin{frame}{Transfer learning với VGG16: ý tưởng}\relax
@@ -388,7 +362,6 @@ Số tham số & 61 706 & 1 628 216 \\
 \item Chỉ huấn luyện phần phân lớp mới cho bốn giống chuối
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{\color{uitlightblue}[10] Simonyan, Zisserman (2015), VGG, bảng 1}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1411.1792\#page=2}{\color{uitlightblue}[38] Yosinski và cộng sự (2014), transfer learning, mục 1}}\par}
-\note{Mạng thứ hai là VGG16, dùng theo transfer learning như thầy đã dạy. Phần tích chập đã học trên ImageNet được giữ nguyên, nhóm em chỉ thay và huấn luyện phần phân lớp. Nhóm em chọn cách này vì tập train chỉ khoảng 1700 ảnh, quá ít để học cả mạng từ đầu.}
 \end{frame}
 
 \begin{frame}{VGG16: cách nhóm áp dụng}\relax
@@ -416,7 +389,6 @@ Số tham số & 61 706 & 1 628 216 \\
 \item \textbf{Đặc trưng của phần đóng băng chỉ tính một lần rồi lưu lại}, nên huấn luyện nhanh
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{\color{uitlightblue}[10] Simonyan, Zisserman (2015), VGG, bảng 1}} \textbullet{} \mbox{\href{https://keras.io/api/applications/vgg/vgg_preprocessing/}{\color{uitlightblue}[20] Keras: tiền xử lý VGG16}}\par}
-\note{Phần phân lớp nhóm em lấy đúng ví dụ trong bài giảng. Ảnh vào phải xử lý giống lúc VGG16 học trên ImageNet, nên nhóm em trừ trung bình từng kênh và không chia 255. Chỗ khác bài giảng là nhóm em tính đặc trưng của phần đóng băng một lần rồi lưu lại, vì phần này không đổi. $|$ Hỏi: Vì sao trừ trung bình mà không chia 255? Đáp: VGG16 được huấn luyện trên ImageNet với ảnh đã trừ trung bình từng kênh, thứ tự kênh BGR. Đưa ảnh khác thang vào thì đặc trưng rút ra không còn đúng. $|$ Hỏi: Tính đặc trưng một lần có làm sai kết quả không? Đáp: Không. Phần tích chập đóng băng và ảnh train không bị biến đổi giữa các epoch, nên đặc trưng của mỗi ảnh luôn như nhau. $|$ Hỏi: Code ở đâu? Đáp: Code: src/models/cnn/models.py, hàm vgg16\_features và a\_vgg16\_head; lưu đặc trưng: src/models/cnn/train.py, hàm backbone\_features.}
 \end{frame}
 
 \begin{frame}{Huấn luyện CNN: cấu hình khảo sát và cấu hình chọn}\relax
@@ -439,7 +411,6 @@ Dừng sớm & -- & sau 10 epoch & sau 8 epoch \\
 \item Không tăng cường dữ liệu: hai mạng học trên đúng tập ảnh gốc như các mô hình truyền thống
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1412.6980\#page=2}{\color{uitlightblue}[17] Kingma, Ba (2015), Adam, thuật toán 1}} \textbullet{} \mbox{\href{https://link.springer.com/chapter/10.1007/3-540-49430-8_3}{\color{uitlightblue}[42] Prechelt (1998), dừng sớm}}\par}
-\note{Cột giữa là các giá trị nhóm em đã thử, hai cột bên phải là giá trị được chọn, em trình bày ở phần sau. Dừng sớm thầy đã dạy với loss trên val, nhóm em đổi sang macro-F1 cho thống nhất với cách chọn mô hình. Nhóm em không tăng cường dữ liệu. SGD dùng momentum 0.9, nhóm em không dò. $|$ Hỏi: Vì sao lr, lô, bộ tối ưu là các giá trị này? Đáp: Chọn bằng thực nghiệm trên val, trung bình 3 seed: ba trang chọn cấu hình của LeNet và VGG16; bảng đầy đủ ở phụ lục. (PL 91) $|$ Hỏi: Momentum của SGD chọn thế nào? Đáp: Dùng giá trị thường gặp là 0.9, không dò. $|$ Hỏi: Dừng sớm cụ thể thế nào? Code ở đâu? Đáp: Dừng khi macro-F1 trên val không tăng sau 10 epoch (LeNet) hoặc 8 epoch (VGG16), giữ trọng số của epoch có macro-F1 trên val cao nhất. Code: src/models/cnn/train.py, lớp F1Checkpoint; tham số: src/params.py, CNN\_TRAIN và CNN\_FINAL. $|$ Chuyển: Tiếp theo, bạn Hoàng Quốc Duy tóm tắt điểm khác nhau giữa các phương pháp.}
 \end{frame}
 
 \begin{frame}{Điểm khác biệt giữa các phương pháp}\relax
@@ -457,7 +428,6 @@ VGG16 đóng băng & học sẵn trên ImageNet & có & phần đầu mới \\
 \begin{itemize}\small
 \item \textbf{Màu và HOG bù nhau:} màu bỏ vị trí, HOG không biết màu
 \end{itemize}
-\note{Các phương pháp khác nhau nhất ở chỗ đặc trưng từ đâu ra. Màu, cạnh và HOG do người thiết kế, chỉ có bộ phân lớp phải học. LeNet phải học cả mạng nên cần nhiều ảnh nhất. [Chỉ cột Giữ vị trí] Màu bỏ hết vị trí, HOG giữ vị trí nhưng không biết màu, nên nhóm em ghép hai thứ lại. $|$ Chuyển: Bạn Nguyễn Thái Duy trình bày dữ liệu, độ đo và phần thực nghiệm đầu tiên.}
 \end{frame}
 
 \section{Thực nghiệm}
@@ -476,7 +446,6 @@ VGG16 đóng băng & học sẵn trên ImageNet & có & phần đầu mới \\
 \end{column}
 \end{columns}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/2}{\color{uitlightblue}[1] Ferdaus và cộng sự (2024), BananaImageBD V2}} \textbullet{} \mbox{\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11742353/}{\color{uitlightblue}[12] Ferdaus và cộng sự (2025), Data in Brief}}\par}
-\note{Nhóm em dùng bộ BananaImageBD, bản hai, mỗi ảnh là một quả chuối đặt trên giấy trắng. Tác giả có kèm một bản đã tăng cường, nhưng nếu lấy bản đó rồi mới chia thì bản biến đổi của ảnh test lọt vào train, điểm cao nhưng là điểm ảo. Vì vậy nhóm em chỉ dùng ảnh gốc. $|$ Hỏi: Vì sao dùng Version 2 mà không Version 1? Đáp: Nhóm thêm 41 ảnh chỉ có ở Version 1 (đều là Champa) vào phần huấn luyện của 4 cấu hình truyền thống đã chốt. Macro-F1 5-fold không tăng ở cấu hình nào, mức giảm nhỏ hơn độ lệch chuẩn giữa các fold. Version 2 là bản tác giả cập nhật sau. (PL 17) $|$ Hỏi: Vì sao không tăng cường dữ liệu? Đáp: Bản tăng cường sẵn của tác giả trộn ảnh gốc với bản biến đổi của nó; chia sau khi tăng cường thì bản biến đổi của ảnh test lọt vào train. Nhóm cũng không tự tăng cường khi huấn luyện, để mọi mô hình học trên cùng một tập ảnh và giữ đúng cách huấn luyện trong bài giảng. $|$ Hỏi: Đo rò rỉ dữ liệu như thế nào? Đáp: Cùng histogram HSV + KNN, chia 80/20 năm lần. Tăng cường rồi mới chia: accuracy 0.9992; chia rồi mới tăng cường train: 0.9776. Với HOG thì hai cách gần như bằng nhau. Code: src/experiments/chung/data\_leakage.py. (PL 31)}
 \end{frame}
 
 \begin{frame}{Bộ dữ liệu: chia train / val / test}\relax
@@ -496,7 +465,6 @@ Tổng & 1729 & 371 & 371 & 2471 \\
 \item Truyền thống chọn cấu hình bằng 5-fold trên dev (train + val); CNN chọn trên val
 \item \textbf{Test không dùng để chọn cấu hình}
 \end{itemize}
-\note{Nhóm em chia một lần rồi giữ cố định. Tập test chỉ để chấm, không dùng để chọn cấu hình. Mô hình truyền thống học nhanh nên chọn bằng năm fold, CNN học lâu hơn nên chọn trên một tập val cố định. $|$ Hỏi: Vì sao tỉ lệ 70 / 15 / 15 và 5 fold? Đáp: Val và test mỗi phần 371 ảnh, lớp ít nhất vẫn có 66 ảnh. 5 fold cho thêm độ lệch chuẩn để biết chênh lệch có đáng kể không. Code: src/experiments/chung/split\_data.py, hàm make\_splits; tham số ở src/params.py. $|$ Hỏi: Mỗi quả chụp nhiều mặt, có tách theo quả không? Đáp: Không, bộ dữ liệu không ghi ảnh nào cùng một quả nên nhóm không tách được. Bỏ các ảnh test gần trùng với ảnh khác (đo bằng pHash) thì mô hình ghép vẫn đúng hết, nhưng cách đo này bỏ sót cùng một quả chụp mặt khác, nên nhóm ghi đây là hạn chế.}
 \end{frame}
 
 \begin{frame}{Độ đo đánh giá}\relax
@@ -517,7 +485,6 @@ F1 của lớp k & F1 = 2PR / (P + R) & trung bình điều hòa của P và R \
 \item Ma trận nhầm lẫn cho biết giống nào bị đoán thành giống nào
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://scikit-learn.org/1.9/modules/model_evaluation.html\#from-binary-to-multiclass-and-multilabel}{\color{uitlightblue}[11] scikit-learn: trung bình macro}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1911.03347\#page=1}{\color{uitlightblue}[45] Opitz, Burst (2019), hai công thức macro-F1, tr. 1-2}}\par}
-\note{Độ đo thì thầy đã dạy, em chỉ nói vì sao chọn macro-F1. Champa nhiều ảnh gấp hơn hai lần Bangla, nên mô hình lúc nào cũng đoán Champa vẫn có accuracy khoảng bốn mươi phần trăm. Macro-F1 tính riêng từng giống rồi mới lấy trung bình, nên lộ ra lỗi này. $|$ Hỏi: Macro-F1 tính bằng công thức nào? Đáp: Tính F1 từng lớp rồi lấy trung bình cộng (như scikit-learn), không phải lấy F1 của precision trung bình và recall trung bình. (PL 16)}
 \end{frame}
 
 \begin{frame}{Màu và cạnh: chọn cấu hình trên dev}\relax
@@ -538,7 +505,6 @@ Cạnh Roberts & 512 & \textbf{0.9550} & 0.9309 \\
 \item Đặc trưng màu cao hơn với Logistic Regression, vector cạnh cao hơn với KNN
 \item Roberts hơn Sobel chưa tới một độ lệch chuẩn, chưa đủ để nói toán tử nào tốt hơn
 \end{itemize}
-\note{Với màu, tăng số bin của histogram HSV gần như không giúp gì. CCV với mức chia như bài giảng còn kém histogram, nhưng chia mịn hơn thì nó lên cao nhất, nên nhóm em chọn CCV. Với cạnh, Roberts cao nhất nhưng chỉ hơn Sobel rất ít, nên em không dám nói Roberts tốt hơn. $|$ Hỏi: Vì sao chọn CCV mà không giữ histogram HSV? Đáp: Nhóm đặt quy tắc trước khi chạy: chỉ thay khi cấu hình mới hơn quá một độ lệch chuẩn. CCV hơn 0.0054, độ lệch chuẩn là 0.0051, nên thay. Chênh này chỉ vừa vượt ngưỡng. (PL 4) $|$ Hỏi: Sao cạnh dùng KNN còn màu dùng Logistic Regression? Đáp: Mỗi đặc trưng đều chạy cả hai bộ phân lớp rồi lấy cái cao hơn trên dev. Cạnh Roberts: KNN 0.9550 $\pm$ 0.0147, Logistic Regression 0.9309 $\pm$ 0.0086. (PL 1) $|$ Hỏi: Code ở đâu? Đáp: Code: src/experiments/thaiduy/color\_grid.py và edge\_grid.py (lưới chính), src/experiments/thaiduy/grid.py, hàm luoi\_so\_bin và luoi\_ccv (dò số bin, dò CCV).}
 \end{frame}
 
 \begin{frame}{Đặc trưng màu: đánh giá trên test và phân tích lỗi}\relax
@@ -555,7 +521,6 @@ Cạnh Roberts & 512 & \textbf{0.9550} & 0.9309 \\
 \begin{center}\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../results/figures/errors_trad_color.png}\end{center}
 \end{column}
 \end{columns}
-\note{Trên test, mô hình màu chỉ sai một ảnh trong 371 ảnh. Đó là quả Sagor này, bị đoán thành Bangla. CCV chỉ dựa vào màu nên không dùng được dáng quả. Các mô hình nhìn hình dạng như HOG thì đoán đúng ảnh này. $|$ Hỏi: Mô hình có chắc chắn với ảnh sai này không? Đáp: Xác suất của lớp Bangla là 0.88, tức là khá chắc mà vẫn sai. $|$ Hỏi: Chỉ sai 1 ảnh, có phải mô hình quá tốt không? Đáp: Bộ dữ liệu này dễ: mỗi giống chụp trên nền gần giống nhau, và đặc trưng màu tính cả nền. Trang nhìn quả hay nhìn nền nói rõ hạn chế này.}
 \end{frame}
 
 \begin{frame}{Đặc trưng cạnh: đánh giá trên test và phân tích lỗi}\relax
@@ -571,7 +536,6 @@ Cạnh Roberts & 512 & \textbf{0.9550} & 0.9309 \\
 \begin{center}\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../results/figures/errors_trad_edge.png}\end{center}
 \end{column}
 \end{columns}
-\note{Mô hình cạnh sai 12 ảnh, phần lớn là quả Sagor bị đoán thành Bangla hoặc Champa. Nhìn các ảnh này, mỗi quả nằm một hướng, mà vector cạnh cộng theo hàng và cột nên phụ thuộc hướng đặt quả. Nó cũng không biết màu vỏ. Theo em, đó là hai lý do khiến nó kém mô hình màu. $|$ Hỏi: Vì sao hình không ghi xác suất? Đáp: KNN với k = 1 chỉ lấy nhãn của một láng giềng nên xác suất luôn bằng 1, không cho biết mô hình chắc hay không. $|$ Hỏi: Vì sao vector cạnh phụ thuộc hướng đặt quả? Đáp: Mỗi chiều là tổng độ lớn gradient trên một hàng hoặc một cột. Xoay quả thì các biên rơi vào hàng, cột khác, nên vector đổi dù vẫn là quả đó.}
 \end{frame}
 
 \begin{frame}{Phân đoạn: so các cách tách nền}\relax
@@ -592,7 +556,6 @@ Otsu, khoảng cách màu & 2.5 & 1.0\% \\
 \begin{itemize}\small
 \item Hình: ảnh gốc, rồi mask theo thứ tự trong bảng
 \end{itemize}
-\note{Bộ dữ liệu không có mask chuẩn, nên nhóm em đo gián tiếp: mask của một quả chuối nên là một mảng liền, ít lỗ. Hình dưới là một quả Sagor. Các cách trên ảnh xám và cả k-means đều khoét lỗ giữa quả, còn Otsu trên khoảng cách màu thì gần như không. Thêm hậu xử lý thì mask còn đúng một mảnh. $|$ Hỏi: Ít mảnh, ít lỗ thì đã chắc là mask đúng chưa? Đáp: Chưa chắc. Hai chỉ số này chỉ cho biết mask có liền hay không; bộ dữ liệu không có mask chuẩn nên nhóm xem thêm bằng mắt. Mask có thể dính một phần bóng đổ cạnh quả. $|$ Hỏi: Sao k-means cũng dùng màu mà kém hơn? Đáp: k-means gom điểm ảnh thành 2 cụm; phần vỏ bóng sáng gần màu nền có thể rơi vào cụm nền và tạo lỗ. Otsu trên khoảng cách so từng điểm ảnh với màu nền đo ở viền ảnh. (PL 8) $|$ Hỏi: Code ở đâu? Đáp: Code: src/experiments/thaiduy/segment.py, hàm tach\_nen; các cách tách nền ở src/core/segmentation.py.}
 \end{frame}
 
 \begin{frame}{Mô hình nhìn quả hay nhìn nền?}\relax
@@ -610,7 +573,6 @@ HOG & 0.9861 & 0.8844 & 0.9679 \\
 \item \textbf{Chỉ thấy bốn góc ảnh vẫn đoán đúng phần lớn}: mỗi giống có nền chụp riêng
 \item Hạn chế: ảnh chụp trên nền khác có thể bị đoán sai nhiều hơn
 \end{itemize}
-\note{Ở đây nhóm em giữ cấu hình, chỉ đổi vùng ảnh cho mô hình học. Khi chỉ thấy bốn góc ảnh, gần như toàn nền, HOG vẫn đạt khoảng 0.97, cao hơn cả khi chỉ thấy quả. Nghĩa là mỗi giống được chụp trên nền khá riêng, và mô hình có dựa vào nền. Theo em đây là hạn chế lớn nhất của bộ dữ liệu. $|$ Hỏi: Tạo ảnh chỉ vùng chuối thế nào? Bốn góc có dính quả không? Đáp: Dùng mask ở trang trước: histogram chỉ đếm điểm ảnh trong mask; với HOG thì phần nền được tô một màu trung vị. Bốn góc ghép lại thành ảnh 128 $\times$ 128, trung bình 2.5\% điểm ảnh ở góc có thể dính quả, như góc của ảnh Sagor trong hình. $|$ Hỏi: Vậy sao không tách nền rồi mới phân loại? Đáp: Nhóm có thử. Tô phẳng nền, chọn lại đặc trưng và bộ phân lớp thì tốt nhất đạt 0.9928 $\pm$ 0.0029, ảnh gốc đạt 0.9964 $\pm$ 0.0031, nên theo điểm dev nhóm giữ ảnh gốc. Điểm cao này có phần nhờ nền. (PL 85) $|$ Hỏi: Sao dùng histogram HSV mà không dùng CCV đã chọn? Code ở đâu? Đáp: Thực nghiệm này chạy trước khi dò CCV. CCV cũng tính trên cả ảnh nên cũng có thể dựa vào nền. Code: src/experiments/thaiduy/segment.py, hàm thien\_lech\_nen. $|$ Chuyển: Mời bạn Hoàng Quốc Duy trình bày kết quả HOG và ghép đặc trưng.}
 \end{frame}
 
 \begin{frame}{HOG: chọn cấu hình trên dev}\relax
@@ -630,7 +592,6 @@ KNN tốt nhất & k = 1, Manhattan & 0.9831 \\
 \item Phương án chọn: Logistic Regression, C = 0.1
 \item Các dòng khác kém chưa tới một độ lệch chuẩn, nên kết quả ít phụ thuộc vào C
 \end{itemize}
-\note{Sang thực nghiệm của em, đầu tiên là HOG. [Chỉ dòng in đậm] Cao nhất là Logistic Regression, macro-F1 trên dev đạt 0.9861. Các mức C khác và KNN chỉ kém một chút, chưa vượt mức dao động giữa các fold, nên em không nói dòng này hơn hẳn. Còn so với các vector cạnh của bạn Thái Duy thì HOG tốt hơn rõ. $|$ Hỏi: Vì sao chọn C = 0.1 khi các mức gần như ngang nhau? Đáp: Vì macro-F1 trung bình cao nhất, đúng tiêu chí đã đặt ra. Nhóm không nói nó hơn hẳn các mức khác. (PL 80) $|$ Hỏi: Có thử tham số HOG khác không? Đáp: Có, dò kích thước ảnh, cell và số bin. Bộ tốt nhất đạt 0.9871, hơn chưa tới một độ lệch chuẩn nên giữ. (PL 84)}
 \end{frame}
 
 \begin{frame}{Ghép đặc trưng: chọn cấu hình trên dev}\relax
@@ -650,7 +611,6 @@ Hist H-S & 0.9861 & 0.9854 \\
 \item Ghép HOG giúp cả 6 đặc trưng màu; ghép vector cạnh chỉ giúp 3
 \item Chuẩn hóa từng phần tốt hơn nối thẳng ở 26 trong 30 cặp
 \end{itemize}
-\note{[Chỉ dòng đầu] Tốt nhất là histogram H-S ghép với HOG, macro-F1 trên dev đạt 0.9964. Đặc trưng màu nào ghép thêm HOG cũng tốt lên, còn ghép với vector cạnh thì chỉ một nửa tốt lên. Có vài cấu hình khác bám rất sát, nên em không nói đây là lựa chọn duy nhất đúng. $|$ Hỏi: C = 100 là mức lớn nhất đã thử, sao không tăng nữa? Đáp: Nhóm đã tăng: C = 1000 đạt 0.9940, C = 10000 đạt 0.9951, đều không hơn C = 100 (0.9964). Vector đã bị chia cho $\surd$d nên cần C lớn hơn bình thường. (PL 80) $|$ Hỏi: Cấu hình này có hơn hẳn các cấu hình khác không? Đáp: Không. Có 8 cấu hình khác nằm trong một độ lệch chuẩn. Mô hình màu dùng CCV sau khi dò thêm tham số cũng đạt 0.9967, coi như ngang. (PL 4) $|$ Hỏi: Vì sao không ghép cả màu, cạnh và HOG? Đáp: Đã thử, bộ ba tốt nhất đạt 0.9963, không hơn cặp đã chọn. (PL 83)}
 \end{frame}
 
 \begin{frame}{Chọn theo accuracy hay macro-F1?}\relax
@@ -670,7 +630,6 @@ Histogram H-S + HOG & 0.9967 & 0.9964 & 0.9947 (Bangla) \\
 \item Nhóm \textbf{chọn theo macro-F1}, xem thêm recall của lớp thấp nhất
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1016/j.ipm.2009.03.002}{\color{uitlightblue}[37] Sokolova, Lapalme (2009), độ đo phân lớp}}\par}
-\note{Giống Champa nhiều ảnh nhất, nên em kiểm tra xem accuracy có đáng tin không. [Chỉ hàng đầu] Ở đây ảnh nào cũng đoán là Champa, mà accuracy vẫn được khoảng 40 phần trăm. [Chỉ hàng hai] Hàng này nhìn accuracy thì ổn, nhưng gần một nửa số ảnh Sagor bị đoán sai. Macro-F1 tính các giống ngang nhau nên lộ ra chuyện đó, vì vậy nhóm em chọn theo nó. $|$ Hỏi: Vì sao không cân bằng lại lớp? Đáp: Vì chưa cần: mô hình ghép không dùng trọng số lớp mà recall thấp nhất vẫn là 0.9947. (PL 67) $|$ Hỏi: Vì sao dòng đầu có recall 0? Đáp: Ba lớp còn lại không ảnh nào được đoán đúng nên recall và F1 của chúng đều bằng 0, kéo macro-F1 xuống 0.1435. $|$ Hỏi: Code ở đâu? Đáp: Code: src/experiments/quocduy/imbalance.py, hàm lech\_lop.}
 \end{frame}
 
 \begin{frame}{HOG: đánh giá trên test và phân tích lỗi}\relax
@@ -687,7 +646,6 @@ Histogram H-S + HOG & 0.9967 & 0.9964 & 0.9947 (Bangla) \\
 \begin{center}\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../results/figures/errors_trad_hog.png}\end{center}
 \end{column}
 \end{columns}
-\note{Trên test, HOG chỉ sai 3 ảnh. [Chỉ ảnh bên trái] Ảnh Sabri này bị đoán thành Sagor, và hơn một nửa số mô hình cũng sai. [Chỉ hai ảnh còn lại] Hai ảnh kia lẫn giữa Sagor và Bangla. Cả ba quả đều có nhiều vết đen. HOG chỉ nhìn ảnh xám, nên em đoán mép các vết đen bị tính như cạnh và làm nhiễu hình dáng quả. $|$ Hỏi: Sao biết lỗi là do vết đen? Đáp: Nhóm chỉ quan sát trên ba ảnh sai, chưa làm thí nghiệm riêng, nên đây là phỏng đoán. Cơ sở là HOG tính trên ảnh xám, mép vết đen cũng cho gradient lớn. $|$ Hỏi: Vì sao Sagor và Bangla hay lẫn? Đáp: Cộng cả 6 mô hình, Sagor bị đoán thành Bangla là kiểu nhầm nhiều nhất trên test. Với HOG, xác suất của hai ảnh này thấp hơn ảnh Sabri, tức mô hình còn phân vân. (PL 27)}
 \end{frame}
 
 \begin{frame}{Ghép đặc trưng: đánh giá trên test và phân tích lỗi}\relax
@@ -704,7 +662,6 @@ Histogram H-S + HOG & 0.9967 & 0.9964 & 0.9947 (Bangla) \\
 \begin{center}\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../results/figures/errors_trad_fusion.png}\end{center}
 \end{column}
 \end{columns}
-\note{Mô hình ghép đúng hết ảnh test. Em không coi đây là hoàn hảo, vì tập test nhỏ và cùng bộ dữ liệu với ảnh train. [Chỉ hình] Để phân tích lỗi, em lấy 7 ảnh bị sai khi chấm trên dev, hay gặp nhất là Champa thành Sagor. Có quả gần như đen nên màu không còn giúp được, có ảnh nền trắng xóa khác hẳn. $|$ Hỏi: Đúng hết test thì có đáng nghi không? Đáp: Điểm trên dev cũng rất cao (0.9964) nên không bất thường. Nhưng test chỉ có 371 ảnh, cùng bộ dữ liệu với train, nên không kết luận được là mô hình không bao giờ sai. $|$ Hỏi: Ảnh sai khi chấm 5-fold trên dev nghĩa là gì? Đáp: Mỗi ảnh dev được đoán bởi mô hình của fold không học ảnh đó, nên các lỗi này là lỗi trên ảnh mô hình chưa thấy. (PL 30) $|$ Chuyển: Tiếp theo, bạn Nguyễn Anh Khoa trình bày thực nghiệm của LeNet và VGG16.}
 \end{frame}
 
 \begin{frame}{LeNet: chọn ảnh vào và learning rate}\relax
@@ -722,7 +679,6 @@ Histogram H-S + HOG & 0.9967 & 0.9964 & 0.9947 (Bangla) \\
 \item Chọn ảnh 128 $\times$ 128, lr 1e-3; hai cỡ ảnh còn lại gần như ngang
 \item Với lr 1e-2, có seed mạng đoán mọi ảnh vào cùng một lớp
 \end{itemize}
-\note{Nhóm em đã thử ba cỡ ảnh và ba mức learning rate, mỗi cấu hình chạy ba seed rồi lấy trung bình trên val. Kết quả là learning rate ảnh hưởng nhiều hơn cỡ ảnh. Ở mức một phần trăm, có lần mạng đoán mọi ảnh vào cùng một lớp. Ở mức một phần nghìn, ba cỡ ảnh gần như ngang nhau, nhóm em chọn cấu hình cao nhất là ảnh 128. $|$ Hỏi: Ba cỡ ảnh gần ngang nhau, sao vẫn lấy 128? Đáp: Nhóm theo một quy tắc chung: lấy cấu hình có trung bình 3 seed cao nhất trên val. Chênh lệch nhỏ hơn dao động giữa các seed nên không nói ảnh 128 tốt hơn hẳn. (PL 89) $|$ Hỏi: Quy tắc chọn có đặt trước khi chạy không? Đáp: Không, quy tắc cho CNN đặt sau khi đã xem kết quả lưới, nên có thể lạc quan hơn một quy tắc ghi trước. Đây là hạn chế. Test không dùng để chọn. $|$ Hỏi: Vì sao chạy 3 seed? Đáp: Vì một lần chạy dao động mạnh: ảnh 128, lr 1e-2, một seed đạt 0.8839, hai seed kia chỉ đoán một lớp. Code: src/experiments/khoa/grid\_cnn.py.}
 \end{frame}
 
 \begin{frame}{LeNet: chọn bộ tối ưu và kích thước lô}\relax
@@ -741,7 +697,6 @@ SGD, 1e-4 & 0.9536 & 0.9230 & 0.4180 \\
 \item Chọn SGD, lr 1e-3, lô 16
 \item Với lr 1e-3, Adam tốt nhất ở lô 32, SGD ở lô 16
 \end{itemize}
-\note{Bài giảng dùng Adam. Nhóm em muốn biết SGD có tốt hơn không, nên đã thử cả hai với ba kích thước lô, riêng SGD thử thêm ba mức learning rate. Kết quả cao nhất trên val là SGD, learning rate một phần nghìn, lô 16, đạt 0.9689, hơn Adam một chút. Vì vậy nhóm em chọn cấu hình này. $|$ Hỏi: Cấu hình này trên test có tốt hơn Adam không? Đáp: Không. Trung bình 3 seed trên test, SGD đạt 0.9583, Adam lô 32 đạt 0.9712: chọn theo val không bảo đảm test. Nhóm vẫn giữ, vì test không dùng để chọn. (PL 89) $|$ Hỏi: Sao không thử lr lớn hơn cho SGD? Đáp: Ở lần chạy thử với lr 1e-1, LeNet không học được, đa số lần chạy đoán mọi ảnh vào một lớp, nên không đưa vào lưới. $|$ Hỏi: Momentum bao nhiêu? Code ở đâu? Đáp: SGD dùng momentum 0.9, giá trị thường dùng, không dò. Code: src/experiments/khoa/grid\_cnn.py; các mức thử: src/params.py, OPT\_GRID và BATCH\_GRID.}
 \end{frame}
 
 \begin{frame}{VGG16: chọn learning rate và bộ tối ưu}\relax
@@ -762,7 +717,6 @@ SGD, 1e-4 & 0.9808 & 0.9823 & 0.9730 \\
 \item Chọn Adam, lr 1e-3, lô 16; gần ngang lô 32
 \item SGD, lr 1e-2 không học được
 \end{itemize}
-\note{Với VGG16, nhóm em thử learning rate của Adam trước, rồi lấy mức tốt nhất để thử tiếp kích thước lô và so với SGD. Kết quả cao nhất là Adam, learning rate một phần nghìn, lô 16, nên nhóm em chọn, dù coi như ngang với lô 32. SGD ở mức một phần trăm thì không học được. Nhóm em đoán do đặc trưng VGG16 có giá trị lớn, nhưng chưa kiểm tra. $|$ Hỏi: Vì sao SGD lr 1e-2 không học được? Đáp: Giả thuyết, chưa thí nghiệm: đặc trưng VGG16 chưa chuẩn hóa nên giá trị lớn, bước cập nhật quá mạnh. Loss trên val thành NaN chỉ ở lô 16. (PL 92) $|$ Hỏi: Các ô ``--'' sao không chạy? Đáp: Nhóm dò learning rate trước với lô 32, rồi chỉ lấy mức tốt nhất để thử tiếp kích thước lô. $|$ Hỏi: Có thử lr nhỏ hơn không? Đáp: Có, Adam lr 1e-5 đạt 0.9523 trên val, thấp hơn. Code: src/experiments/khoa/grid\_cnn.py. (PL 90)}
 \end{frame}
 
 \begin{frame}{Lượng dữ liệu huấn luyện}\relax
@@ -779,7 +733,6 @@ VGG16 & 0.9704 & 0.9665 & 0.9879 \\
 \item \textbf{Với 25\% số ảnh, VGG16 đã ngang LeNet học trên toàn bộ tập train}
 \item LeNet học từ đầu nên tăng nhiều hơn khi có thêm ảnh
 \end{itemize}
-\note{Lúc nãy em nói VGG16 hợp với tập train nhỏ, trang này là để kiểm tra. Nhóm em cho hai mạng học trên một phần tư, một nửa và toàn bộ tập train. Chỉ với khoảng 400 ảnh, VGG16 đã ngang LeNet học trên toàn bộ. LeNet học từ đầu nên tăng nhiều hơn khi thêm ảnh. Phần này mới chạy một seed, nên nhóm em chỉ xem xu hướng. $|$ Hỏi: Vì sao không dùng cấu hình đã chọn? Đáp: Thực nghiệm này chạy với cấu hình ban đầu: LeNet ảnh 64, Adam lr 1e-3; VGG16 Adam lr 1e-4. Mục đích là xem xu hướng, không dùng để chọn mô hình. (PL 76) $|$ Hỏi: Vì sao VGG16 ở 50\% không hơn 25\%? Đáp: Chênh lệch rất nhỏ, chỉ một seed nên coi như ngang. Code: src/experiments/khoa/cnn.py, hàm cnn\_luong\_du\_lieu.}
 \end{frame}
 
 \begin{frame}{CNN: đánh giá trên test}\relax
@@ -796,7 +749,6 @@ VGG16 & 369 / 371 & 0.9946 & \textbf{0.9933} & 0.9879 \\
 \item VGG16 sai 2 ảnh, LeNet sai 14 ảnh
 \item LeNet dùng Adam đạt 0.9712 trên test (trung bình 3 seed), cao hơn cấu hình được chọn
 \end{itemize}
-\note{Trên test, VGG16 chỉ sai 2 ảnh, ít hơn hẳn LeNet. Lần chạy này của VGG16 là seed cao nhất, nên nhóm em ghi thêm trung bình ba seed ở cột cuối. Với LeNet, cấu hình dùng Adam ở bước trước lại cao hơn trên test. Nhóm em vẫn giữ cấu hình đã chọn trên val, vì nếu xem test rồi mới chọn thì kết quả không còn khách quan. $|$ Hỏi: Adam tốt hơn trên test, sao không đổi sang Adam? Đáp: Test không dùng để chọn. Val chỉ có 371 ảnh nên chọn theo val không bảo đảm test; nhóm báo cáo thẳng điều này. (PL 89) $|$ Hỏi: Vì sao có cột trung bình 3 seed? Đáp: Với VGG16, seed 42 là seed cao nhất trong ba seed, nên chỉ nêu một seed thì hơi lạc quan. (PL 92) $|$ Hỏi: CNN có học lại trên train + val không? Đáp: Không. Val dùng để dừng sớm nên phải để riêng. Mô hình truyền thống thì học lại trên train + val. Code: src/experiments/chung/final\_eval.py.}
 \end{frame}
 
 \begin{frame}{LeNet: phân tích lỗi}\relax
@@ -812,7 +764,6 @@ VGG16 & 369 / 371 & 0.9946 & \textbf{0.9933} & 0.9879 \\
 \begin{center}\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../results/figures/errors_a_lenet.png}\end{center}
 \end{column}
 \end{columns}
-\note{LeNet sai nhiều nhất ở giống Sagor, bị đoán thành Champa hoặc Bangla. Nhóm em xem lại thì phần lớn ảnh sai là quả đã chín, nhiều mảng thâm đen che mất màu vỏ. Nhóm em nghĩ đây là lý do mạng nhầm, nhưng chưa kiểm tra riêng. Nhiều ảnh sai vẫn có xác suất cao, nên xác suất cao chưa chắc là đúng. $|$ Hỏi: Sao biết lỗi do vết thâm? Đáp: Đây là nhận xét khi xem đủ 14 ảnh sai, chưa có thí nghiệm riêng. (PL 29) $|$ Hỏi: Giống nào có recall thấp nhất? Đáp: Sagor, recall 0.9103. $|$ Hỏi: Hình chọn 6 ảnh thế nào? Đáp: Mỗi cặp nhầm lấy ít nhất một ảnh, ưu tiên ảnh mạng tự tin nhất. Code: src/experiments/chung/error\_figs.py, hàm pick.}
 \end{frame}
 
 \begin{frame}{VGG16: phân tích lỗi}\relax
@@ -828,27 +779,29 @@ VGG16 & 369 / 371 & 0.9946 & \textbf{0.9933} & 0.9879 \\
 \begin{center}\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{../results/figures/errors_a_vgg16.png}\end{center}
 \end{column}
 \end{columns}
-\note{VGG16 chỉ sai hai ảnh, và cả hai quả đều có kích thước khác thường. Quả Sabri thường nhỏ, còn quả này to và có nhiều mảng đen, nên bị đoán thành Sagor. Ngược lại, quả Bangla này nhỏ và vàng tươi, nên bị đoán thành Sabri. LeNet cũng sai đúng như vậy. Có thể mạng dựa một phần vào kích thước quả, nhưng đây mới là nhận xét trên hai ảnh. $|$ Hỏi: Vậy mạng phân biệt giống bằng kích thước quả? Đáp: Có thể một phần. Đây mới là nhận xét trên hai ảnh, chưa có thí nghiệm riêng. $|$ Hỏi: Diện tích quả tính thế nào? Đáp: Lấy từ mask tách nền của các ảnh train và val, trung bình theo từng giống. (PL 70) $|$ Hỏi: Có mô hình nào khác sai ảnh Sabri này không? Đáp: Có, 4 trong 6 mô hình cuối đoán ảnh này thành Sagor.}
 \end{frame}
 
-\begin{frame}{So sánh 6 mô hình trên test}\relax
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.52\textheight}
+\begin{frame}{So sánh các mô hình trên test}\relax
+\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.60\textheight}
 \rowcolors{2}{uitbg}{white}
-\begin{tabular}{llll}\toprule
-\textbf{Mô hình} & \textbf{Đặc trưng / kiến trúc} & \textbf{Macro-F1} & \textbf{Accuracy} \\ \midrule
-Màu & CCV + Logistic Regression & 0.9965 & 0.9973 \\
-Cạnh & Roberts + KNN & 0.9641 & 0.9677 \\
-HOG & HOG + Logistic Regression & 0.9899 & 0.9919 \\
-\textbf{Ghép} & \textbf{Histogram H-S + HOG + Logistic Regression} & \textbf{1.0000} & \textbf{1.0000} \\
-LeNet & học từ đầu & 0.9583 & 0.9623 \\
-VGG16 & đóng băng, học sẵn ImageNet & 0.9933 & 0.9946 \\
+\begin{tabular}{llllll}\toprule
+\textbf{Mô hình} & \textbf{Đặc trưng / kiến trúc} & \textbf{Bộ phân lớp} & \textbf{Macro-F1} & \textbf{Accuracy} & \textbf{Số ảnh sai} \\ \midrule
+\textbf{Màu} & \textbf{CCV} & \textbf{Logistic Regression} & \textbf{0.9965} & \textbf{0.9973} & \textbf{1} \\
+Màu & CCV & KNN & 0.9976 & 0.9973 & 1 \\
+\textbf{Cạnh} & \textbf{Roberts} & \textbf{KNN} & \textbf{0.9641} & \textbf{0.9677} & \textbf{12} \\
+Cạnh & Roberts & Logistic Regression & 0.9505 & 0.9569 & 16 \\
+\textbf{HOG} & \textbf{HOG} & \textbf{Logistic Regression} & \textbf{0.9899} & \textbf{0.9919} & \textbf{3} \\
+HOG & HOG & KNN & 0.9777 & 0.9811 & 7 \\
+\textbf{Ghép} & \textbf{Histogram H-S + HOG} & \textbf{Logistic Regression} & \textbf{1.0000} & \textbf{1.0000} & \textbf{0} \\
+Ghép & Histogram H-S + HOG & KNN & 0.9906 & 0.9919 & 3 \\
+\textbf{LeNet} & \textbf{học từ đầu} & \textbf{Softmax} & \textbf{0.9583} & \textbf{0.9623} & \textbf{14} \\
+\textbf{VGG16} & \textbf{đóng băng, học sẵn ImageNet} & \textbf{Softmax} & \textbf{0.9933} & \textbf{0.9946} & \textbf{2} \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\begin{itemize}\normalsize
-\item Mô hình ghép đúng cả 371 ảnh test
-\item Màu, HOG, VGG16 sai 1 đến 3 ảnh, quá ít để xếp hạng
+\begin{itemize}\small
+\item Chữ đậm: 6 mô hình \textbf{đã chọn trên dev, val}; 4 dòng còn lại chấm thêm để đối chiếu
+\item Mô hình ghép đúng cả 371 ảnh; màu, HOG, VGG16 sai 1 đến 3 ảnh, quá ít để xếp hạng
 \end{itemize}
-\note{Đây là sáu mô hình trên cùng tập test. Histogram màu ghép với HOG đúng toàn bộ. Tuy vậy màu, HOG và VGG16 cũng chỉ sai vài ảnh, nên nhóm em không nói cái nào hơn hẳn trong nhóm này. Khác biệt rõ là ở vector cạnh và LeNet, mỗi mô hình sai hơn mười ảnh. $|$ Hỏi: Mô hình ghép đạt 1.0000, có phải hoàn hảo không? Đáp: Không. Kết quả này chỉ đúng với 371 ảnh test chụp cùng điều kiện với ảnh huấn luyện. Khi thêm nhiễu, macro-F1 của nó giảm mạnh (trang độ bền). (PL 79) $|$ Hỏi: So như vậy có công bằng không? Đáp: Cùng tập test và cùng độ đo. Mô hình truyền thống học lại trên train + val; CNN chỉ học trên train vì val dùng để dừng sớm. CNN báo cáo lần chạy seed 42. Code: src/experiments/chung/final\_eval.py.}
 \end{frame}
 
 \begin{frame}{Ma trận nhầm lẫn trên test}\relax
@@ -856,7 +809,6 @@ VGG16 & đóng băng, học sẵn ImageNet & 0.9933 & 0.9946 \\
 \begin{itemize}\small
 \item \textbf{18 trên 32 lượt sai} là Sagor bị đoán thành Bangla hoặc Champa
 \end{itemize}
-\note{[Chỉ hàng Sagor của vector cạnh và LeNet] Hơn một nửa số lượt sai là quả Sagor bị đoán thành Bangla hoặc Champa. Lỗi này gần như chỉ có ở vector cạnh và LeNet; bốn mô hình còn lại chỉ mắc hai lần.}
 \end{frame}
 
 \begin{frame}{Độ bền khi ảnh bị biến đổi}\relax
@@ -875,7 +827,6 @@ Che 25\% & 0.2994 & 0.9587 & 0.3890 & 0.8550 \\
 \begin{itemize}\normalsize
 \item \textbf{VGG16 bền nhất:} không phép biến đổi nào kéo macro-F1 xuống dưới 0.85
 \end{itemize}
-\note{Nhóm em biến đổi ảnh test rồi chấm lại, không huấn luyện lại. Mô hình ghép đúng hết ảnh gốc, nhưng khi thêm nhiễu macro-F1 chỉ còn 0.1716. Mô hình màu thì hỏng khi ảnh tối đi. VGG16 không đứng đầu trên ảnh gốc, nhưng là mô hình duy nhất không giảm sâu ở phép nào. $|$ Hỏi: Cạnh và HOG thì sao? Đáp: Cạnh: làm tối 0.6907, làm sáng 0.9012, thêm nhiễu 0.0850, xoay 30 độ 0.7301, che 25\% 0.7548. HOG: làm tối 0.9867, làm sáng 0.7755, thêm nhiễu 0.4842, xoay 30 độ 0.5051, che 25\% 0.8047. Cả hai đều có phép làm macro-F1 xuống dưới 0.5. (PL 79) $|$ Hỏi: Biến đổi ảnh như thế nào? Đáp: Nhân kênh V với 0.6 hoặc 1.4, cộng nhiễu Gauss $\sigma$ = 10, xoay 30 độ, che 25\% ảnh. Chỉ áp lên ảnh test, không huấn luyện lại. Code: src/core/transforms.py, hàm apply\_transform.}
 \end{frame}
 
 \begin{frame}{Chương trình demo}\relax
@@ -893,7 +844,6 @@ Che 25\% & 0.2994 & 0.9587 & 0.3890 & 0.8550 \\
 \end{column}
 \end{columns}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/abs/1906.02569}{\color{uitlightblue}[26] Abid và cộng sự (2019), Gradio}}\par}
-\note{Nhóm em xin chạy thử chương trình. [Tab 1: ảnh Sabri Kola, Dự đoán] Em đưa vào một ảnh test, chương trình trả về tên giống và xác suất của bốn lớp. [Tab 2: ảnh Champa Kola, Chạy tất cả] Cùng một ảnh, em chạy LeNet và mô hình ghép để so. [Tab 6: LeNet, Tính metric] Tab này chấm lại cả tập test, số ra khớp với bảng lúc nãy. $|$ Hỏi: Vì sao demo không có VGG16? Đáp: File mô hình VGG16 nặng, còn demo cần nạp nhanh trên CPU. LeNet và mô hình ghép đều nhỏ. Code: app/app.py, app/core.py.}
 \end{frame}
 
 \section{Nhận xét và kết luận}
@@ -912,7 +862,6 @@ VGG16 & bền nhất khi ảnh thay đổi & mô hình nặng \\
 \begin{itemize}\normalsize
 \item \textbf{Ảnh chụp giống bộ dữ liệu: dùng mô hình ghép. Ảnh thay đổi nhiều: dùng VGG16.}
 \end{itemize}
-\note{Không mô hình nào tốt ở mọi mặt. Mô hình ghép có điểm test cao nhất nhưng yếu khi ảnh có nhiễu. LeNet chịu nhiễu tốt, đổi lại điểm trên ảnh gốc thấp nhất. Nếu ảnh chụp giống bộ dữ liệu thì nhóm em chọn mô hình ghép, còn nếu điều kiện chụp thay đổi thì chọn VGG16. $|$ Chuyển: Bạn Nguyễn Thái Duy trình bày kết luận.}
 \end{frame}
 
 \begin{frame}{Kết luận}\relax
@@ -930,7 +879,6 @@ VGG16 & bền nhất khi ảnh thay đổi & mô hình nặng \\
 \item Ảnh của cùng một quả có thể nằm ở cả train và test.
 \end{itemize}
 \end{block}
-\note{Nhóm em đã so sáu mô hình trong cùng điều kiện. Hạn chế lớn nhất là nền ảnh: chỉ nhìn bốn góc, gần như không thấy quả, mô hình vẫn đoán đúng phần lớn. Vì vậy điểm cao ở đây chưa chắc giữ được khi chụp chỗ khác. Hướng tiếp theo là chụp thêm trên nhiều loại nền và chia dữ liệu theo từng quả. $|$ Hỏi: Bốn góc ảnh là thí nghiệm gì? Đáp: Cắt bốn góc 64 x 64, gần như không có quả chuối, rút HOG rồi đưa vào Logistic Regression, chấm bằng 5-fold trên dev. Điểm cao cho thấy điều kiện chụp của mỗi giống khác nhau. Code: src/experiments/thaiduy/segment.py.}
 \end{frame}
 
 \begin{frame}{Tài liệu tham khảo}\relax
@@ -946,14 +894,13 @@ VGG16 & bền nhất khi ảnh thay đổi & mô hình nặng \\
 \item Ergün (2025). High precision banana variety identification. Scientific Reports [13]
 \item \textbf{Khai báo:} nhóm có dùng công cụ AI (Claude Code, Codex CLI) hỗ trợ lập kế hoạch thí nghiệm, viết code, soạn nháp báo cáo và slide; chi tiết ở mục 7.3 của báo cáo.
 \end{itemize}
-\note{Đây là các tài liệu chính, danh sách đầy đủ có trong báo cáo. Nhóm em có dùng công cụ AI hỗ trợ và đã khai báo ở đây.}
 \end{frame}
 
-\begin{frame}{Cảm ơn thầy và các bạn đã lắng nghe}\relax
-\begin{itemize}
-\item Mã nguồn, báo cáo, slide và demo: github.com/Rod-HD/cs231-banana-classification
-\end{itemize}
-\note{Nhóm em xin hết. Cảm ơn thầy và các bạn đã lắng nghe.}
+\begin{frame}\relax
+\centering\vfill
+{\LARGE\bfseries\color{uitblue}Cảm ơn thầy và các bạn đã lắng nghe\par}\vspace{6mm}
+{\small Mã nguồn, báo cáo, slide và demo: github.com/Rod-HD/cs231-banana-classification\par}
+\vfill
 \end{frame}
 
 \appendix\newcounter{mainframes}\setcounter{mainframes}{\value{framenumber}}\setcounter{framenumber}{0}\gdef\inappendix{1}
@@ -975,7 +922,6 @@ Cạnh Sobel & 512 & 35 & 0.9524 $\pm$ 0.0138 & 0.8930 $\pm$ 0.0137 \\
 Cạnh Laplacian & 512 & 35 & 0.9406 $\pm$ 0.0135 & 0.9157 $\pm$ 0.0168 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{KNN hợp với đặc trưng ít chiều như moment màu và với vector cạnh. Histogram HSV hợp với Logistic Regression hơn.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Histogram màu: chọn số bin}\relax
@@ -999,7 +945,6 @@ Hist H-S (16$\times$16 bin) & 256 & 0.9896 $\pm$ 0.0056 & 0.9870 $\pm$ 0.0044 \\
 \item HSV 16 bin hơn 8 bin chưa tới một độ lệch chuẩn, số chiều gấp 8 lần: giữ 8 bin
 \item Bớt xuống 4 bin thì kém rõ, nhất là với H-S
 \end{itemize}
-\note{Số bin 8 $\times$ 8 $\times$ 8 là mức của bài giảng. Tăng lên 16 thì điểm nhích rất ít, giảm xuống 4 thì mất thông tin màu.}
 \end{frame}
 
 \begin{frame}{Phụ lục. CCV và màu chủ đạo: chọn tham số}\relax
@@ -1027,7 +972,6 @@ CCV (8 mức, ngưỡng 2\%) & 1024 & 0.9910 $\pm$ 0.0057 & 0.9896 $\pm$ 0.0013 
 \begin{itemize}\small
 \item 8 mức mỗi kênh (512 màu) tốt hơn 4 mức ở mọi ngưỡng; tăng số màu chủ đạo không giúp KNN
 \end{itemize}
-\note{Hai mức mỗi kênh thì quá thô, nhiều màu vỏ bị gộp chung. Tám mức tốt nhất, nhưng số chiều lên 1024.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Đặc trưng màu: khi nào thay cấu hình}\relax
@@ -1045,7 +989,6 @@ CCV ghép HOG & CCV (8 mức, ngưỡng 0.5\%) + HOG + LogReg C=100, chuẩn hó
 \item CCV hơn 0.0054 so với độ lệch chuẩn 0.0051: quyết định sát ngưỡng
 \item Khi ghép với HOG, CCV không tốt hơn histogram H-S nên mô hình ghép giữ H-S
 \end{itemize}
-\note{Nhóm đặt quy tắc trước khi chạy để không đổi cấu hình vì một chênh lệch ngẫu nhiên. CCV vượt ngưỡng nên được chọn, nhưng chỉ vừa đủ. $|$ Hỏi: Sát ngưỡng như vậy sao vẫn thay? Đáp: Quy tắc đặt trước khi chạy; thấy số rồi mới đổi quy tắc thì thành chọn theo ý muốn. Nhóm giữ quy tắc và nói rõ quyết định này mong manh. $|$ Hỏi: Chạy trên máy khác thì số có đổi không? Đáp: Hai cấu hình màu này chạy trên Windows và trên WSL cho cùng số. Riêng vector cạnh với Logistic Regression lệch giữa các lần chạy ở chữ số thập phân thứ ba.}
 \end{frame}
 
 \begin{frame}{Phụ lục. KNN: chọn số láng giềng k}\relax
@@ -1067,7 +1010,6 @@ CCV ghép HOG & CCV (8 mức, ngưỡng 0.5\%) + HOG + LogReg C=100, chuẩn hó
 \item k = 1 cao nhất ở cả ba đặc trưng; tăng k thì điểm giảm dần
 \item Mức k = số lớp + 1 = 5 của bài giảng thấp hơn k = 1
 \end{itemize}
-\note{Các giống tách nhau khá rõ trong không gian đặc trưng nên láng giềng gần nhất thường đã đúng. Một quả có thể có nhiều ảnh, nên với quả hoàn toàn mới thì k tốt nhất có thể khác.}
 \end{frame}
 
 \begin{frame}{Phụ lục. KNN: chọn khoảng cách và cách chuẩn hóa}\relax
@@ -1092,7 +1034,6 @@ Hellinger & L1 rồi lấy căn & không dùng (có số âm) & 0.9756 $\pm$ 0.0
 \item Cạnh Roberts: vector đơn vị 0.8498, z-score 0.9116, z-score với Manhattan 0.9550
 \item Không cách nào thắng ở mọi đặc trưng: histogram HSV hợp với Hellinger nhất
 \end{itemize}
-\note{z-score đưa mọi chiều về cùng thang, vector đơn vị thì không. HOG là ngoại lệ vì đã chuẩn hóa theo block. $|$ Hỏi: Euclidean và cosine khác nhau thế nào sau khi đưa về vector đơn vị? Đáp: Trên vector đơn vị, bình phương khoảng cách Euclidean bằng 2 trừ 2 lần cosine, nên hai cách cho cùng thứ tự láng giềng và cùng kết quả.}
 \end{frame}
 
 \begin{frame}{Phụ lục. KNN: tìm láng giềng bằng Brute Force, K-D Tree, Ball Tree}\relax
@@ -1110,7 +1051,6 @@ HOG 64$\times$128 (3780 chiều) & 76.2 & 2318.0 & 1922.9 & có \\
 \item Nhiều chiều thì cây hầu như không loại được nhánh nào, nên chậm hơn tính thẳng
 \item Cây chỉ có lợi khi ít chiều và nhiều điểm hơn hẳn 2100 ảnh
 \end{itemize}
-\note{Ba cách cho cùng láng giềng, chỉ khác thời gian. Dữ liệu của nhóm nhỏ và nhiều chiều nên Brute Force là hợp lý.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Phân đoạn: kết quả đầy đủ của các cách tách nền}\relax
@@ -1130,7 +1070,6 @@ Otsu khoảng cách màu + hậu xử lý & 1.0 & 1 & 0.0\% & 14.4\% & 100.0\% \
 \item Ngưỡng cố định T = 127; ngưỡng thích nghi vùng 51 $\times$ 51, trừ 5; k-means màu Lab, k = 2
 \item IoU so với mask nhóm chọn, không phải với mask chuẩn, nên chỉ cho biết các cách khác nhau bao nhiêu
 \end{itemize}
-\note{Ngưỡng thích nghi hợp để bắt vân và viền hơn là tách cả quả. Hậu xử lý gần như không đổi diện tích quả, chỉ dọn mảnh vụn và lấp lỗ.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Quy tắc một độ lệch chuẩn và các lưới bổ sung}\relax
@@ -1150,7 +1089,6 @@ Tham số HOG & HOG & HOG 128$\times$128, cell 8, 12 bin + Logistic Regression C
 \item Tăng C hay ghép thêm vector cạnh đều không giúp
 \item Tính mọi lưới bổ sung của mô hình truyền thống, quy tắc được áp dụng 13 lần và chỉ đổi cấu hình một lần, ở mô hình màu
 \end{itemize}
-\note{Sau khi chọn xong, nhóm em chạy thêm ba lưới để chắc là không bỏ sót: tăng C, ghép cả ba loại đặc trưng, và đổi tham số HOG. Chỉ lưới tham số HOG có cấu hình cao hơn, nhưng hơn chưa tới một độ lệch chuẩn. Vì vậy nhóm em giữ nguyên các cấu hình đã chọn. $|$ Hỏi: Vì sao lấy đúng một độ lệch chuẩn? Đáp: Đây là ngưỡng nhóm tự đặt trước khi chạy, không phải kiểm định thống kê. Mục đích là không đổi cấu hình vì chênh lệch quá nhỏ. $|$ Hỏi: Code ở đâu? Đáp: Code: src/experiments/chung/grid.py, hàm keep\_or\_replace; ba lưới ở src/experiments/quocduy/grid\_extra.py.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Grad-CAM trong chương trình demo}\relax
@@ -1169,7 +1107,6 @@ Tham số HOG & HOG & HOG 128$\times$128, cell 8, 12 bin + Logistic Regression C
 \end{column}
 \end{columns}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1610.02391\#page=4}{\color{uitlightblue}[27] Selvaraju và cộng sự (2017), Grad-CAM, mục 3}}\par}
-\note{Grad-CAM cho biết vùng nào của ảnh làm tăng điểm của lớp mà LeNet dự đoán, vùng đỏ là ảnh hưởng mạnh. Nhóm em đưa nó vào demo để người dùng xem mô hình đang dựa vào đâu. Ở ảnh này vùng nóng lại nằm trên nền quanh quả, nên em chỉ coi nó là gợi ý để kiểm tra thêm. $|$ Hỏi: Vùng nóng nằm ở nền, vậy LeNet nhìn nền à? Đáp: Bản đồ gợi ý LeNet có dùng thông tin ở nền, nhưng một ảnh thì chưa đủ kết luận. Muốn kết luận phải xem thí nghiệm chỉ giữ vùng chuối hoặc chỉ giữ góc ảnh. $|$ Hỏi: Tính như thế nào? Đáp: Lấy gradient của điểm lớp trước softmax theo các bản đồ đặc trưng, lấy trung bình mỗi kênh làm trọng số, cộng các kênh lại, giữ phần dương rồi phóng về cỡ ảnh. $|$ Hỏi: Code ở đâu? Đáp: Code: app/core.py, hàm Model.gradcam; phần giao diện ở app/app.py, hàm ui\_gradcam.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Số tham số của LeNet và VGG16}\relax
@@ -1192,7 +1129,6 @@ Tổng &  & 1 628 216 \\
 \item VGG16: 40 669 252 tham số, chỉ 25 954 564 được học (phần phân lớp), phần tích chập đóng băng
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{\color{uitlightblue}[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{\color{uitlightblue}[10] Simonyan, Zisserman (2015), VGG, bảng 1}}\par}
-\note{Số tham số của lớp Conv là kích thước bộ lọc nhân số kênh vào, cộng một, nhân số bộ lọc. Lớp Dense là số đầu vào cộng một, nhân số nơ-ron. Ảnh vào càng lớn thì lớp Dense đầu tiên càng nhiều tham số.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Đặc trưng thủ công so với embedding}\relax
@@ -1214,7 +1150,6 @@ VGG16 nhóm huấn luyện, lớp Dense(256) áp chót & embedding & 256 & 0.989
 \item Dò thêm bộ phân lớp, 5-fold trên train + val: embedding tốt nhất đạt 0.9928 $\pm$ 0.0012, đặc trưng ghép 0.9964 $\pm$ 0.0031, nên giữ đặc trưng ghép
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{\color{uitlightblue}[10] Simonyan, Zisserman (2015), VGG, bảng 1}}\par}
-\note{Nhóm em lấy embedding của VGG16 đưa vào đúng KNN và Logistic Regression như đặc trưng thủ công. Embedding chưa học trên chuối và embedding đã học trên chuối đều không hơn đặc trưng ghép màu và HOG. $|$ Hỏi: Code ở đâu? Đáp: Code: src/experiments/khoa/cnn.py, hàm so\_embedding; src/experiments/khoa/grid\_cnn.py, hàm luoi\_embedding.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Độ bền khi ảnh bị biến đổi (tập val)}\relax
@@ -1235,7 +1170,6 @@ VGG16 & 0.9933 & 0.1283 & 0.9869 & 0.9841 & 0.9550 & 0.8622 & 0.9340 \\
 \item Ảnh tối đi hoặc thành ảnh xám: CCV giảm mạnh, còn 0.1572 và 0.3023
 \item Xáo trộn 4 $\times$ 4 ô: VGG16 còn 0.1283, CCV vẫn 0.9861 vì histogram không giữ vị trí
 \end{itemize}
-\note{CNN bền với nhiễu hơn đặc trưng thủ công. Đặc trưng màu yếu khi ánh sáng thay đổi. Khi xáo trộn các ô của ảnh thì ngược lại: CNN sai nhiều, còn đặc trưng màu gần như không đổi. $|$ Hỏi: Code ở đâu? Đáp: Code: src/experiments/khoa/cnn.py, hàm do\_ben\_val.}
 \end{frame}
 
 \begin{frame}{Phụ lục. CNN nhìn quả hay nhìn nền}\relax
@@ -1252,7 +1186,6 @@ VGG16 & 0.9933 & 0.9254 & 0.0679 \\
 \item \textbf{Chỉ còn quả, cả hai mạng vẫn đúng phần lớn}, nên mạng có dùng thông tin của quả
 \item Kết quả vẫn giảm, VGG16 giảm nhiều hơn: có thể mạng dựa một phần vào nền, hoặc do ảnh nền một màu khác ảnh lúc học
 \end{itemize}
-\note{Nhóm em thay nền của ảnh val bằng một màu rồi cho mạng đoán lại. Cả hai mạng vẫn đúng phần lớn, nhưng có giảm. Nghĩa là mạng có nhìn quả, và có thể cũng dựa một phần vào nền. $|$ Hỏi: Vùng chuối lấy từ đâu? Code ở đâu? Đáp: Lấy từ mask tách nền. Code: src/experiments/khoa/segment\_cnn.py, hàm thien\_lech\_nen\_cnn.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Thực nghiệm khác với tài liệu tham khảo}\relax
@@ -1261,7 +1194,7 @@ VGG16 & 0.9933 & 0.9254 & 0.0679 \\
 \rowcolors{2}{uitbg}{white}
 \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{4.4cm}}\toprule
 \textbf{Nội dung} & \textbf{Bài báo [13]} & \textbf{Nhóm} & \textbf{Kết quả đo} \\ \midrule
-Chia dữ liệu & 5-fold trên bản đã tăng cường & chia trên ảnh gốc trước, tăng cường sau & histogram HSV + KNN: accuracy 0.9992 nếu tăng cường trước, 0.9776 nếu chia trước \\
+Chia dữ liệu & 5-fold trên bản đã tăng cường & chia trên ảnh gốc; sáu mô hình chính không tăng cường & histogram HSV + KNN: accuracy 0.9992 nếu tăng cường trước, 0.9776 nếu chia trước \\
 Ảnh hưởng của nền & không khảo sát & chỉ đưa vào bốn góc ảnh & HOG + Logistic Regression: macro-F1 0.9679 \\
 Độ bền & không khảo sát & 5 phép biến đổi ảnh test & VGG16: macro-F1 thấp nhất 0.8550 \\
 Chọn cấu hình & không nêu cách chọn cho bộ phân lớp & lưới 1925 cấu hình truyền thống; mỗi CNN chạy 3 seed & bảng chọn cấu hình ở từng phương pháp \\
@@ -1271,7 +1204,6 @@ Chọn cấu hình & không nêu cách chọn cho bộ phân lớp & lưới 192
 \item Không so trực tiếp điểm số với bài báo, vì hai bên chia dữ liệu khác nhau
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.nature.com/articles/s41598-025-95466-0}{\color{uitlightblue}[13] Ergün (2025), Scientific Reports}}\par}
-\note{Bài báo này dùng cùng bộ dữ liệu nhưng chia fold trên bản đã tăng cường, nên ảnh gốc và bản biến đổi của nó có thể nằm ở hai phía. Nhóm em chia trên ảnh gốc trước, rồi kiểm tra thêm ảnh hưởng của nền và độ bền, là hai phần bài báo không có. Vì cách chia khác nhau nên nhóm em không so trực tiếp điểm số.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Độ đo: ví dụ đọc ma trận nhầm lẫn (VGG16, test)}\relax
@@ -1286,7 +1218,6 @@ Chọn cấu hình & không nêu cách chọn cho bộ phân lớp & lưới 192
 \begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figures/confusion_vgg16_cat.png}\end{center}
 \end{column}
 \end{columns}
-\note{Ví dụ tính tay cho slide độ đo.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Version 1 hay Version 2 của bộ dữ liệu}\relax
@@ -1308,7 +1239,6 @@ Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần & 0.9964 $\pm$ 0.0031 
 \item Các ảnh thêm đều thuộc Champa Kola, lớp đã đông nhất và không phải lớp bị nhận kém
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/2}{\color{uitlightblue}[1] Ferdaus và cộng sự (2024), BananaImageBD V2}} \textbullet{} \mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/1}{\color{uitlightblue}[40] BananaImageBD V1}}\par}
-\note{Thí nghiệm Version 1 hay Version 2: thêm các ảnh chỉ có ở Version 1 vào phần huấn luyện của 4 cấu hình truyền thống đã chốt, đánh giá trên cùng fold giữ lại và cùng tập test của Version 2. Bảng: results/phien\_ban\_du\_lieu/table.md, table\_versions.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: mọi yếu tố, so từng cặp phương án (bảng đầy đủ)}\relax
@@ -1328,7 +1258,6 @@ Số láng giềng k=7 so với k=1 & k=7 & k=1 & 314 & -0.0156 & 3.2\% & 0.0\% 
 Số láng giềng k=9 so với k=1 & k=9 & k=1 & 314 & -0.0213 & 2.5\% & 0.0\% & 97.5\% \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng đầy đủ của results/luoi\_chinh/table\_factors.md. Các dòng "Cách ghép" so ở cùng một giá trị C; với LogReg phép so này không công bằng, xem hai slide sau.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: hai cách ghép ở tham số tốt nhất}\relax
@@ -1345,7 +1274,6 @@ LogReg & 0.9713 & 0.9776 & +0.0063 & 26 / 0 / 4 & C=0.1 (17/30) & C=100 (23/30) 
 \item So ở cùng một giá trị C thì kết luận đảo ngược với LogReg (trang sau): chia đặc trưng cho căn số chiều d tương đương chia C cho d
 \item Kết luận: giữ chuẩn hóa từng phần, kèm điều kiện phải chọn lại C
 \end{itemize}
-\note{Bảng cho câu hỏi "vì sao ghép bằng chuẩn hóa từng phần"; lời lý giải nằm trong kịch bản.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: hai cách ghép theo từng mức C}\relax
@@ -1365,7 +1293,6 @@ LogReg & 100 & 0.9648 & 0.9769 & +0.0121 & 26 \\
 \item Từ C = 10 trở lên, chuẩn hóa từng phần hơn và thắng ở 23/30, 26/30 cặp đặc trưng
 \item Giới hạn: C tốt nhất của chuẩn hóa từng phần hay gặp nhất là C=100 (23/30), mức cao nhất của lưới chính. Thử thêm C lớn hơn thì tốt nhất cũng chênh -0.0013 so với cấu hình đã chọn, nên giữ (PL 80)
 \end{itemize}
-\note{Macro-F1 5-fold CV trung bình trên 30 cặp đặc trưng màu $\times$ hình dạng, theo từng mức C. Chia đặc trưng cho căn số chiều d tương đương với chia C cho d, nên cùng một C mà hai cách ghép ứng với hai mức điều chuẩn khác nhau.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: ghép từng đặc trưng màu với HOG so với dùng riêng}\relax
@@ -1382,7 +1309,6 @@ Màu chủ đạo & 0.9601 & 0.9831 & 0.9829 & 0.9853 & 0.9089 & 0.9861 & 0.9861
 CCV & 0.9674 & 0.9831 & 0.9834 & 0.9844 & 0.9752 & 0.9861 & 0.9879 & 0.9944 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Với KNN, ghép theo z-score chung cho 0.9829 đến 0.9850, gần điểm của HOG dùng riêng (0.9831): phần màu hầu như không có tiếng nói trong khoảng cách. Chuẩn hóa từng phần cho 0.9844 đến 0.9922, cao hơn cả hai phần dùng riêng ở 6/6 đặc trưng màu.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: KNN theo k trên từng đặc trưng đơn}\relax
@@ -1404,7 +1330,6 @@ Cạnh Laplacian & 0.9406 & 0.9373 & 0.9355 & 0.9328 & 0.9248 & k=1, Manhattan, 
 HOG & 0.9831 & 0.9818 & 0.9770 & 0.9714 & 0.9671 & k=1, Manhattan, bình chọn số đông & 0.9838 & 0.9831 $\pm$ 0.0040 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Macro-F1 tốt nhất của KNN theo từng giá trị k, lấy trên mọi độ đo, mọi cách chuẩn hóa và hai cách bình chọn. k = 1 tốt nhất trên 11/11 đặc trưng đơn.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: KNN theo cách chuẩn hóa và độ đo}\relax
@@ -1426,7 +1351,6 @@ Cạnh Laplacian & 0.8904 & 0.9406 & 0.8764 & - \\
 HOG & 0.9665 & 0.9831 & 0.9731 & 0.9711 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Cùng chuẩn hóa z-score, Manhattan hơn Euclidean trên 10/11 đặc trưng. Hellinger (chỉ áp cho histogram và HOG) là cách tốt nhất của: Hist HSV.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: 15 cấu hình cao nhất và cấu hình đã chốt}\relax
@@ -1452,7 +1376,6 @@ HOG & 0.9665 & 0.9831 & 0.9731 & 0.9711 \\
 15 & Hist RGB + HOG & KNN & k=1, Manhattan, ưu tiên điểm gần, chuẩn hóa từng phần & 3876 & 0.9922 $\pm$ 0.0052 &  \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Cấu hình đã chốt đứng hạng 1. 13/15 cấu hình đầu bảng là một đặc trưng màu ghép với HOG, bộ phân lớp Logistic Regression; các dòng còn lại cũng là màu ghép HOG nhưng dùng KNN.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: so các bộ phân lớp trên mọi bộ đặc trưng}\relax
@@ -1465,7 +1388,6 @@ KNN & 20 & 0.9744 \\
 LogReg & 21 & 0.9683 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Số bộ đặc trưng mà mỗi bộ phân lớp cho macro-F1 cao nhất, và macro-F1 trung bình của cấu hình tốt nhất. Không bộ phân lớp nào thắng ở mọi nơi.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lưới chính: các bộ đặc trưng cao nhất $\times$ bộ phân lớp}\relax
@@ -1488,7 +1410,6 @@ ghép & Moment màu + HOG & 3789 & 50 & 0.9879 $\pm$ 0.0060 & 0.9874 $\pm$ 0.004
 ghép & Hist H-S + Cạnh Roberts & 576 & 50 & 0.9795 $\pm$ 0.0037 & 0.9878 $\pm$ 0.0033 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Các bộ đặc trưng có macro-F1 cao nhất trong 41 bộ.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Phân tích lỗi: ảnh test bị ít nhất một trong 6 mô hình đoán sai}\relax
@@ -1513,29 +1434,24 @@ Bangla Kola & Champa Kola & 1 \\
 \begin{center}\includegraphics[width=\linewidth,height=0.5\textheight,keepaspectratio]{../results/figures/final_errors_all.png}\end{center}
 \end{column}
 \end{columns}
-\note{Hình gộp mọi ảnh sai (mỗi mô hình có slide lỗi riêng ở phần chính). Bảng: results/final/table\_error\_pairs.md, table\_hard\_images.md, table\_error\_context.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Phân tích lỗi: mọi ảnh sai của đặc trưng cạnh}\relax
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/errors_trad_edge_all.png}\end{center}
-\note{Đủ mọi ảnh sai (slide chính chỉ hiện 6 ảnh). Nguồn: results/final/errors.csv.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Phân tích lỗi: mọi ảnh sai của LeNet}\relax
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/errors_a_lenet_all.png}\end{center}
-\note{Đủ mọi ảnh sai (slide chính chỉ hiện 6 ảnh). Nguồn: results/final/errors.csv.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Phân tích lỗi: mọi ảnh sai của mô hình ghép (trên dev)}\relax
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/errors_trad_fusion_all.png}\end{center}
-\note{Đủ mọi ảnh sai (slide chính chỉ hiện 6 ảnh). Nguồn: ảnh sai khi chấm 5-fold trên dev; trên test cấu hình này không sai ảnh nào.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Rò rỉ dữ liệu khi tăng cường ảnh trước khi chia}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/ro_ri_du_lieu_leakage.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.phash.org/docs/pubs/thesis_zauner.pdf\#page=43}{\color{uitlightblue}[22] Zauner (2010), pHash, mục 3.2.1}} \textbullet{} \mbox{\href{https://github.com/JohannesBuchner/imagehash}{\color{uitlightblue}[23] ImageHash}}\par}
-\note{Hình results/figures/ro\_ri\_du\_lieu\_leakage.png; bảng ở results/ro\_ri\_du\_lieu/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Rò rỉ dữ liệu khi tăng cường ảnh trước khi chia}\relax
@@ -1553,7 +1469,6 @@ Cạnh + KNN (k=1) & 0.8956 $\pm$ 0.0121 & 0.8890 $\pm$ 0.0140 & 0.8616 $\pm$ 0.
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.phash.org/docs/pubs/thesis_zauner.pdf\#page=43}{\color{uitlightblue}[22] Zauner (2010), pHash, mục 3.2.1}} \textbullet{} \mbox{\href{https://github.com/JohannesBuchner/imagehash}{\color{uitlightblue}[23] ImageHash}}\par}
-\note{Bảng results/ro\_ri\_du\_lieu/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Rò rỉ dữ liệu khi tăng cường ảnh trước khi chia}\relax
@@ -1571,14 +1486,12 @@ Cạnh + KNN (k=1) & 0.9023 $\pm$ 0.0192 & 0.9025 $\pm$ 0.0154 & -0.000 & 0.9093
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.phash.org/docs/pubs/thesis_zauner.pdf\#page=43}{\color{uitlightblue}[22] Zauner (2010), pHash, mục 3.2.1}} \textbullet{} \mbox{\href{https://github.com/JohannesBuchner/imagehash}{\color{uitlightblue}[23] ImageHash}}\par}
-\note{Bảng results/ro\_ri\_du\_lieu/table\_near\_duplicates.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Histogram bỏ vị trí (xáo trộn ô)}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/mau_xao_tron_shuffle.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}}\par}
-\note{Hình results/figures/mau\_xao\_tron\_shuffle.png; bảng ở results/mau\_xao\_tron/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Histogram bỏ vị trí (xáo trộn ô)}\relax
@@ -1603,14 +1516,12 @@ HOG 64$\times$128 & LogReg & 0.9853 $\pm$ 0.0042 & 0.2867 $\pm$ 0.0204 & +0.699 
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}}\par}
-\note{Bảng results/mau\_xao\_tron/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Đổi độ sáng với histogram màu}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/mau_do_sang_brightness.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}} \textbullet{} \mbox{\href{https://alvyray.com/Papers/CG/color78.pdf\#page=3}{\color{uitlightblue}[33] Smith (1978), HSV, tr. 3}}\par}
-\note{Hình results/figures/mau\_do\_sang\_brightness.png; bảng ở results/mau\_do\_sang/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Đổi độ sáng với histogram màu}\relax
@@ -1629,14 +1540,12 @@ Hist H-S (8,8) & LogReg & 0.9854 $\pm$ 0.0078 & 0.9587 $\pm$ 0.0141 & +0.027 $\p
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}} \textbullet{} \mbox{\href{https://alvyray.com/Papers/CG/color78.pdf\#page=3}{\color{uitlightblue}[33] Smith (1978), HSV, tr. 3}}\par}
-\note{Bảng results/mau\_do\_sang/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Số bin histogram}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/mau_so_bin_bins.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}}\par}
-\note{Hình results/figures/mau\_so\_bin\_bins.png; bảng ở results/mau\_so\_bin/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Số bin histogram}\relax
@@ -1659,14 +1568,12 @@ Hist HSV 3 chiều & 16 & 4096 & 0.9166 $\pm$ 0.0150 & 0.9916 $\pm$ 0.0042 & 0.8
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}}\par}
-\note{Bảng results/mau\_so\_bin/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. So sánh các đặc trưng màu}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/mau_so_sanh_color_features.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}} \textbullet{} \mbox{\href{https://doi.org/10.1117/12.205308}{\color{uitlightblue}[4] Stricker, Orengo (1995), moment màu}} \textbullet{} \mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{\color{uitlightblue}[5] Pass và cộng sự (1996), CCV, tr. 2-3}} \textbullet{} \mbox{\href{https://digicoll.lib.berkeley.edu/record/113015}{\color{uitlightblue}[14] MacQueen (1967), k-means}}\par}
-\note{Hình results/figures/mau\_so\_sanh\_color\_features.png; bảng ở results/mau\_so\_sanh/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. So sánh các đặc trưng màu}\relax
@@ -1686,14 +1593,12 @@ Hist 64 màu & 64 & 0.88 & 0.9656 $\pm$ 0.0098 & 0.002 & 0.038 & 0.9683 $\pm$ 0.
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}} \textbullet{} \mbox{\href{https://doi.org/10.1117/12.205308}{\color{uitlightblue}[4] Stricker, Orengo (1995), moment màu}} \textbullet{} \mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{\color{uitlightblue}[5] Pass và cộng sự (1996), CCV, tr. 2-3}} \textbullet{} \mbox{\href{https://digicoll.lib.berkeley.edu/record/113015}{\color{uitlightblue}[14] MacQueen (1967), k-means}}\par}
-\note{Bảng results/mau\_so\_sanh/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. CCV so với histogram cùng số màu}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/mau_ccv_ccv.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{\color{uitlightblue}[5] Pass và cộng sự (1996), CCV, tr. 2-3}}\par}
-\note{Hình results/figures/mau\_ccv\_ccv.png; bảng ở results/mau\_ccv/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. CCV so với histogram cùng số màu}\relax
@@ -1710,14 +1615,12 @@ CCV (64 màu) & 128 & LogReg & 0.9752 $\pm$ 0.0058 & 0.9229 $\pm$ 0.0115 & +0.05
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{\color{uitlightblue}[5] Pass và cộng sự (1996), CCV, tr. 2-3}}\par}
-\note{Bảng results/mau\_ccv/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Bỏ thông tin màu (ảnh xám)}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/mau_anh_xam_grayscale.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}}\par}
-\note{Hình results/figures/mau\_anh\_xam\_grayscale.png; bảng ở results/mau\_anh\_xam/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Bỏ thông tin màu (ảnh xám)}\relax
@@ -1744,14 +1647,12 @@ HOG 64$\times$128 (màu, kênh gradient lớn nhất) & LogReg & 0.9817 $\pm$ 0.
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1007/BF00130487}{\color{uitlightblue}[3] Swain, Ballard (1991), histogram màu}}\par}
-\note{Bảng results/mau\_anh\_xam/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Toán tử cạnh dưới nhiễu}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/canh_nhieu_edge_noise.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/roberts.htm}{\color{uitlightblue}[29] mặt nạ Roberts, theo HIPR2}} \textbullet{} \mbox{\href{https://archive.org/details/pictureprocessin0000unse/page/75/mode/1up}{\color{uitlightblue}[30] Prewitt (1970), tr. 75}} \textbullet{} \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/sobel.htm}{\color{uitlightblue}[31] Sobel, Feldman (1968), theo HIPR2}} \textbullet{} \mbox{\href{https://doi.org/10.1098/rspb.1980.0020}{\color{uitlightblue}[32] Marr, Hildreth (1980), Laplacian}}\par}
-\note{Hình results/figures/canh\_nhieu\_edge\_noise.png; bảng ở results/canh\_nhieu/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Toán tử cạnh dưới nhiễu}\relax
@@ -1772,7 +1673,6 @@ Laplacian (bậc hai) & LogReg & 0.9136 $\pm$ 0.0155 & +0.825 $\pm$ 0.015 & +0.8
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/roberts.htm}{\color{uitlightblue}[29] mặt nạ Roberts, theo HIPR2}} \textbullet{} \mbox{\href{https://archive.org/details/pictureprocessin0000unse/page/75/mode/1up}{\color{uitlightblue}[30] Prewitt (1970), tr. 75}} \textbullet{} \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/sobel.htm}{\color{uitlightblue}[31] Sobel, Feldman (1968), theo HIPR2}} \textbullet{} \mbox{\href{https://doi.org/10.1098/rspb.1980.0020}{\color{uitlightblue}[32] Marr, Hildreth (1980), Laplacian}}\par}
-\note{Bảng results/canh\_nhieu/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Toán tử cạnh dưới nhiễu}\relax
@@ -1789,14 +1689,12 @@ Laplacian (bậc hai) & 0.78 & 2.16 & 4.55 & 9.37 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/roberts.htm}{\color{uitlightblue}[29] mặt nạ Roberts, theo HIPR2}} \textbullet{} \mbox{\href{https://archive.org/details/pictureprocessin0000unse/page/75/mode/1up}{\color{uitlightblue}[30] Prewitt (1970), tr. 75}} \textbullet{} \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/sobel.htm}{\color{uitlightblue}[31] Sobel, Feldman (1968), theo HIPR2}} \textbullet{} \mbox{\href{https://doi.org/10.1098/rspb.1980.0020}{\color{uitlightblue}[32] Marr, Hildreth (1980), Laplacian}}\par}
-\note{Bảng results/canh\_nhieu/table\_feature\_change.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. HOG khi đổi độ sáng}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/hog_do_sang_hog_brightness.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}} \textbullet{} \mbox{\href{https://scikit-image.org/docs/stable/api/skimage.feature.html\#skimage.feature.hog}{\color{uitlightblue}[21] scikit-image: skimage.feature.hog}}\par}
-\note{Hình results/figures/hog\_do\_sang\_hog\_brightness.png; bảng ở results/hog\_do\_sang/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. HOG khi đổi độ sáng}\relax
@@ -1819,7 +1717,6 @@ Hist H-S (8,8) & 64 & LogReg & 0.9854 $\pm$ 0.0078 & +0.027 $\pm$ 0.011 & +0.011
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}} \textbullet{} \mbox{\href{https://scikit-image.org/docs/stable/api/skimage.feature.html\#skimage.feature.hog}{\color{uitlightblue}[21] scikit-image: skimage.feature.hog}}\par}
-\note{Bảng results/hog\_do\_sang/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. HOG khi đổi độ sáng}\relax
@@ -1834,7 +1731,6 @@ HOG, không chuẩn hóa block & 0.40 & 0.28 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}} \textbullet{} \mbox{\href{https://scikit-image.org/docs/stable/api/skimage.feature.html\#skimage.feature.hog}{\color{uitlightblue}[21] scikit-image: skimage.feature.hog}}\par}
-\note{Bảng results/hog\_do\_sang/table\_feature\_change.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. HOG khi đổi độ sáng}\relax
@@ -1850,14 +1746,12 @@ V$\times$1.4 & 0.141 & 0.687 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}} \textbullet{} \mbox{\href{https://scikit-image.org/docs/stable/api/skimage.feature.html\#skimage.feature.hog}{\color{uitlightblue}[21] scikit-image: skimage.feature.hog}}\par}
-\note{Bảng results/hog\_do\_sang/table\_saturation.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Tham số HOG}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/hog_tham_so_hog_params.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}}\par}
-\note{Hình results/figures/hog\_tham\_so\_hog\_params.png; bảng ở results/hog\_tham\_so/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Tham số HOG}\relax
@@ -1882,7 +1776,6 @@ V$\times$1.4 & 0.141 & 0.687 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}}\par}
-\note{Bảng results/hog\_tham\_so/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Tham số HOG}\relax
@@ -1897,14 +1790,12 @@ V$\times$1.4 & 0.141 & 0.687 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}}\par}
-\note{Bảng results/hog\_tham\_so/table\_variants.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Che 25\% ảnh}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/hog_che_khuat_occlusion.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 3}}\par}
-\note{Hình results/figures/hog\_che\_khuat\_occlusion.png; bảng ở results/hog\_che\_khuat/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Che 25\% ảnh}\relax
@@ -1929,7 +1820,6 @@ Cạnh Sobel & cục bộ ghép lại & LogReg & 0.8917 $\pm$ 0.0078 & 0.2748 $\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 3}}\par}
-\note{Bảng results/hog\_che\_khuat/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Che 25\% ảnh}\relax
@@ -1951,14 +1841,12 @@ Hist H-S (8,8) & Hellinger & 0.9787 $\pm$ 0.0054 & 0.6048 $\pm$ 0.1361 & +0.374 
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 3}}\par}
-\note{Bảng results/hog\_che\_khuat/table\_hist\_scaling.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Ghép màu và HOG}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/ghep_mau_hog_fusion.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 3}}\par}
-\note{Hình results/figures/ghep\_mau\_hog\_fusion.png; bảng ở results/ghep\_mau\_hog/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Ghép màu và HOG}\relax
@@ -1980,14 +1868,12 @@ Hist HSV + moment + HOG & chuẩn hóa từng phần rồi ghép & 4301 & 0.9854
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 3}}\par}
-\note{Bảng results/ghep\_mau\_hog/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. KNN: cách bình chọn}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/knn_binh_chon_weights.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf}{\color{uitlightblue}[8] Cover, Hart (1967), KNN}}\par}
-\note{Hình results/figures/knn\_binh\_chon\_weights.png; bảng ở results/knn\_binh\_chon/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. KNN: cách bình chọn}\relax
@@ -2006,14 +1892,12 @@ HOG 64$\times$128 (3780 chiều) & 15 & 0.9116 $\pm$ 0.0107 & 0.9142 $\pm$ 0.010
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf}{\color{uitlightblue}[8] Cover, Hart (1967), KNN}}\par}
-\note{Bảng results/knn\_binh\_chon/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Thời gian huấn luyện, dự đoán}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/thoi_gian_phan_lop_time.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://scikit-learn.org/1.9/modules/generated/sklearn.preprocessing.StandardScaler.html}{\color{uitlightblue}[11] scikit-learn: StandardScaler}}\par}
-\note{Hình results/figures/thoi\_gian\_phan\_lop\_time.png; bảng ở results/thoi\_gian\_phan\_lop/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Thời gian huấn luyện, dự đoán}\relax
@@ -2032,14 +1916,12 @@ HOG 64$\times$128 (3780 chiều) & Logistic Regression & 523.9 & 6.3 & 0.0151 & 
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://scikit-learn.org/1.9/modules/generated/sklearn.preprocessing.StandardScaler.html}{\color{uitlightblue}[11] scikit-learn: StandardScaler}}\par}
-\note{Bảng results/thoi\_gian\_phan\_lop/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Bộ phân lớp tuyến tính so với KNN theo số chiều}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/logreg_so_knn_linear_vs_knn.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf\#page=229}{\color{uitlightblue}[16] Bishop (2006), PRML, mục 4.3.4}} \textbullet{} \mbox{\href{https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf}{\color{uitlightblue}[8] Cover, Hart (1967), KNN}}\par}
-\note{Hình results/figures/logreg\_so\_knn\_linear\_vs\_knn.png; bảng ở results/logreg\_so\_knn/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Bộ phân lớp tuyến tính so với KNN theo số chiều}\relax
@@ -2055,14 +1937,12 @@ HOG 64$\times$128 (3780 chiều) & 0.9462 $\pm$ 0.0074 & 0.9853 $\pm$ 0.0042 & +
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf\#page=229}{\color{uitlightblue}[16] Bishop (2006), PRML, mục 4.3.4}} \textbullet{} \mbox{\href{https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf}{\color{uitlightblue}[8] Cover, Hart (1967), KNN}}\par}
-\note{Bảng results/logreg\_so\_knn/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Mất cân bằng dữ liệu}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/lech_lop_accuracy_vs_macro_f1.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1016/j.ipm.2009.03.002}{\color{uitlightblue}[37] Sokolova, Lapalme (2009), độ đo phân lớp}}\par}
-\note{Hình results/figures/lech\_lop\_accuracy\_vs\_macro\_f1.png; bảng ở results/lech\_lop/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Mất cân bằng dữ liệu}\relax
@@ -2087,35 +1967,30 @@ CNN VGG16 & val & 0.995 & 0.993 & +0.001 & 0.985 & 1.000 & 1.000 & 0.987 & 0.985
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.1016/j.ipm.2009.03.002}{\color{uitlightblue}[37] Sokolova, Lapalme (2009), độ đo phân lớp}}\par}
-\note{Bảng results/lech\_lop/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Phân đoạn tách nền}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/tach_nen_segmentation.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}} \textbullet{} \mbox{\href{https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown}{\color{uitlightblue}[24] OpenCV: ngưỡng cố định, Otsu, thích nghi}} \textbullet{} \mbox{\href{https://digicoll.lib.berkeley.edu/record/113015}{\color{uitlightblue}[14] MacQueen (1967), k-means}}\par}
-\note{Hình results/figures/tach\_nen\_segmentation.png; bảng ở results/tach\_nen/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Mô hình dựa vào quả hay vào nền}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/thien_lech_nen_background_bias.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}}\par}
-\note{Hình results/figures/thien\_lech\_nen\_background\_bias.png; bảng ở results/thien\_lech\_nen/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Mô hình dựa vào quả hay vào nền}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/thien_lech_nen_corners.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}}\par}
-\note{Hình results/figures/thien\_lech\_nen\_corners.png; bảng ở results/thien\_lech\_nen/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Mô hình dựa vào quả hay vào nền}\relax
 \vspace*{\stretch{2}}
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/thien_lech_nen_versions.png}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}}\par}
-\note{Hình results/figures/thien\_lech\_nen\_versions.png; bảng ở results/thien\_lech\_nen/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Mô hình dựa vào quả hay vào nền}\relax
@@ -2134,7 +2009,6 @@ Hist H-S + HOG + LogReg C=100 [truyền thống tốt nhất] & Chỉ vùng chu�
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}}\par}
-\note{Bảng results/thien\_lech\_nen/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Mô hình dựa vào quả hay vào nền}\relax
@@ -2151,7 +2025,6 @@ Sagor Kola & 196.1 $\pm$ 20.1 & 128.2 $\pm$ 0.7 & 128.2 $\pm$ 2.3 & 0.220 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}}\par}
-\note{Bảng results/thien\_lech\_nen/table\_background\_stats.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Mô hình dựa vào quả hay vào nền}\relax
@@ -2168,12 +2041,10 @@ HOG của mask nhị phân (chỉ hình bóng) + LogReg C=0.1 & 3780 & 0.8577 $\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}}\par}
-\note{Bảng results/thien\_lech\_nen/table\_extreme.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Lượng dữ liệu huấn luyện}\relax
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/cnn_luong_du_lieu_learning_curve.png}\end{center}
-\note{Hình results/figures/cnn\_luong\_du\_lieu\_learning\_curve.png; bảng ở results/cnn\_luong\_du\_lieu/.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Cấu hình truyền thống đã chốt (5-fold trên dev)}\relax
@@ -2187,12 +2058,10 @@ HOG & HOG 64$\times$128 + LogReg C=0.1 & 0.9861 $\pm$ 0.0069 & 0.9886 \\
 Ghép & Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần & 0.9964 $\pm$ 0.0031 & 0.9967 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/select\_traditional/table\_selected.md: bốn cấu hình truyền thống đã chốt sau lưới chính và các lưới bổ sung.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Độ bền trên test: ví dụ ảnh bị biến đổi}\relax
 \begin{center}\includegraphics[width=\linewidth,height=0.74\textheight,keepaspectratio]{../results/figures/kiem_tra_kho_examples.png}\end{center}
-\note{Mỗi lớp một ảnh test: ảnh gốc và các phiên bản biến đổi (src/core/stress.py).}
 \end{frame}
 
 \begin{frame}{Phụ lục. Độ bền trên test: đủ 6 mô hình}\relax
@@ -2209,7 +2078,6 @@ LeNet & 0.9583 & 0.8834 & 0.9298 & 0.9546 & 0.8487 & 0.3890 \\
 VGG16 & 0.9933 & 0.9846 & 0.9753 & 0.9815 & 0.8986 & 0.8550 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/kiem\_tra\_kho/table.md.}
 \end{frame}
 
 \begin{frame}{Phụ lục. C mở rộng của LogReg}\relax
@@ -2225,7 +2093,6 @@ ghép & LogReg & z-score chung & 30 & 0 & 1 & +0.0000 & +0.0002 \\
 ghép & LogReg & chuẩn hóa từng phần & 30 & 23 & 6 & +0.0003 & +0.0026 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/luoi\_c\_mo\_rong/table.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. C mở rộng của LogReg}\relax
@@ -2240,7 +2107,6 @@ HOG & HOG 64$\times$128 + LogReg C=0.1 & 0.9861 $\pm$ 0.0069 & HOG + LogReg C=10
 Ghép & Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần & 0.9964 $\pm$ 0.0031 & Hist H-S + HOG + LogReg C=10000, chuẩn hóa từng phần & 0.9951 $\pm$ 0.0028 & -0.0013 & giữ (chưa đủ cơ sở phân biệt) \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/luoi\_c\_mo\_rong/table\_rule.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. C mở rộng của LogReg}\relax
@@ -2258,7 +2124,6 @@ Ghép & Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần & 0.9964 $\pm$
 10000 & 0.9951 $\pm$ 0.0028 & Lưới C mở rộng \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/luoi\_c\_mo\_rong/table\_selected.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Ghép màu + cạnh + HOG}\relax
@@ -2297,7 +2162,6 @@ Cạnh Sobel + HOG & cạnh + HOG & 4292 & 0.9883 $\pm$ 0.0051 (KNN k=1, Manhatt
 Cạnh Laplacian + HOG & cạnh + HOG & 4292 & 0.9864 $\pm$ 0.0046 (LogReg C=0.1, z-score chung) & 0.9861 $\pm$ 0.0069 (HOG) & +0.0003 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/luoi\_ghep\_ba/table.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Tham số HOG $\times$ bộ phân lớp}\relax
@@ -2322,7 +2186,6 @@ Cạnh Laplacian + HOG & cạnh + HOG & 4292 & 0.9864 $\pm$ 0.0046 (LogReg C=0.1
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}}\par}
-\note{Bảng results/luoi\_hog/table.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Tách nền, cắt vùng quả $\times$ lưới bộ phân lớp}\relax
@@ -2337,7 +2200,6 @@ Cắt theo khung bao, giữ nền & Hist HSV + KNN k=1, Hellinger, bình chọn 
 Nền phẳng + cắt & Hist HSV + KNN k=1, Hellinger, bình chọn số đông & 0.9945 $\pm$ 0.0016 & 0.9931 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/luoi\_vung\_anh/table.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Tách nền, cắt vùng quả $\times$ lưới bộ phân lớp}\relax
@@ -2365,7 +2227,6 @@ Màu chủ đạo + HOG & 0.9884 & 0.9297 & 0.9630 & 0.8980 \\
 CCV + HOG & 0.9944 & 0.9612 & 0.9824 & 0.9426 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/luoi\_vung\_anh/table\_features.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Tách nền, cắt vùng quả $\times$ lưới bộ phân lớp}\relax
@@ -2379,7 +2240,6 @@ Ghép & Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần & 0.9964 $\pm$
 Ghép & Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần & 0.9964 $\pm$ 0.0031 & Hist HSV (nền phẳng, cắt) + KNN k=1, Hellinger, bình chọn số đông & 0.9945 $\pm$ 0.0016 & -0.0019 & giữ (chưa đủ cơ sở phân biệt) \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\note{Bảng results/luoi\_vung\_anh/table\_rule.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. Embedding ImageNet $\times$ lưới bộ phân lớp}\relax
@@ -2393,7 +2253,6 @@ VGG16 ImageNet, trung bình 7$\times$7 (512 chiều) & 512 & 0.9840 $\pm$ 0.0088
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{\color{uitlightblue}[10] Simonyan, Zisserman (2015), VGG, bảng 1}} \textbullet{} \mbox{\href{https://wordnet.cs.princeton.edu/papers/imagenet_cvpr09.pdf}{\color{uitlightblue}[18] Deng và cộng sự (2009), ImageNet}}\par}
-\note{Bảng results/luoi\_embedding/table.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. LeNet: ảnh vào và learning rate, 3 seed}\relax
@@ -2415,7 +2274,6 @@ VGG16 ImageNet, trung bình 7$\times$7 (512 chiều) & 512 & 0.9840 $\pm$ 0.0088
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{\color{uitlightblue}[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1412.6980\#page=2}{\color{uitlightblue}[17] Kingma, Ba (2015), Adam, thuật toán 1}}\par}
-\note{Bảng results/luoi\_lenet\_anh\_lr/table\_a\_lenet.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. VGG16: learning rate, 3 seed}\relax
@@ -2432,7 +2290,6 @@ lr 1e-5 & 0.9413 &  & 0.9576 & 0.9579 & 0.9523 $\pm$ 0.0078 & 0.2423 &  &  \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{\color{uitlightblue}[10] Simonyan, Zisserman (2015), VGG, bảng 1}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1412.6980\#page=2}{\color{uitlightblue}[17] Kingma, Ba (2015), Adam, thuật toán 1}}\par}
-\note{Bảng results/luoi\_vgg16\_lr/table\_a\_vgg16.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. LeNet: bộ tối ưu và lô, 3 seed}\relax
@@ -2457,7 +2314,6 @@ SGD, lr 1e-4, lô 64 & 0.9254 &  & 0.1440 & 0.1848 & 0.4180 $\pm$ 0.3591 & 0.988
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1412.6980\#page=2}{\color{uitlightblue}[17] Kingma, Ba (2015), Adam, thuật toán 1}} \textbullet{} \mbox{\href{https://hengshuaiyao.github.io/papers/polyak64.pdf\#page=13}{\color{uitlightblue}[41] Polyak (1964), momentum, công thức (9)}}\par}
-\note{Bảng results/luoi\_lenet\_toi\_uu/table\_a\_lenet.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 
 \begin{frame}{Phụ lục. VGG16: bộ tối ưu và lô, 3 seed}\relax
@@ -2482,7 +2338,6 @@ SGD, lr 1e-4, lô 64 & 0.9653 &  & 0.9702 & 0.9835 & 0.9730 $\pm$ 0.0077 & 0.178
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1412.6980\#page=2}{\color{uitlightblue}[17] Kingma, Ba (2015), Adam, thuật toán 1}} \textbullet{} \mbox{\href{https://hengshuaiyao.github.io/papers/polyak64.pdf\#page=13}{\color{uitlightblue}[41] Polyak (1964), momentum, công thức (9)}}\par}
-\note{Bảng results/luoi\_vgg16\_toi\_uu/table\_a\_vgg16.md. Quy tắc chọn ghi trước khi chạy: docs/ke-hoach-thuc-nghiem.md mục 14.}
 \end{frame}
 \setcounter{framenumber}{\value{mainframes}}
 \end{document}

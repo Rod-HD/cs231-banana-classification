@@ -3,16 +3,12 @@
 Nhận diện 4 giống chuối Bangladesh (Bangla Kola, Champa Kola, Sabri Kola, Sagor Kola) từ ảnh. Các phương pháp chính đều nằm trong bài giảng CS231: đặc trưng màu (histogram, moment, màu chủ đạo, CCV), vector cạnh (Roberts, Prewitt, Sobel, Laplacian), HOG, KNN, Logistic Regression, CNN (LeNet học từ đầu, VGG16 transfer learning đóng băng) và phân đoạn tách nền; ngoài bài giảng chỉ có momentum của SGD (giúp SGD bớt dao động) và phép mở/đóng làm sạch mask sau Otsu. Các phương pháp được so sánh qua các thí nghiệm kiểm chứng và các lưới chọn cấu hình (lưới chính và các lưới bổ sung), để mỗi lựa chọn chính đều có số liệu so với phương án thay thế. Kết quả cuối là 6 mô hình: 4 truyền thống, 2 CNN.
 
 - **Input:** ảnh chụp chuối. **Output:** giống chuối dự đoán và xác suất từng lớp.
-- Vì sao chọn cấu hình này (lựa chọn, thí nghiệm chứng minh, số liệu, code): [docs/lua-chon-va-thuc-nghiem.md](docs/lua-chon-va-thuc-nghiem.md)
-- Kế hoạch thực nghiệm: [docs/ke-hoach-thuc-nghiem.md](docs/ke-hoach-thuc-nghiem.md)
-- Đối chiếu tài liệu tham khảo (link, chữ để Ctrl+F, vị trí trong code): [docs/doi-chieu-tai-lieu.md](docs/doi-chieu-tai-lieu.md)
-- Nhật ký thực nghiệm (đã làm gì, vì sao, bằng chứng): [docs/nhat-ky-thuc-nghiem.md](docs/nhat-ky-thuc-nghiem.md)
-- Báo cáo: [report/report.pdf](report/report.pdf) (LaTeX, template UIT: [report/latex/](report/latex/); bản .docx, [.md](report/report.md)) · Slide Beamer style UIT: bản nộp [slides/bao-cao-do-an-nop.pdf](slides/bao-cao-do-an-nop.pdf) (chỉ các trang chính), bản đủ có phụ lục [slides/bao-cao-do-an.pdf](slides/bao-cao-do-an.pdf) ([.tex](slides/bao-cao-do-an.tex), bản kèm lời thuyết trình, .pptx), bản tóm tắt 5 phút trước demo [slides/tom-tat-5-phut.pdf](slides/tom-tat-5-phut.pdf) (soạn tay, [.tex](slides/tom-tat-5-phut.tex)) · Kịch bản thuyết trình và câu hỏi dự trù: [docs/kich-ban-thuyet-trinh.md](docs/kich-ban-thuyet-trinh.md) · Hỏi đáp chi tiết: [docs/hoi-dap-bao-ve.md](docs/hoi-dap-bao-ve.md)
+- Báo cáo: [report/report.pdf](report/report.pdf) (LaTeX, template UIT: [report/latex/](report/latex/); bản .docx, [.md](report/report.md)) · Slide Beamer style UIT: bản nộp [slides/bao-cao-do-an-nop.pdf](slides/bao-cao-do-an-nop.pdf) (chỉ các trang chính), bản đủ có phụ lục [slides/bao-cao-do-an.pdf](slides/bao-cao-do-an.pdf) ([.tex](slides/bao-cao-do-an.tex)), bản tóm tắt 5 phút trước demo [slides/tom-tat-5-phut.pdf](slides/tom-tat-5-phut.pdf) (soạn tay, [.tex](slides/tom-tat-5-phut.tex))
 - Tổng hợp mọi kết quả: [results/summary.md](results/summary.md), [results/summary.csv](results/summary.csv)
 
 ## Về repo này
 
-Mỗi thành viên tự đưa phần mình phụ trách lên repo này ([hướng dẫn](HUONG-DAN-UP-CODE.md)). Ngày commit ở đây là ngày đưa code lên. Quá trình phát triển và các lần chạy thí nghiệm nằm ở [repo phát triển](https://github.com/Rod-HD/banana-classification).
+Mỗi thành viên tự đưa phần mình phụ trách lên repo này ([hướng dẫn](HUONG-DAN-UP-CODE.md)). Ngày commit ở đây là ngày đưa code lên. Quá trình phát triển và các lần chạy thí nghiệm nằm ở repo phát triển riêng của nhóm.
 
 ## Ba phần của đồ án
 
@@ -105,11 +101,11 @@ git clone https://github.com/Rod-HD/cs231-banana-classification.git
 cd cs231-banana-classification
 ```
 
-Repo này không kèm `checkpoints/` (trọng số của mọi lần huấn luyện CNN, khoảng 165 MB), bản `.docx` của báo cáo, bản `.pptx` và bản kèm lời thuyết trình của slide; các bản này dựng lại được bằng lệnh ở mục "Dựng báo cáo, slide, kịch bản". Demo và mọi kết quả vẫn dùng được. Muốn chạy lại các bước có CNN mà không huấn luyện lại thì chép thư mục `checkpoints/` từ [repo phát triển](https://github.com/Rod-HD/banana-classification) vào đây.
+Repo này không kèm `checkpoints/` (trọng số của mọi lần huấn luyện CNN, khoảng 165 MB) và bản `.docx` của báo cáo. Demo và mọi kết quả vẫn dùng được. Muốn có lại `checkpoints/` thì huấn luyện lại bằng `RETRAIN=1 bash scripts/run_all.sh`.
 
 ## Cài đặt
 
-Cần Python 3.13 và kết nối mạng (lần đầu chạy, Keras tải trọng số ImageNet của VGG16; thí nghiệm Version 1 hay Version 2 tải ảnh Version 1 từ Mendeley Data). Máy chỉ cần CPU. `pymupdf` chỉ dùng cho `tests.test_slides`. Slide Beamer và báo cáo PDF cần `pdflatex` (TeX Live hoặc TinyTeX có gói `vntex`); báo cáo cần thêm `pandoc`. Hai công cụ được tìm trên PATH, rồi ở `D:\Programs\TinyTeX\bin\windows` và `D:\Programs\pandoc`; script cài đặt trên Linux thử cài bằng `apt-get`. Nếu không có thì bước dựng slide chỉ sinh file `.tex` và `.pptx`, bước dựng báo cáo bỏ qua file PDF.
+Cần Python 3.13 và kết nối mạng (lần đầu chạy, Keras tải trọng số ImageNet của VGG16; thí nghiệm Version 1 hay Version 2 tải ảnh Version 1 từ Mendeley Data). Máy chỉ cần CPU. Slide Beamer và báo cáo PDF cần `pdflatex` (TeX Live hoặc TinyTeX có gói `vntex`); báo cáo cần thêm `pandoc`. Hai công cụ được tìm trên PATH, rồi ở `D:\Programs\TinyTeX\bin\windows` và `D:\Programs\pandoc`; script cài đặt trên Linux thử cài bằng `apt-get`. Nếu không có thì bước dựng báo cáo bỏ qua file PDF.
 
 ```bash
 bash scripts/setup_env.sh
@@ -140,7 +136,7 @@ bash scripts/download_data.sh
 | Trọng số của các lần huấn luyện CNN | `checkpoints/<run>/best.keras` | kiến trúc + trọng số tốt nhất theo macro-F1 trên val; `state.json` là lịch sử huấn luyện. Có trọng số LeNet của các run cơ sở và của ô được chọn ở các lưới CNN 3 seed (cả 3 seed). VGG16 (mỗi file ~99 MiB) chỉ commit `best.keras` của run được chọn, seed 42 (`a_vgg16_lr1e-3_adam1e-3_b16`); các run VGG16 khác chỉ có `state.json`, muốn chạy lại thì phải huấn luyện lại phần đầu |
 | Mô hình cho demo | `models/` | chạy `python app/app.py` được ngay |
 | Log của bước đánh giá cuối (08/12) | `logs/` | |
-| Báo cáo, slide, kịch bản thuyết trình, nhật ký, hỏi đáp | `report/`, `slides/`, `docs/` | |
+| Báo cáo, slide | `report/`, `slides/` | |
 
 Kiểm tra trọng số trong repo cho lại kết quả đã ghi (nạp từng `best.keras`, dự đoán lại, so với `metrics.json`; ghi bảng `results/cnn/table_checkpoints.md`):
 
@@ -176,13 +172,12 @@ src/
     quocduy/          phần 2: HOG và ghép (shape.py), Logistic Regression, accuracy so với macro-F1, chốt cấu hình truyền thống, lưới chính họ HOG/ghép (grid.py), các lưới bổ sung
     khoa/             phần 3: số tham số CNN, lượng dữ liệu, embedding, độ bền, lưới embedding VGG16, các lưới CNN 3 seed, CNN nhìn quả hay nhìn nền
     chung/            chia dữ liệu, rò rỉ dữ liệu, Version 1 hay Version 2, gộp lưới chính, bảng các lần huấn luyện CNN, đánh giá cuối, phân tích lỗi, hình lỗi, bộ kiểm tra khó, tổng hợp, demo
-  reporting/          báo cáo (build_report, build_latex, md2docx), slide (slides/, beamer_builder, pptx_builder), kịch bản (script.py), hình
+  reporting/          báo cáo (build_report, build_latex, md2docx), hình
 notebooks/            notebook của từng phần (phan1_thaiduy, phan2_quocduy, phan3_khoa, chung), sinh bằng notebooks/build_notebooks.py;
                       bản trong repo đã chạy sẵn; chạy lại: python -m nbconvert --to notebook --execute --inplace notebooks/<tên>.ipynb
 tests/                kiểm tra tự động (bảng ở mục "Kiểm tra")
 ```
 
-Từng file có những hàm nào và mỗi hàm làm gì: [docs/cau-truc-code.md](docs/cau-truc-code.md). Mỗi lựa chọn cấu hình dựa trên thí nghiệm nào: [docs/lua-chon-va-thuc-nghiem.md](docs/lua-chon-va-thuc-nghiem.md).
 
 Danh sách bước của từng người: `STEPS` trong `src/experiments/<người>/__main__.py` (`STEPS_NEW`: các lưới bổ sung, chạy bằng `--new`). Thí nghiệm nào thuộc ai, ghi vào đâu, đọc kết quả của ai: [results/OWNERS.md](results/OWNERS.md), sinh từ registry bằng `python -m src.run --owners`.
 
@@ -285,7 +280,7 @@ Huấn luyện CNN chạy trên WSL2 Ubuntu 24.04 với GPU RTX 4060 Laptop, Ten
 | quocduy | Các thí nghiệm HOG và ghép, thời gian phân lớp và Logistic Regression so với KNN, accuracy so với macro-F1 khi lệch lớp, chốt cấu hình truyền thống, lưới chính họ HOG/ghép, các lưới bổ sung của phần 2 | `src.experiments.quocduy.shape`, `.linear`, `.imbalance`, `.select`, `.grid`, `.grid_extra` |
 | khoa | Số tham số của CNN, lượng dữ liệu huấn luyện, đặc trưng thủ công so với embedding, độ bền khi ảnh bị biến đổi (val), lưới embedding VGG16, các lưới CNN 3 seed, mô hình nhìn quả hay nhìn nền với CNN | `src.models.cnn.train`, `src.experiments.khoa.cnn`, `.grid_cnn`, `.segment_cnn` |
 | chung (sau) | Gộp lưới chính, bảng các lần huấn luyện CNN, đánh giá cuối, phân tích lỗi, bộ kiểm tra khó, Version 1 hay Version 2, tổng hợp, demo, ví dụ tính tay | `src.experiments.chung.grid`, `.final_eval`, `.error_analysis`, `.error_figs`, `.pipeline`, `.data_versions`, `.summarize`, `.export_demo`, `.hand_calc` |
-| dựng tài liệu | Hình minh họa, báo cáo (md + docx + pdf), slide (Beamer + pptx), kịch bản thuyết trình; chạy sau cùng | `src.reporting.fig_overview`, `src.reporting.build_report`, `src.reporting.build_latex`, `src.reporting.slides.build` |
+| dựng tài liệu | Hình minh họa, báo cáo (md + docx + pdf); chạy sau cùng | `src.reporting.fig_overview`, `src.reporting.build_report`, `src.reporting.build_latex` |
 
 Ghi chú:
 
@@ -302,7 +297,7 @@ python -m src.models.cnn.train --model a_lenet --size 128 --optimizer sgd --lr 1
 
 ## Lưới bổ sung
 
-Thiết kế, số cấu hình và quy tắc chọn ở mục 14 và 15 của [docs/ke-hoach-thuc-nghiem.md](docs/ke-hoach-thuc-nghiem.md); kết quả ở `results/<tên>/` và mục 5.5-5.7 của báo cáo. Tóm tắt: các lưới bổ sung của phần 2, lưới vùng ảnh, lưới số bin, lưới embedding VGG16 giữ cấu hình truyền thống đã chốt; lưới màu chủ đạo và CCV thay `trad_color` từ Hist HSV sang CCV (quyết định sát ngưỡng); các lưới CNN 3 seed chọn biến thể của hai CNN (`a_lenet_s128_sgd1e-3_b16`, `a_vgg16_lr1e-3_adam1e-3_b16`).
+Thiết kế, số cấu hình và quy tắc chọn và kết quả ở `results/<tên>/` và mục 5.5-5.7 của báo cáo. Tóm tắt: các lưới bổ sung của phần 2, lưới vùng ảnh, lưới số bin, lưới embedding VGG16 giữ cấu hình truyền thống đã chốt; lưới màu chủ đạo và CCV thay `trad_color` từ Hist HSV sang CCV (quyết định sát ngưỡng); các lưới CNN 3 seed chọn biến thể của hai CNN (`a_lenet_s128_sgd1e-3_b16`, `a_vgg16_lr1e-3_adam1e-3_b16`).
 
 ```bash
 python -m src.run --who thaiduy --new --dry-run    # xem trước
@@ -312,18 +307,17 @@ python -m src.run --who thaiduy --new              # chạy; chạy lại là ch
 - Quy tắc của hướng truyền thống, ghi trước khi chạy: chỉ thay cấu hình đã chốt khi cấu hình mới hơn nó quá 1 độ lệch chuẩn CV. Các lưới chỉ in bảng (`results/<tên>/table_rule.md`); riêng lưới màu chủ đạo và CCV ghi `trad_color` mới vào `results/select_traditional/selected.json`, nên `select_traditional` phải chạy trước lưới màu chủ đạo và CCV (thứ tự ở mục "Chạy thí nghiệm"). Sau khi lưới màu chủ đạo và CCV đã thay `trad_color`, chạy lẻ lưới C mở rộng, lưới số bin hoặc lưới màu chủ đạo và CCV sẽ ghi đè `table_rule.md` với mốc so sánh là CCV thay vì Hist HSV; muốn dựng lại đúng bảng thì chạy `bash scripts/run_all.sh`.
 - Quy tắc của CNN: chọn ô có trung bình macro-F1 val của 3 seed cao nhất. Quy tắc này được đặt sau khi đã xem kết quả lưới, nên lựa chọn CNN có thể lạc quan hơn một quy tắc ghi trước (mục 4.6 và 6.3 của báo cáo). `final_run` (`src/models/cnn/runs.py`) đọc ô được chọn ở lưới bộ tối ưu và lô của LeNet, lưới bộ tối ưu và lô của VGG16.
 
-## Dựng báo cáo, slide, kịch bản
+## Dựng báo cáo, slide
 
-Bước `chung-sau` dựng tất cả; dựng riêng:
+Bước `chung-sau` dựng báo cáo; dựng riêng:
 
 ```bash
 python -m src.reporting.build_report     # report/report_template.md -> report/report.md, report.docx; cập nhật bảng trong README.md
 python -m src.reporting.build_latex      # report/report.pdf (template LaTeX của UIT; cần pdflatex và pandoc)
-python -m src.reporting.slides.build     # slides/bao-cao-do-an.{tex,pdf,pptx}, bao-cao-do-an-ghi-chu.pdf, docs/kich-ban-thuyet-trinh.md
 ```
 
-- Bảng và số trong báo cáo, slide, kịch bản đọc từ `results/` lúc dựng: báo cáo dùng `{{T:bảng.md}}`, `{{V:file.json:khóa}}`, `{{N:file.csv}}`, `{{C:bảng.md|regex}}`, `{{IF?:file|chữ}}`; slide và kịch bản đọc thẳng JSON. Bảng trong README nằm giữa `<!-- T:đường_dẫn -->` và `<!-- /T -->` được `build_report` chép lại.
-- Lời nói, câu "Nếu thầy hỏi" và chỗ chuyển người của từng slide nằm trong `src/reporting/slides/{common,thaiduy,quocduy,khoa,appendix}.py`; phần cố định của kịch bản (hỏi đáp, demo) ở `docs/kich-ban-phan-co-dinh.md`.
+- Slide: `slides/*.tex`, biên dịch bằng `pdflatex` trong thư mục `slides/`.
+- Bảng và số trong báo cáo đọc từ `results/` lúc dựng: báo cáo dùng `{{T:bảng.md}}`, `{{V:file.json:khóa}}`, `{{N:file.csv}}`, `{{C:bảng.md|regex}}`, `{{IF?:file|chữ}}`. Bảng trong README nằm giữa `<!-- T:đường_dẫn -->` và `<!-- /T -->` được `build_report` chép lại.
 - Dựng lại các bảng tổng hợp từ kết quả đã lưu, không chạy lại thí nghiệm: `python -m src.experiments.chung.final_eval --tables`, `python -m src.experiments.chung.pipeline --tables`, `python -m src.experiments.chung.grid --only luoi_chinh --tables`, `python -m src.experiments.chung.grid --only RUNS`, `python -m src.experiments.quocduy.select --tables`, rồi `python -m src.experiments.chung.summarize` (luôn sau cùng, vì nó chép các bảng kia).
 
 ## Kiểm tra
@@ -338,8 +332,6 @@ Mọi bài kiểm tra chạy bằng `python -m tests.<tên>`, không huấn luy�
 | `tests.test_params` | `src/params.py` khớp giá trị còn nằm trong code | vài giây |
 | `tests.test_exp_grid` | code lưới chính (`src/experiments/chung/grid.py`): 1925 cấu hình, quy tắc chọn | vài giây |
 | `tests.test_new_grids` | code các lưới bổ sung: số cấu hình hoặc ô từng lưới, tên run, quy tắc chọn trên số giả (kể cả ca sát ngưỡng), chạy tiếp từ chỗ dở, CNN trên đầu vào giả | vài giây |
-| `tests.test_slides` | slide: số trang chính, mỗi phương pháp có slide ý tưởng và cách áp dụng, mỗi mô hình cuối có slide phân tích lỗi, số khớp nguồn, người nói và cân thời lượng giữa ba người, câu chữ bắt buộc, pptx khớp Beamer | vài giây (đọc PDF đã dựng) |
-| `tests.test_script` | kịch bản: thứ tự trang, số giây mỗi trang theo số tiếng, số khớp nguồn, `file:dòng` đúng, bản rút trong khoảng `CUT_RANGE` của `src/reporting/script.py` (tổng thời lượng in ở đầu `docs/kich-ban-thuyet-trinh.md`) | vài giây |
 | `tests.test_report` | báo cáo: bản dựng từ template hiện tại, số 4 chữ số có trong file nguồn của mục, trích dẫn khớp danh mục, đường dẫn code và hình có thật, không có tên phương pháp ngoài phạm vi đồ án, các điểm phải viết đúng có mặt, có khai báo AI | vài giây |
 
 Mọi bài chạy được ngay sau khi clone; riêng T2 của `tests.test_equivalence` cần `data/cache/` đã sinh.
@@ -410,9 +402,7 @@ checkpoints/      trọng số của từng lần huấn luyện CNN: <run>/best
 logs/             log của các lần chạy (logs/<bước>.log)
 app/              demo: giao diện (app.py), phần xử lý (core.py), thông tin giống chuối, ảnh ví dụ
 report/           báo cáo (report_template.md → report.md, report.docx; report/latex/ → report.pdf theo template LaTeX của UIT)
-slides/           slide trình bày: Beamer LaTeX style UIT (.tex, .pdf, bản kèm ghi chú, theme beamerthemeUIT.sty) và bản .pptx; tom-tat-5-phut.tex là bản 5 phút soạn tay
-docs/             kế hoạch, nhật ký thực nghiệm, kịch bản thuyết trình, phần cố định của kịch bản, hỏi đáp khi bảo vệ,
-                  cấu trúc code (cau-truc-code.md), lựa chọn và thực nghiệm chứng minh (lua-chon-va-thuc-nghiem.md), đối chiếu tài liệu tham khảo
-scripts/          cài môi trường, tải dữ liệu, chạy toàn bộ thí nghiệm, sinh docs/cau-truc-code.md
+slides/           slide trình bày: Beamer LaTeX style UIT (.tex, .pdf, theme beamerthemeUIT.sty); tom-tat-5-phut.tex là bản 5 phút soạn tay
+scripts/          cài môi trường, tải dữ liệu, chạy toàn bộ thí nghiệm
 tests/            kiểm tra tự động (mục "Kiểm tra"); tests/golden/: kết quả đối chứng của tests.test_equivalence
 ```

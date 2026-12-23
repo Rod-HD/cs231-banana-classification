@@ -42,15 +42,15 @@ Quy ước trong báo cáo: số thập phân viết bằng dấu chấm (ví d�
 
 ## 1. Thông tin thành viên và mức độ hoàn thành
 
-Lớp CS231.R12, môn Nhập môn Thị giác máy tính. Phần thực nghiệm chia làm ba phần theo nhóm phương pháp, theo thứ tự trình bày. Mỗi người phụ trách 4 mảng kiến thức và 2 mô hình cuối. Phần chung (lý do, bài toán, dữ liệu, độ đo, đánh giá cuối, bộ kiểm tra khó, demo, kết luận) do cả nhóm làm và không tính vào khối lượng của ai; khi trình bày, mỗi người nói một số khối của phần chung (cột cuối).
+Lớp CS231.R12, môn Nhập môn Thị giác máy tính. Phần thực nghiệm chia làm ba phần theo nhóm phương pháp, theo thứ tự trình bày. Mỗi người phụ trách 4 mảng kiến thức và 2 mô hình cuối. Phần chung (lý do, bài toán, dữ liệu, độ đo, đánh giá cuối, bộ kiểm tra khó, demo, kết luận) do cả nhóm làm và không tính vào khối lượng của ai; khi trình bày, các khối của phần chung chia theo cột cuối.
 
 <!-- NHOM-XAC-NHAN -->
 
 | STT | Họ và tên | MSSV | Công việc phụ trách | Mức độ hoàn thành | Khối chung trình bày |
 |---|---|---|---|---|---|
-| 1 | Nguyễn Thái Duy | 24520390 | Phần 1. Mảng: đặc trưng màu; toán tử cạnh; KNN; phân đoạn (ngưỡng, Otsu). Thí nghiệm: đặc trưng màu, toán tử cạnh và nhiễu, KNN, so các cách tách nền, mô hình nhìn quả hay nhìn nền, lưới chính họ màu và họ cạnh, lưới vùng ảnh, lưới số bin, lưới màu chủ đạo và CCV. Mô hình `trad_color`, `trad_edge` | 100% | dữ liệu, chia dữ liệu, độ đo |
-| 2 | Hoàng Quốc Duy | 24520373 | Phần 2. Mảng: HOG; Logistic Regression; ghép đặc trưng; đánh giá và chọn mô hình (accuracy so với macro-F1 khi lệch lớp, quy tắc 1 ĐLC). Thí nghiệm: HOG và ghép, thời gian phân lớp và Logistic Regression so với KNN, accuracy so với macro-F1 khi lệch lớp, lưới chính họ HOG và ghép, chốt cấu hình truyền thống, các lưới bổ sung của phần 2. Mô hình `trad_hog`, `trad_fusion` | 100% | mở đầu, bài toán, tổng quan; tổng kết, kết luận, tài liệu tham khảo |
-| 3 | Nguyễn Anh Khoa | 24520819 | Phần 3. Mảng: LeNet; huấn luyện (SGD momentum, Adam, lr, lô, dừng sớm); transfer learning VGG16 và embedding; Grad-CAM trong demo, độ bền, mô hình nhìn quả hay nhìn nền với CNN. Thí nghiệm: số tham số của CNN, lượng dữ liệu huấn luyện, đặc trưng thủ công so với embedding, độ bền khi ảnh bị biến đổi (val), lưới embedding VGG16, các lưới CNN 3 seed, mô hình nhìn quả hay nhìn nền với CNN. Mô hình `a_lenet`, `a_vgg16` | 100% | so sánh mô hình, độ bền (bộ kiểm tra khó), khác tài liệu tham khảo, demo |
+| 1 | Nguyễn Thái Duy | 24520390 | Phần 1. Mảng: đặc trưng màu; toán tử cạnh; KNN; phân đoạn (ngưỡng, Otsu). Thí nghiệm: đặc trưng màu, toán tử cạnh và nhiễu, KNN, so các cách tách nền, mô hình nhìn quả hay nhìn nền, lưới chính họ màu và họ cạnh, lưới vùng ảnh, lưới số bin, lưới màu chủ đạo và CCV. Mô hình `trad_color`, `trad_edge` | 100% | (chỉ trình bày phần riêng) |
+| 2 | Hoàng Quốc Duy | 24520373 | Phần 2. Mảng: HOG; Logistic Regression; ghép đặc trưng; đánh giá và chọn mô hình (accuracy so với macro-F1 khi lệch lớp, quy tắc 1 ĐLC). Thí nghiệm: HOG và ghép, thời gian phân lớp và Logistic Regression so với KNN, accuracy so với macro-F1 khi lệch lớp, lưới chính họ HOG và ghép, chốt cấu hình truyền thống, các lưới bổ sung của phần 2. Mô hình `trad_hog`, `trad_fusion` | 100% | mở đầu, bài toán, tổng quan, điểm khác nhau giữa các phương pháp, dữ liệu, độ đo, độ bền (bộ kiểm tra khó), demo |
+| 3 | Nguyễn Anh Khoa | 24520819 | Phần 3. Mảng: LeNet; huấn luyện (SGD momentum, Adam, lr, lô, dừng sớm); transfer learning VGG16 và embedding; Grad-CAM trong demo, độ bền, mô hình nhìn quả hay nhìn nền với CNN. Thí nghiệm: số tham số của CNN, lượng dữ liệu huấn luyện, đặc trưng thủ công so với embedding, độ bền khi ảnh bị biến đổi (val), lưới embedding VGG16, các lưới CNN 3 seed, mô hình nhìn quả hay nhìn nền với CNN. Mô hình `a_lenet`, `a_vgg16` | 100% | so sánh mô hình, ma trận nhầm lẫn, nhận xét, kết luận, tài liệu tham khảo |
 
 Bảng: Phân công và mức độ hoàn thành của từng thành viên
 
@@ -64,11 +64,10 @@ Các thành phần của đồ án:
 |---|---|
 | Báo cáo tổng kết | file này (`report/report.pdf`, `report/report.docx`) |
 | Mã nguồn | https://github.com/Rod-HD/cs231-banana-classification |
-| Slide trình bày | Bản nộp: `slides/bao-cao-do-an-nop.pdf`, chỉ có các trang chính. Bản đủ: `slides/bao-cao-do-an.pdf`, thêm phụ lục để trả lời câu hỏi. Dựng bằng Beamer LaTeX, nguồn ở `slides/bao-cao-do-an.tex`. Lời nói từng trang: `docs/kich-ban-thuyet-trinh.md`. Bản tóm tắt 5 phút trước demo: `slides/tom-tat-5-phut.pdf` |
+| Slide trình bày | Bản nộp: `slides/bao-cao-do-an-nop.pdf`, chỉ có các trang chính. Bản đủ: `slides/bao-cao-do-an.pdf`, thêm phụ lục để trả lời câu hỏi. Dựng bằng Beamer LaTeX, nguồn ở `slides/bao-cao-do-an.tex`. Bản tóm tắt 5 phút trước demo: `slides/tom-tat-5-phut.pdf` |
 | Chương trình demo | `app/app.py` (chạy bằng lệnh `python app/app.py`) |
 | Notebook của từng phần | `notebooks/phan1_thaiduy.ipynb`, `notebooks/phan2_quocduy.ipynb`, `notebooks/phan3_khoa.ipynb`, `notebooks/chung.ipynb` |
 | Kết quả thực nghiệm | thư mục `results/` (bảng, hình, số liệu thô) |
-| Nhật ký thực nghiệm | `docs/nhat-ky-thuc-nghiem.md` |
 
 Bảng: Các thành phần của đồ án
 
@@ -337,7 +336,7 @@ Về bộ phân lớp, các tính chất đã học cũng được kiểm chứn
 - Chia dữ liệu một lần, cố định: 70% train, 15% val, 15% test, giữ nguyên tỉ lệ các lớp ở mỗi tập (stratified), `seed = 42` (file trong `data/splits/`).
 - **Tập test không dùng để chọn cấu hình:** chỉ các cấu hình đã chốt được chấm trên test (mục 5.8). Lần chấm thêm trên test (trung bình test 3 seed của ô được chọn ở các lưới CNN) không dùng để chọn, nêu ở mục 6.3.
 - **Nhóm truyền thống:** gộp train và val (2100 ảnh), chọn siêu tham số bằng 5-fold stratified cross-validation, báo cáo trung bình ± độ lệch chuẩn (ĐLC) qua 5 fold. Cross-validation có trong bài giảng [2]; cách làm theo [11], [16], [36]. Lý do dùng thay cho một tập val duy nhất: mỗi ảnh đều được dùng để chấm đúng một lần, và 5 lần chấm cho ĐLC, tức thước đo để biết chênh lệch giữa hai cấu hình có đáng tin không.
-- **Quy tắc truyền thống (ghi trước khi chạy, `docs/ke-hoach-thuc-nghiem.md` mục 14):** chỉ thay khi hơn quá 1 ĐLC CV. Cấu hình đã chốt chỉ bị thay nếu cấu hình mới hơn nó **quá** một ĐLC CV của cấu hình đã chốt; không thì ghi "chưa đủ cơ sở phân biệt" và giữ. Mỗi lưới ghi phép so này ở `results/<mã>/table_rule.md`.
+- **Quy tắc truyền thống (ghi trước khi chạy):** chỉ thay khi hơn quá 1 ĐLC CV. Cấu hình đã chốt chỉ bị thay nếu cấu hình mới hơn nó **quá** một ĐLC CV của cấu hình đã chốt; không thì ghi "chưa đủ cơ sở phân biệt" và giữ. Mỗi lưới ghi phép so này ở `results/<mã>/table_rule.md`.
 - **Nhóm CNN:** huấn luyện trên train (1729 ảnh), chọn epoch và siêu tham số theo val (371 ảnh). CNN không dùng cross-validation vì phải huấn luyện mỗi cấu hình 5 lần; thay vào đó mọi ô của lưới chạy 3 seed. **Quy tắc chọn CNN: trung bình 3 seed cao nhất** (lấy ô có trung bình macro-F1 trên val của 3 seed cao nhất). Quy tắc chọn CNN (trung bình 3 seed cao nhất trên val) được đặt sau khi đã xem kết quả lưới, nên lựa chọn CNN có thể lạc quan hơn một quy tắc ghi trước; đây là hạn chế (mục 6.3).
 - Các thí nghiệm biến đổi ảnh (xáo trộn, đổi độ sáng, nhiễu, che, xoay) chỉ áp phép biến đổi lên ảnh dùng để chấm. Mô hình luôn học trên ảnh sạch.
 - Chỉ số chính là **macro-F1** vì dữ liệu mất cân bằng, báo cáo kèm accuracy, precision và recall từng lớp, ma trận nhầm lẫn.
@@ -439,7 +438,7 @@ Cấu trúc thư mục của mã nguồn:
 | `src/experiments/thaiduy/`, `quocduy/`, `khoa/` | thí nghiệm của từng phần, mỗi người một thư mục |
 | `src/experiments/chung/` | bước chung: chia dữ liệu, rò rỉ dữ liệu khi tăng cường trước khi chia, Version 1 hay Version 2, hàm lưới dùng chung, đánh giá cuối, phân tích lỗi, bộ kiểm tra khó, tổng hợp |
 | `notebooks/` | mỗi phần một notebook (`phan1_thaiduy.ipynb`, `phan2_quocduy.ipynb`, `phan3_khoa.ipynb`) và `chung.ipynb`: gọi hàm lõi, chạy các thí nghiệm nhanh, đọc bảng của phần chạy lâu và vẽ hình |
-| `src/reporting/` | dựng slide, báo cáo, kịch bản thuyết trình, hình minh họa |
+| `src/reporting/` | dựng báo cáo, slide, hình minh họa |
 | `app/` | chương trình demo |
 | `scripts/run_all.sh` | chạy lại toàn bộ theo thứ tự |
 | `tests/` | kiểm tra tự động: mỗi mã thí nghiệm có đúng một chủ, tham số khớp code, số trong báo cáo và slide khớp file nguồn |
@@ -1727,6 +1726,17 @@ Bảng dưới chấm 6 cấu hình đã chốt trên tập test (371 ảnh). B�
 
 Bảng: Đánh giá cuối trên tập test (371 ảnh; mỗi ảnh sai tương ứng 0.27% accuracy) (nguồn: `results/final/table.md`)
 
+Bảng sau chấm thêm bộ phân lớp không được chọn của mỗi đặc trưng (tham số tốt nhất trên dev của nó) để đối chiếu, không dùng để chọn mô hình. Với HOG, cạnh và ghép, bộ phân lớp đã chọn trên dev cũng sai ít ảnh hơn trên test. Với màu, hai bộ phân lớp đều sai 1 ảnh.
+
+| Mô hình | Đặc trưng | Bộ phân lớp | Tham số | Macro-F1 test | Accuracy test | Số ảnh sai / 371 |
+|---|---|---|---|---|---|---|
+| trad_color | CCV | KNN | k=1, Manhattan | 0.9976 | 0.9973 | 1 |
+| trad_edge | Cạnh Roberts | Logistic Regression | C=0.1 | 0.9505 | 0.9569 | 16 |
+| trad_hog | HOG | KNN | k=1, Manhattan | 0.9777 | 0.9811 | 7 |
+| trad_fusion | Hist H-S + HOG | KNN | k=1, Manhattan | 0.9906 | 0.9919 | 3 |
+
+Bảng: Bộ phân lớp không được chọn của mỗi đặc trưng, chấm trên test để đối chiếu (nguồn: `results/final/table_other_clf.md`)
+
 ![Macro-F1 trên test](../results/figures/final_test_macro_f1.png)
 
 **Mô hình đại diện của từng nhóm (kết quả trên test).** Truyền thống: `trad_fusion`, cấu hình hạng 1 của lưới chính. Sau lưới màu chủ đạo và CCV, `trad_color` (CCV) có CV cao hơn 0.0003, nhỏ hơn ĐLC, nên hai cấu hình coi như ngang theo CV.
@@ -1996,7 +2006,7 @@ Cách nhóm kiểm soát phần do AI làm:
 - Mọi số liệu trong báo cáo do code của nhóm sinh ra và lưu trong `results/` (CNN huấn luyện trên WSL2 với GPU, bước đánh giá cuối trên Windows CPU, mục 4.3.3); cấu hình máy ghi trong `results/environment*.txt`. AI không tự đặt ra số liệu: bảng trong báo cáo được chép tự động từ các file kết quả, và `tests/test_report.py` kiểm tra mọi số có 4 chữ số thập phân viết tay trong bài đều có trong file kết quả mà mục đó dẫn tới.
 - Bộ kiểm tra `tests/test_equivalence.py` so kết quả của code với kết quả đã lưu, không phải huấn luyện lại.
 - Tài liệu tham khảo do AI bổ sung được đối chiếu với nguồn chính; mục nào chưa xác minh được đầy đủ thì ghi rõ phần chưa xác minh (mục [30], [31]).
-- Kế hoạch, thiết kế thí nghiệm và dàn ý do AI đề xuất là bản đề xuất: nhóm xem xét, sửa rồi mới dùng. Quy tắc chọn của hướng truyền thống được ghi lại trước khi chạy (`docs/ke-hoach-thuc-nghiem.md` mục 14); quy tắc chọn CNN và lưới bộ tối ưu đặt sau khi thấy số, ghi ở mục 4.6 và 5.7.4.
+- Kế hoạch, thiết kế thí nghiệm và dàn ý do AI đề xuất là bản đề xuất: nhóm xem xét, sửa rồi mới dùng. Quy tắc chọn của hướng truyền thống được ghi lại trước khi chạy; quy tắc chọn CNN và lưới bộ tối ưu đặt sau khi thấy số, ghi ở mục 4.6 và 5.7.4.
 
 Nhóm đã đọc, chạy lại và kiểm tra code và kết quả, và chịu trách nhiệm về toàn bộ nội dung của báo cáo. Ý tưởng đề tài và phân công do nhóm quyết định; các đề xuất của AI về phương pháp và thí nghiệm được nhóm xem xét rồi mới dùng.
 

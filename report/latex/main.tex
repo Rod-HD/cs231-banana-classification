@@ -5,7 +5,7 @@ Quy ước trong báo cáo: số thập phân viết bằng dấu chấm (ví d�
 
 \section{Thông tin thành viên và mức độ hoàn thành}
 
-Lớp CS231.R12, môn Nhập môn Thị giác máy tính. Phần thực nghiệm chia làm ba phần theo nhóm phương pháp, theo thứ tự trình bày. Mỗi người phụ trách 4 mảng kiến thức và 2 mô hình cuối. Phần chung (lý do, bài toán, dữ liệu, độ đo, đánh giá cuối, bộ kiểm tra khó, demo, kết luận) do cả nhóm làm và không tính vào khối lượng của ai; khi trình bày, mỗi người nói một số khối của phần chung (cột cuối).
+Lớp CS231.R12, môn Nhập môn Thị giác máy tính. Phần thực nghiệm chia làm ba phần theo nhóm phương pháp, theo thứ tự trình bày. Mỗi người phụ trách 4 mảng kiến thức và 2 mô hình cuối. Phần chung (lý do, bài toán, dữ liệu, độ đo, đánh giá cuối, bộ kiểm tra khó, demo, kết luận) do cả nhóm làm và không tính vào khối lượng của ai; khi trình bày, các khối của phần chung chia theo cột cuối.
 
 \begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
 
@@ -51,9 +51,9 @@ Khối chung trình bày
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-1 & Nguyễn Thái Duy & 24520390 & Phần 1. Mảng: đặc trưng màu; toán tử cạnh; KNN; phân đoạn (ngưỡng, Otsu). Thí nghiệm: đặc trưng màu, toán tử cạnh và nhiễu, KNN, so các cách tách nền, mô hình nhìn quả hay nhìn nền, lưới chính họ màu và họ cạnh, lưới vùng ảnh, lưới số bin, lưới màu chủ đạo và CCV. Mô hình \texttt{trad\_\allowbreak{}color}, \texttt{trad\_\allowbreak{}edge} & 100\% & dữ liệu, chia dữ liệu, độ đo \\
-2 & Hoàng Quốc Duy & 24520373 & Phần 2. Mảng: HOG; Logistic Regression; ghép đặc trưng; đánh giá và chọn mô hình (accuracy so với macro-F1 khi lệch lớp, quy tắc 1 ĐLC). Thí nghiệm: HOG và ghép, thời gian phân lớp và Logistic Regression so với KNN, accuracy so với macro-F1 khi lệch lớp, lưới chính họ HOG và ghép, chốt cấu hình truyền thống, các lưới bổ sung của phần 2. Mô hình \texttt{trad\_\allowbreak{}hog}, \texttt{trad\_\allowbreak{}fusion} & 100\% & mở đầu, bài toán, tổng quan; tổng kết, kết luận, tài liệu tham khảo \\
-3 & Nguyễn Anh Khoa & 24520819 & Phần 3. Mảng: LeNet; huấn luyện (SGD momentum, Adam, lr, lô, dừng sớm); transfer learning VGG16 và embedding; Grad-CAM trong demo, độ bền, mô hình nhìn quả hay nhìn nền với CNN. Thí nghiệm: số tham số của CNN, lượng dữ liệu huấn luyện, đặc trưng thủ công so với embedding, độ bền khi ảnh bị biến đổi (val), lưới embedding VGG16, các lưới CNN 3 seed, mô hình nhìn quả hay nhìn nền với CNN. Mô hình \texttt{a\_\allowbreak{}lenet}, \texttt{a\_\allowbreak{}vgg16} & 100\% & so sánh mô hình, độ bền (bộ kiểm tra khó), khác tài liệu tham khảo, demo \\
+1 & Nguyễn Thái Duy & 24520390 & Phần 1. Mảng: đặc trưng màu; toán tử cạnh; KNN; phân đoạn (ngưỡng, Otsu). Thí nghiệm: đặc trưng màu, toán tử cạnh và nhiễu, KNN, so các cách tách nền, mô hình nhìn quả hay nhìn nền, lưới chính họ màu và họ cạnh, lưới vùng ảnh, lưới số bin, lưới màu chủ đạo và CCV. Mô hình \texttt{trad\_\allowbreak{}color}, \texttt{trad\_\allowbreak{}edge} & 100\% & (chỉ trình bày phần riêng) \\
+2 & Hoàng Quốc Duy & 24520373 & Phần 2. Mảng: HOG; Logistic Regression; ghép đặc trưng; đánh giá và chọn mô hình (accuracy so với macro-F1 khi lệch lớp, quy tắc 1 ĐLC). Thí nghiệm: HOG và ghép, thời gian phân lớp và Logistic Regression so với KNN, accuracy so với macro-F1 khi lệch lớp, lưới chính họ HOG và ghép, chốt cấu hình truyền thống, các lưới bổ sung của phần 2. Mô hình \texttt{trad\_\allowbreak{}hog}, \texttt{trad\_\allowbreak{}fusion} & 100\% & mở đầu, bài toán, tổng quan, điểm khác nhau giữa các phương pháp, dữ liệu, độ đo, độ bền (bộ kiểm tra khó), demo \\
+3 & Nguyễn Anh Khoa & 24520819 & Phần 3. Mảng: LeNet; huấn luyện (SGD momentum, Adam, lr, lô, dừng sớm); transfer learning VGG16 và embedding; Grad-CAM trong demo, độ bền, mô hình nhìn quả hay nhìn nền với CNN. Thí nghiệm: số tham số của CNN, lượng dữ liệu huấn luyện, đặc trưng thủ công so với embedding, độ bền khi ảnh bị biến đổi (val), lưới embedding VGG16, các lưới CNN 3 seed, mô hình nhìn quả hay nhìn nền với CNN. Mô hình \texttt{a\_\allowbreak{}lenet}, \texttt{a\_\allowbreak{}vgg16} & 100\% & so sánh mô hình, ma trận nhầm lẫn, nhận xét, kết luận, tài liệu tham khảo \\
 \end{longtable}
 
 \endgroup
@@ -90,11 +90,10 @@ Vị trí
 \endlastfoot
 Báo cáo tổng kết & file này (\texttt{report/\allowbreak{}report.pdf}, \texttt{report/\allowbreak{}report.docx}) \\
 Mã nguồn & \url{https://github.com/Rod-HD/cs231-banana-classification} \\
-Slide trình bày & Bản nộp: \texttt{slides/\allowbreak{}bao-cao-do-an-nop.pdf}, chỉ có các trang chính. Bản đủ: \texttt{slides/\allowbreak{}bao-cao-do-an.pdf}, thêm phụ lục để trả lời câu hỏi. Dựng bằng Beamer LaTeX, nguồn ở \texttt{slides/\allowbreak{}bao-cao-do-an.tex}. Lời nói từng trang: \texttt{docs/\allowbreak{}kich-ban-thuyet-trinh.md}. Bản tóm tắt 5 phút trước demo: \texttt{slides/\allowbreak{}tom-tat-5-phut.pdf} \\
+Slide trình bày & Bản nộp: \texttt{slides/\allowbreak{}bao-cao-do-an-nop.pdf}, chỉ có các trang chính. Bản đủ: \texttt{slides/\allowbreak{}bao-cao-do-an.pdf}, thêm phụ lục để trả lời câu hỏi. Dựng bằng Beamer LaTeX, nguồn ở \texttt{slides/\allowbreak{}bao-cao-do-an.tex}. Bản tóm tắt 5 phút trước demo: \texttt{slides/\allowbreak{}tom-tat-5-phut.pdf} \\
 Chương trình demo & \texttt{app/\allowbreak{}app.py} (chạy bằng lệnh \texttt{python\ app/\allowbreak{}app.py}) \\
 Notebook của từng phần & \texttt{notebooks/\allowbreak{}phan1\_\allowbreak{}thaiduy.ipynb}, \texttt{notebooks/\allowbreak{}phan2\_\allowbreak{}quocduy.ipynb}, \texttt{notebooks/\allowbreak{}phan3\_\allowbreak{}khoa.ipynb}, \texttt{notebooks/\allowbreak{}chung.ipynb} \\
 Kết quả thực nghiệm & thư mục \texttt{results/\allowbreak{}} (bảng, hình, số liệu thô) \\
-Nhật ký thực nghiệm & \texttt{docs/\allowbreak{}nhat-ky-thuc-nghiem.md} \\
 \end{longtable}
 
 \endgroup
@@ -654,7 +653,7 @@ Về bộ phân lớp, các tính chất đã học cũng được kiểm chứn
 \item
   \textbf{Nhóm truyền thống:} gộp train và val (2100 ảnh), chọn siêu tham số bằng 5-fold stratified cross-validation, báo cáo trung bình ± độ lệch chuẩn (ĐLC) qua 5 fold. Cross-validation có trong bài giảng {[}2{]}; cách làm theo {[}11{]}, {[}16{]}, {[}36{]}. Lý do dùng thay cho một tập val duy nhất: mỗi ảnh đều được dùng để chấm đúng một lần, và 5 lần chấm cho ĐLC, tức thước đo để biết chênh lệch giữa hai cấu hình có đáng tin không.
 \item
-  \textbf{Quy tắc truyền thống (ghi trước khi chạy, \texttt{docs/\allowbreak{}ke-hoach-thuc-nghiem.md} mục 14):} chỉ thay khi hơn quá 1 ĐLC CV. Cấu hình đã chốt chỉ bị thay nếu cấu hình mới hơn nó \textbf{quá} một ĐLC CV của cấu hình đã chốt; không thì ghi ``chưa đủ cơ sở phân biệt'' và giữ. Mỗi lưới ghi phép so này ở \texttt{results/\allowbreak{}\textless{}mã\textgreater{}/\allowbreak{}table\_\allowbreak{}rule.md}.
+  \textbf{Quy tắc truyền thống (ghi trước khi chạy):} chỉ thay khi hơn quá 1 ĐLC CV. Cấu hình đã chốt chỉ bị thay nếu cấu hình mới hơn nó \textbf{quá} một ĐLC CV của cấu hình đã chốt; không thì ghi ``chưa đủ cơ sở phân biệt'' và giữ. Mỗi lưới ghi phép so này ở \texttt{results/\allowbreak{}\textless{}mã\textgreater{}/\allowbreak{}table\_\allowbreak{}rule.md}.
 \item
   \textbf{Nhóm CNN:} huấn luyện trên train (1729 ảnh), chọn epoch và siêu tham số theo val (371 ảnh). CNN không dùng cross-validation vì phải huấn luyện mỗi cấu hình 5 lần; thay vào đó mọi ô của lưới chạy 3 seed. \textbf{Quy tắc chọn CNN: trung bình 3 seed cao nhất} (lấy ô có trung bình macro-F1 trên val của 3 seed cao nhất). Quy tắc chọn CNN (trung bình 3 seed cao nhất trên val) được đặt sau khi đã xem kết quả lưới, nên lựa chọn CNN có thể lạc quan hơn một quy tắc ghi trước; đây là hạn chế (mục 6.3).
 \item
@@ -949,7 +948,7 @@ Nội dung
 \texttt{src/\allowbreak{}experiments/\allowbreak{}thaiduy/\allowbreak{}}, \texttt{quocduy/\allowbreak{}}, \texttt{khoa/\allowbreak{}} & thí nghiệm của từng phần, mỗi người một thư mục \\
 \texttt{src/\allowbreak{}experiments/\allowbreak{}chung/\allowbreak{}} & bước chung: chia dữ liệu, rò rỉ dữ liệu khi tăng cường trước khi chia, Version 1 hay Version 2, hàm lưới dùng chung, đánh giá cuối, phân tích lỗi, bộ kiểm tra khó, tổng hợp \\
 \texttt{notebooks/\allowbreak{}} & mỗi phần một notebook (\texttt{phan1\_\allowbreak{}thaiduy.ipynb}, \texttt{phan2\_\allowbreak{}quocduy.ipynb}, \texttt{phan3\_\allowbreak{}khoa.ipynb}) và \texttt{chung.ipynb}: gọi hàm lõi, chạy các thí nghiệm nhanh, đọc bảng của phần chạy lâu và vẽ hình \\
-\texttt{src/\allowbreak{}reporting/\allowbreak{}} & dựng slide, báo cáo, kịch bản thuyết trình, hình minh họa \\
+\texttt{src/\allowbreak{}reporting/\allowbreak{}} & dựng báo cáo, slide, hình minh họa \\
 \texttt{app/\allowbreak{}} & chương trình demo \\
 \texttt{scripts/\allowbreak{}run\_\allowbreak{}all.sh} & chạy lại toàn bộ theo thứ tự \\
 \texttt{tests/\allowbreak{}} & kiểm tra tự động: mỗi mã thí nghiệm có đúng một chủ, tham số khớp code, số trong báo cáo và slide khớp file nguồn \\
@@ -5730,6 +5729,65 @@ CNN & a\_\allowbreak{}vgg16 (biến thể: a\_\allowbreak{}vgg16\_\allowbreak{}l
 
 \endgroup
 
+Bảng sau chấm thêm bộ phân lớp không được chọn của mỗi đặc trưng (tham số tốt nhất trên dev của nó) để đối chiếu, không dùng để chọn mô hình. Với HOG, cạnh và ghép, bộ phân lớp đã chọn trên dev cũng sai ít ảnh hơn trên test. Với màu, hai bộ phân lớp đều sai 1 ảnh.
+
+\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1067}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1567}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1533}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1367}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1067}}@{}}
+\caption{Bộ phân lớp không được chọn của mỗi đặc trưng, chấm trên test để đối chiếu (nguồn: \protect\texttt{results/\allowbreak{}final/\allowbreak{}table\_\allowbreak{}other\_\allowbreak{}clf.md})}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Mô hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Đặc trưng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Bộ phân lớp
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Tham số
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Macro-F1 test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Accuracy test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Số ảnh sai /\allowbreak{} 371
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Mô hình
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Đặc trưng
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Bộ phân lớp
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Tham số
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Macro-F1 test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Accuracy test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright\bfseries
+Số ảnh sai /\allowbreak{} 371
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+trad\_\allowbreak{}color & CCV & KNN & k=1, Manhattan & 0.9976 & 0.9973 & 1 \\
+trad\_\allowbreak{}edge & Cạnh Roberts & Logistic Regression & C=0.1 & 0.9505 & 0.9569 & 16 \\
+trad\_\allowbreak{}hog & HOG & KNN & k=1, Manhattan & 0.9777 & 0.9811 & 7 \\
+trad\_\allowbreak{}fusion & Hist H-S + HOG & KNN & k=1, Manhattan & 0.9906 & 0.9919 & 3 \\
+\end{longtable}
+
+\endgroup
+
 \begin{figure}
 \centering
 \pandocbounded{\includegraphics[keepaspectratio,alt={Macro-F1 trên test}]{../results/figures/final_test_macro_f1.png}}
@@ -6500,7 +6558,7 @@ Cách nhóm kiểm soát phần do AI làm:
 \item
   Tài liệu tham khảo do AI bổ sung được đối chiếu với nguồn chính; mục nào chưa xác minh được đầy đủ thì ghi rõ phần chưa xác minh (mục {[}30{]}, {[}31{]}).
 \item
-  Kế hoạch, thiết kế thí nghiệm và dàn ý do AI đề xuất là bản đề xuất: nhóm xem xét, sửa rồi mới dùng. Quy tắc chọn của hướng truyền thống được ghi lại trước khi chạy (\texttt{docs/\allowbreak{}ke-hoach-thuc-nghiem.md} mục 14); quy tắc chọn CNN và lưới bộ tối ưu đặt sau khi thấy số, ghi ở mục 4.6 và 5.7.4.
+  Kế hoạch, thiết kế thí nghiệm và dàn ý do AI đề xuất là bản đề xuất: nhóm xem xét, sửa rồi mới dùng. Quy tắc chọn của hướng truyền thống được ghi lại trước khi chạy; quy tắc chọn CNN và lưới bộ tối ưu đặt sau khi thấy số, ghi ở mục 4.6 và 5.7.4.
 \end{itemize}
 
 Nhóm đã đọc, chạy lại và kiểm tra code và kết quả, và chịu trách nhiệm về toàn bộ nội dung của báo cáo. Ý tưởng đề tài và phân công do nhóm quyết định; các đề xuất của AI về phương pháp và thí nghiệm được nhóm xem xét rồi mới dùng.

@@ -5,6 +5,7 @@ CNN: a_lenet, a_vgg16 (biến thể chốt, models.cnn.runs.final_run), học tr
 
     python -m src.experiments.chung.final_eval
     python -m src.experiments.chung.final_eval --tables  # chỉ dựng lại bảng và hình từ kết quả đã lưu, không chấm lại
+    python -m src.experiments.chung.final_eval --other-clf  # chấm thêm bộ phân lớp không được chọn của mỗi đặc trưng
 Kết quả: results/final/<tên>/ (metrics.json, classification_report.txt, confusion_matrix.png),
 results/final/table.md, results/final/errors.csv, results/final/test_predictions.npz,
 results/final/test_probs.npz (xác suất test, khóa <mô hình> và <mô hình>__config là tên cấu hình/biến thể),
@@ -24,7 +25,7 @@ import pandas as pd
 
 from ...config import CLASS_NAMES, FIG_DIR, RESULTS_DIR
 from ...core.data import dev_and_test, list_images, load_all_images
-from ...core.metrics import save_result
+from ...core.metrics import compute_metrics, save_result
 from ...core.report_utils import exp_dir, pm, posix, save_json, save_table
 from ...core.experiment import experiment
 from ...models.traditional import build_clf, features_all
@@ -98,6 +99,28 @@ def tables():
     fig_macro_f1(out, summ["models"])
 
 
+def other_clf():
+    """--other-clf: mỗi đặc trưng đã chốt đi với bộ phân lớp KHÔNG được chọn (tham số tốt nhất trên dev của nó), chấm trên test để
+    đối chiếu; ghi results/final/table_other_clf.md. Không dùng để chọn mô hình."""
+    sel = json.loads((RESULTS_DIR / "select_traditional" / "selected.json").read_text(encoding="utf-8"))
+    dev, te = dev_and_test()
+    y = list_images()["label_id"].values
+    idev, ite = dev["idx"].values, te["idx"].values
+    knn = {"clf": "knn", "cparams": {"n_neighbors": 1, "metric": "manhattan"}}
+    other = {"trad_color": ("CCV", "KNN", knn), "trad_edge": ("Cạnh Roberts", "Logistic Regression", {"clf": "logreg", "cparams": {"C": 0.1}}),
+             "trad_hog": ("HOG", "KNN", knn), "trad_fusion": ("Hist H-S + HOG", "KNN", knn)}
+    rows = []
+    for key, (feat, name, clf) in other.items():
+        cfg = {**sel[key], **clf}
+        X, dims = features_all(cfg)
+        p = build_clf(cfg, dims).fit(X[idev], y[idev]).predict(X[ite])
+        m = compute_metrics(y[ite], p)
+        rows.append({"Mô hình": key, "Đặc trưng": feat, "Bộ phân lớp": name,
+                     "Tham số": ", ".join(f"{k}={v}" for k, v in clf["cparams"].items()).replace("n_neighbors", "k").replace("metric=manhattan", "Manhattan"),
+                     "Macro-F1 test": f"{m['macro_f1']:.4f}", "Accuracy test": f"{m['accuracy']:.4f}", "Số ảnh sai / 371": int((p != y[ite]).sum())})
+    print(save_table("final", rows, "table_other_clf", title="Bộ phân lớp không được chọn của mỗi đặc trưng, chấm trên test để đối chiếu"))
+
+
 def fig_macro_f1(out, keys: list):
     """results/figures/final_test_macro_f1.png: macro-F1 test từ results/final/<mô hình>/metrics.json."""
     fig, ax = plt.subplots(figsize=(9, 4))
@@ -121,8 +144,12 @@ def main(argv=None):
     ap.add_argument("--tables", action="store_true",
                     help="chỉ dựng lại results/final/table.md, table_near_duplicates.md, hình final_test_macro_f1.png "
                          "từ kết quả đã lưu (không chấm lại test)")
-    if ap.parse_args(argv).tables:
+    ap.add_argument("--other-clf", action="store_true", help="chấm thêm bộ phân lớp không được chọn của mỗi đặc trưng (table_other_clf.md)")
+    args = ap.parse_args(argv)
+    if args.tables:
         return tables()
+    if args.other_clf:
+        return other_clf()
     from ...models.cnn.runs import A_RUNS, final_run, meta
     from ...models.cnn.predict import Predictor
     dev, te = dev_and_test()

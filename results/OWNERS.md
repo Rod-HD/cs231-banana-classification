@@ -58,7 +58,7 @@ Ghi thêm ngoài các mã thí nghiệm (khai báo `OUTPUTS` trong `src/experime
 | thaiduy | `results/environment_thaiduy.txt` |
 | quocduy | `results/environment_quocduy.txt` |
 | khoa | `results/environment_khoa.txt`, `results/cnn/a_lenet*/`, `results/cnn/a_vgg16*/`, `checkpoints/a_lenet*/`, `checkpoints/a_vgg16*/` |
-| chung | `results/environment.txt`, `results/data/`, `results/figures/data_*`, `results/figures/near_duplicates_*`, `results/final/`, `results/summary.*`, `results/hand_calc/`, `results/figures/kiem_tra_kho_examples.png`, `results/figures/problem_io.png`, `results/figures/method_overview.png`, `results/figures/demo_*`, `results/figures/errors_*`, `results/figures/idea_*`, `results/cnn/table_checkpoints.md`, `results/OWNERS.md`, `data/splits/`, `models/`, `report/`, `slides/`, `docs/kich-ban-thuyet-trinh.md` |
+| chung | `results/environment.txt`, `results/data/`, `results/figures/data_*`, `results/figures/near_duplicates_*`, `results/final/`, `results/summary.*`, `results/hand_calc/`, `results/figures/kiem_tra_kho_examples.png`, `results/figures/problem_io.png`, `results/figures/method_overview.png`, `results/figures/demo_*`, `results/figures/errors_*`, `results/figures/idea_*`, `results/cnn/table_checkpoints.md`, `results/OWNERS.md`, `data/splits/`, `models/`, `report/`, `slides/` |
 
 ## Ai đọc kết quả của ai
 

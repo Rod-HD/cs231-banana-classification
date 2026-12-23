@@ -1,5 +1,4 @@
 % Slide trình bày đồ án, Beamer, style UIT. Biên dịch: pdflatex bao-cao-do-an-nop.tex (2 lần), hoặc tải thư mục slides/ lên Overleaf.
-% Bật trang ghi chú thuyết trình: đổi \setbeameroption{hide notes} thành \setbeameroption{show notes}.
 \documentclass[aspectratio=169,10pt]{beamer}
 \usepackage[utf8]{vietnam}
 \usepackage{lmodern}
@@ -9,7 +8,6 @@
 \usetikzlibrary{positioning}
 \usetheme{UIT}
 \AtBeginSection[]{\begin{frame}\vfill\centering{\usebeamerfont{title}\usebeamercolor[fg]{structure}\insertsectionhead}\vfill\end{frame}}
-\ifdefined\shownotes\setbeameroption{show notes}\else\setbeameroption{hide notes}\fi
 \title[Nhận diện giống chuối từ ảnh]{Nhận diện giống chuối từ ảnh}
 \subtitle{Đồ án môn CS231.R12: Nhập môn Thị giác máy tính}
 \author{Hoàng Quốc Duy \quad 24520373 \\ Nguyễn Thái Duy \quad 24520390 \\ Nguyễn Anh Khoa \quad 24520819}
@@ -18,7 +16,6 @@
 \begin{document}
 \begin{frame}[plain]
 \titlepage
-
 \end{frame}
 \begin{frame}{Nội dung báo cáo}\relax
 \tableofcontents
@@ -784,22 +781,26 @@ VGG16 & 369 / 371 & 0.9946 & \textbf{0.9933} & 0.9879 \\
 \end{columns}
 \end{frame}
 
-\begin{frame}{So sánh 6 mô hình trên test}\relax
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.52\textheight}
+\begin{frame}{So sánh các mô hình trên test}\relax
+\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.60\textheight}
 \rowcolors{2}{uitbg}{white}
-\begin{tabular}{llll}\toprule
-\textbf{Mô hình} & \textbf{Đặc trưng / kiến trúc} & \textbf{Macro-F1} & \textbf{Accuracy} \\ \midrule
-Màu & CCV + Logistic Regression & 0.9965 & 0.9973 \\
-Cạnh & Roberts + KNN & 0.9641 & 0.9677 \\
-HOG & HOG + Logistic Regression & 0.9899 & 0.9919 \\
-\textbf{Ghép} & \textbf{Histogram H-S + HOG + Logistic Regression} & \textbf{1.0000} & \textbf{1.0000} \\
-LeNet & học từ đầu & 0.9583 & 0.9623 \\
-VGG16 & đóng băng, học sẵn ImageNet & 0.9933 & 0.9946 \\
+\begin{tabular}{llllll}\toprule
+\textbf{Mô hình} & \textbf{Đặc trưng / kiến trúc} & \textbf{Bộ phân lớp} & \textbf{Macro-F1} & \textbf{Accuracy} & \textbf{Số ảnh sai} \\ \midrule
+\textbf{Màu} & \textbf{CCV} & \textbf{Logistic Regression} & \textbf{0.9965} & \textbf{0.9973} & \textbf{1} \\
+Màu & CCV & KNN & 0.9976 & 0.9973 & 1 \\
+\textbf{Cạnh} & \textbf{Roberts} & \textbf{KNN} & \textbf{0.9641} & \textbf{0.9677} & \textbf{12} \\
+Cạnh & Roberts & Logistic Regression & 0.9505 & 0.9569 & 16 \\
+\textbf{HOG} & \textbf{HOG} & \textbf{Logistic Regression} & \textbf{0.9899} & \textbf{0.9919} & \textbf{3} \\
+HOG & HOG & KNN & 0.9777 & 0.9811 & 7 \\
+\textbf{Ghép} & \textbf{Histogram H-S + HOG} & \textbf{Logistic Regression} & \textbf{1.0000} & \textbf{1.0000} & \textbf{0} \\
+Ghép & Histogram H-S + HOG & KNN & 0.9906 & 0.9919 & 3 \\
+\textbf{LeNet} & \textbf{học từ đầu} & \textbf{Softmax} & \textbf{0.9583} & \textbf{0.9623} & \textbf{14} \\
+\textbf{VGG16} & \textbf{đóng băng, học sẵn ImageNet} & \textbf{Softmax} & \textbf{0.9933} & \textbf{0.9946} & \textbf{2} \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
-\begin{itemize}\normalsize
-\item Mô hình ghép đúng cả 371 ảnh test
-\item Màu, HOG, VGG16 sai 1 đến 3 ảnh, quá ít để xếp hạng
+\begin{itemize}\small
+\item Chữ đậm: 6 mô hình \textbf{đã chọn trên dev, val}; 4 dòng còn lại chấm thêm để đối chiếu
+\item Mô hình ghép đúng cả 371 ảnh; màu, HOG, VGG16 sai 1 đến 3 ảnh, quá ít để xếp hạng
 \end{itemize}
 \end{frame}
 
@@ -895,9 +896,10 @@ VGG16 & bền nhất khi ảnh thay đổi & mô hình nặng \\
 \end{itemize}
 \end{frame}
 
-\begin{frame}{Cảm ơn thầy và các bạn đã lắng nghe}\relax
-\begin{itemize}
-\item Mã nguồn, báo cáo, slide và demo: github.com/Rod-HD/cs231-banana-classification
-\end{itemize}
+\begin{frame}\relax
+\centering\vfill
+{\LARGE\bfseries\color{uitblue}Cảm ơn thầy và các bạn đã lắng nghe\par}\vspace{6mm}
+{\small Mã nguồn, báo cáo, slide và demo: github.com/Rod-HD/cs231-banana-classification\par}
+\vfill
 \end{frame}
 \end{document}
