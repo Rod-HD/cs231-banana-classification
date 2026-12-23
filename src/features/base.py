@@ -33,16 +33,20 @@ class Feature:
         self.name, self.label, self.nonneg, self.params = name, label, nonneg, params
 
     def one(self, img) -> np.ndarray:
+        """Rút đặc trưng của một ảnh."""
         return self.batch(np.asarray(img)[None])[0]
 
     def batch(self, imgs, n_jobs: int = 1) -> np.ndarray:
+        """Rút đặc trưng của nhiều ảnh."""
         return compute(self.name, imgs, n_jobs=n_jobs, **self.params)
 
     def cached(self, imgs, tag: str, **kw):
+        """Rút đặc trưng có đọc và ghi cache theo nhãn tag."""
         return extract(self.name, imgs, tag, **kw, **self.params)
 
     @property
     def dim(self) -> int:
+        """Số chiều của vector đặc trưng."""
         if self.name == "hog":
             return hogmod.hog_dim(**{k: v for k, v in self.params.items()
                                      if k in ("size", "cell", "bins", "block", "norm")})
@@ -57,7 +61,7 @@ class Feature:
         return f"Feature({self.name!r}, {self.params})"
 
 
-# đặc trưng đơn của lưới L1, đúng tham số các lời gọi đang truyền (khóa cache và cfg đã lưu dựa vào đó)
+# đặc trưng đơn của lưới chính, đúng tham số các lời gọi đang truyền (khóa cache và cfg đã lưu dựa vào đó)
 FEATURES = {f.label: f for f in [
     Feature("rgb_hist", "Hist RGB", nonneg=True), Feature("hsv_hist", "Hist HSV", nonneg=True),
     Feature("hs_hist", "Hist H-S", nonneg=True),
@@ -67,6 +71,7 @@ FEATURES = {f.label: f for f in [
 
 
 def _chunk(fn, imgs, params):
+    """Rút đặc trưng cho một nhóm ảnh và xếp thành ma trận float32."""
     return np.stack([fn(im, **params) for im in imgs]).astype(np.float32)
 
 

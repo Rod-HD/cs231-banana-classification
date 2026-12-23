@@ -2,18 +2,19 @@
 
   slides/bao-cao-do-an.tex + .pdf   bản chính: Beamer LaTeX, style UIT (kèm bản -ghi-chu.pdf có lời thuyết trình, lý giải, câu chuyển người sau mỗi slide)
   slides/bao-cao-do-an.pptx         bản PowerPoint cùng nội dung
-  slides/bao-cao-do-an-nop.tex + .pdf + .pptx   bản nộp: chỉ các trang chính, không phụ lục, không ghi chú, không chỗ trỏ phụ lục
+  slides/bao-cao-do-an-nop.tex + .pdf + .pptx   bản nộp: chỉ các trang chính, không phụ lục, không ghi chú
   docs/kich-ban-thuyet-trinh.md     lời thuyết trình cho từng slide (phần cuối lấy từ docs/kich-ban-phan-co-dinh.md)
 
     python -m src.reporting.slides.build
 Bố cục: trang chính đánh số "k / N", phụ lục "PL k"; 5 phần như slide mẫu của môn học.
 Chia phần: Thái Duy (màu, toán tử cạnh, KNN, phân đoạn), Quốc Duy (HOG, Logistic Regression, ghép đặc trưng, đánh giá và chọn mô hình),
-Khoa (LeNet, huấn luyện, VGG16, Grad-CAM); slide chung không tính vào khối lượng của ai, người nói đặt ở từng slide (common.SPEAKER).
+Khoa (LeNet, VGG16, huấn luyện CNN); slide chung không tính vào khối lượng của ai, người nói đặt ở từng slide (common.SPEAKER).
 Số giây mỗi trang = số tiếng của lời nói ÷ WORDS_PER_SEC (kể cả câu chuyển người), trừ trang demo có thời gian thao tác.
 Phần phương pháp: mỗi phương pháp một slide "ý tưởng" (hình results/figures/idea_*.png) và một slide "cách nhóm áp dụng" (cấu hình đọc từ src/params.py).
-Phần thực nghiệm: dataset, độ đo, rồi mỗi người: "chọn cấu hình trên dev" → "đánh giá trên test" → "phân tích lỗi" (một slide mỗi mô hình), cuối cùng so sánh,
-khác tài liệu tham khảo, demo. Lý giải "vì sao A mà không B" nằm ở trường why (trang ghi chú và kịch bản), không lên slide.
-Nội dung theo người: common.py (phần chung), thaiduy.py, quocduy.py, khoa.py; appendix.py (phụ lục); refs.py (tài liệu tham khảo ở góc slide); helpers.py (hằng số, hàm đọc results/).
+Phần thực nghiệm: dataset, độ đo, rồi mỗi người: chọn cấu hình trên dev, đánh giá trên test, phân tích lỗi (mỗi mô hình một trang); cuối cùng so sánh, demo, kết luận.
+Trên slide chính không có đường dẫn code, mã thí nghiệm, chỗ trỏ phụ lục: những thứ đó nằm ở trường why (trang ghi chú và kịch bản).
+Nội dung theo người: common.py (phần chung), thaiduy.py, quocduy.py, khoa.py, mỗi file có backup() là các trang dự phòng đứng đầu phụ lục;
+appendix.py (phụ lục tự sinh từ results/); refs.py (tài liệu tham khảo ở góc slide); helpers.py (hằng số, hàm đọc results/).
 """
 from __future__ import annotations
 
@@ -24,17 +25,18 @@ from . import common, khoa, quocduy, thaiduy
 from ...config import ROOT
 from ..pptx_builder import build
 from .appendix import appendix_slides, detail_slides, error_all_slides, new_exp_slides
-from .helpers import COURSE, MEMBERS, REPO, TEACHER, TITLE, WORDS_PER_SEC, have  # noqa: F401  (tests/test_equivalence nhập COURSE, MEMBERS, TEACHER, TITLE từ đây)
+from .helpers import COURSE, MEMBERS, TEACHER, TITLE, WORDS_PER_SEC  # noqa: F401  (tests/test_equivalence nhập COURSE, MEMBERS, TEACHER, TITLE từ đây)
 from .refs import add_refs
 from ..script import n_tieng, spoken, write_script
 
 # thứ tự các khối của phần chính
 PARTS = [common.intro, thaiduy.methods, quocduy.methods, khoa.methods, common.differences, common.data_metrics,
          thaiduy.experiments, quocduy.experiments, khoa.experiments, common.closing]
-N_MAIN_PAGES = 67          # 62 slide chính + 5 trang tiêu đề phần (tests/test_slides kiểm)
+N_MAIN_PAGES = 61          # 56 slide chính + 5 trang tiêu đề phần (tests/test_slides kiểm)
 
 
 def main_slides():
+    """Trả các slide phần chính, đã gán người nói, số giây, cỡ hình lỗi và tài liệu tham khảo."""
     s = [x for part in PARTS for x in part()]
     for x in s:
         x.setdefault("speaker", x["who"])            # slide chung đã đặt speaker (common.SPEAKER)
@@ -42,15 +44,13 @@ def main_slides():
         m = re.fullmatch(r"errors_(\w+)\.png", getattr(x.get("image"), "name", "") or "")
         if m:                                            # hình lỗi cao khoảng 58 mm trên trang 160 × 90 mm (thống nhất với error_figs)
             x.update(img_h="0.68\\textheight", ratio=min(x.get("ratio", 0.34), 0.32))
-        if m and have(f"figures/errors_{m.group(1)}_all.png"):          # hình đủ mọi ảnh sai (error_figs) nằm ở phụ lục
-            x["bullets"] = [*x["bullets"], f"Đủ mọi ảnh sai: {{PL:errors-all-{m.group(1)}}}"]
     return add_refs(s)
 
 
 def _subst(v, pl):
-    """Thay "{PL:khóa}" bằng "PL k" trong mọi chuỗi (đệ quy qua list, tuple, dict). Khóa không có (slide phụ lục bị ẩn) thành "phụ lục"."""
+    """Thay "{PL:khóa}" bằng "PL k" trong mọi chuỗi (đệ quy qua list, tuple, dict). Khóa không có thì báo lỗi."""
     if isinstance(v, str):
-        return re.sub(r"\{PL:([^}]+)\}", lambda m: f"PL {pl[m.group(1)]}" if m.group(1) in pl else "phụ lục", v)
+        return re.sub(r"\{PL:([^}]+)\}", lambda m: f"PL {pl[m.group(1)]}", v)
     if isinstance(v, (list, tuple)):
         return type(v)(_subst(x, pl) for x in v)
     if isinstance(v, dict):
@@ -58,40 +58,26 @@ def _subst(v, pl):
     return v
 
 
-def _drop_pl(v):
-    """Bỏ chỗ trỏ phụ lục "{PL:khóa}" (kèm ngoặc hoặc mệnh đề "...: {PL:khóa}") trong mọi chuỗi (đệ quy qua list, tuple)."""
-    if isinstance(v, str):
-        v = re.sub(r"\s*\(\{PL:[^}]+\}\)", "", v)
-        return re.sub(r"(?:[.;]\s*|^)[^.;:()]*:\s*\{PL:[^}]+\}", "", v)
-    if isinstance(v, tuple):
-        return (_drop_pl(v[0]), *v[1:])
-    if isinstance(v, list):
-        return [_drop_pl(y) for y in v]
-    return v
-
-
 def submit_slides():
-    """Bản nộp: chỉ các trang chính, không ghi chú (notes, why, handoff), không chỗ trỏ phụ lục."""
+    """Bản nộp: chỉ các trang chính, không ghi chú (notes, why, handoff)."""
     out = []
     for x in main_slides():
-        x = {k: _drop_pl(v) for k, v in x.items() if k not in ("notes", "why", "handoff")}
-        if "bullets" in x:                               # gạch đầu dòng chỉ có chỗ trỏ phụ lục thì bỏ
-            x["bullets"] = [b for b in x["bullets"] if (b if isinstance(b, str) else b[0]).strip()]
-        assert "{PL:" not in repr(x), (x["key"], "còn chỗ trỏ phụ lục")
+        x = {k: v for k, v in x.items() if k not in ("notes", "why", "handoff")}
+        assert "{PL:" not in repr(x), (x["key"], "slide chính không được trỏ phụ lục")
         out.append(x)
     return out
 
 
 def all_slides():
+    """Trả hai danh sách: slide chính và slide phụ lục (đã đánh số PL)."""
     main = main_slides()
-    extra = appendix_slides() + error_all_slides() + detail_slides() + new_exp_slides()
-    if extra:
-        extra[0]["appendix"] = True
-        for k, x in enumerate(extra, 1):
-            x["title"] = "Phụ lục. " + x["title"]
-            x.setdefault("who", "Phụ lục")
-            x["pl"] = k
-        add_refs(extra)
+    extra = (thaiduy.backup() + quocduy.backup() + khoa.backup() + common.backup()      # trang dự phòng viết tay, rồi phụ lục tự sinh từ results/
+             + appendix_slides() + error_all_slides() + detail_slides() + new_exp_slides())
+    extra[0]["appendix"] = True
+    for k, x in enumerate(extra, 1):
+        x["title"] = "Phụ lục. " + x["title"]
+        x["pl"] = k
+    add_refs(extra)
     pl = {x["key"]: x["pl"] for x in extra if x.get("key")}
     for x in main:                                       # khóa slide phụ lục trong why → "{PL:khóa}" để _subst đổi thành "PL k"
         x["why"] = [(q, a, f"{{PL:{r}}}" if r else None) for q, a, r in x.get("why", [])]
@@ -99,6 +85,7 @@ def all_slides():
 
 
 def main():
+    """Dựng bộ slide pptx, Beamer, bản nộp và kịch bản thuyết trình."""
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     from ..beamer_builder import build_tex, compile_pdf
     main_s, extra = all_slides()
@@ -130,12 +117,11 @@ def main():
     total = sum(x["sec"] for x in main_s)
     n_sec = sum(bool(x.get("section")) for x in main_s)
     print(f"đã ghi {script.relative_to(ROOT)}: {len(main_s) + n_sec} trang chính (gồm {n_sec} trang tiêu đề phần), {len(extra)} slide phụ lục, khoảng {total / 60:.1f} phút")
-    kind = lambda x: ("phương pháp" if re.search("ý tưởng|cách nhóm áp dụng", x["title"]) else "lỗi" if "phân tích lỗi" in x["title"]
-                      else "test" if "trên test" in x["title"] else "dev")      # slide lỗi có dòng test in đậm đầu slide
-    print("Slide riêng theo người: phương pháp / dev / test / lỗi, giây")
+    kind = lambda x: "phương pháp" if x["key"].endswith(("-idea", "-apply")) else "lỗi" if "phân tích lỗi" in x["title"] else "thực nghiệm khác"
+    print("Slide riêng theo người: phương pháp / thực nghiệm khác / test và lỗi, giây")
     for who in ("thaiduy", "quocduy", "khoa"):
         mine = [x for x in main_s if x["who"] == who]
-        print(f"  {who}: " + " / ".join(str(sum(kind(x) == k for x in mine)) for k in ("phương pháp", "dev", "test", "lỗi"))
+        print(f"  {who}: " + " / ".join(str(sum(kind(x) == k for x in mine)) for k in ("phương pháp", "thực nghiệm khác", "lỗi"))
               + f" = {len(mine)} slide, {sum(x['sec'] for x in mine)} s")
 
 

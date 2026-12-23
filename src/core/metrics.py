@@ -17,6 +17,7 @@ K = len(CLASS_NAMES)
 
 
 def compute_metrics(y_true, y_pred) -> dict:
+    """Tính accuracy, precision, recall, F1 từng lớp, macro-F1 và ma trận nhầm lẫn từ nhãn thật và nhãn đoán."""
     y_true = np.asarray(y_true); y_pred = np.asarray(y_pred)
     p, r, f, s = precision_recall_fscore_support(y_true, y_pred, labels=range(K), zero_division=0)
     return {
@@ -31,6 +32,7 @@ def compute_metrics(y_true, y_pred) -> dict:
 
 
 def plot_confusion(cm, path, title=""):
+    """Vẽ ma trận nhầm lẫn (số lượng và chuẩn hóa theo hàng) và lưu thành file ảnh."""
     cm = np.asarray(cm)
     cmn = cm / np.maximum(cm.sum(1, keepdims=True), 1)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
@@ -67,5 +69,6 @@ def save_result(exp_dir: Path, y_true, y_pred, extra: dict | None = None, title:
 
 
 def write_json(path, obj):
+    """Ghi đối tượng ra file JSON, tự tạo thư mục cha."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=float))

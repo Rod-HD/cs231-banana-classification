@@ -1,4 +1,4 @@
-### Diện tích quả chuối (tỉ lệ trong ảnh, theo mask tách nền của S1, mục 5.5.4) của ảnh test bị đoán sai so với ảnh đoán đúng
+### Diện tích quả chuối (tỉ lệ trong ảnh, theo mask tách nền của so các cách tách nền, mục 5.5.4) của ảnh test bị đoán sai so với ảnh đoán đúng
 
 | Lớp | Số ảnh test | Ảnh bị ≥ 1 mô hình đoán sai | Diện tích quả TB (ảnh đúng hết) | Diện tích quả TB (ảnh bị sai) |
 |---|---|---|---|---|

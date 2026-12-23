@@ -1,7 +1,7 @@
 """Mô hình truyền thống: bộ phân lớp (make_clf, BlockScaler) và cấu hình (đặc trưng + cách ghép + bộ phân lớp).
 
 Mô tả một cấu hình truyền thống (đặc trưng + cách ghép + bộ phân lớp) dưới dạng dict,
-dùng chung cho bước chọn siêu tham số, đánh giá cuối, thí nghiệm S2 và demo.
+dùng chung cho bước chọn siêu tham số, đánh giá cuối, thí nghiệm mô hình nhìn quả hay nhìn nền và demo.
 
     cfg = {"name": ..., "parts": [["hsv_hist", {}], ["hog", {"size": [64, 128]}]],
            "fusion": "balanced" | "plain", "clf": "logreg", "cparams": {"C": 1.0}, "scale": "standard"}
@@ -26,6 +26,7 @@ def _sqrt_l1(X):
 
 
 def make_scaler(scale: str):
+    """Trả bước chuẩn hóa đặc trưng theo tên (standard, unit, hellinger, none)."""
     if scale == "standard":
         return [StandardScaler()]
     if scale == "unit":          # chuẩn hóa mỗi vector về vector đơn vị (L2)
@@ -45,11 +46,13 @@ class BlockScaler(BaseEstimator, TransformerMixin):
         self.dims = dims
 
     def fit(self, X, y=None):
+        """Học z-score trên train và tính trọng số 1/√d cho từng phần đặc trưng."""
         self.scaler_ = StandardScaler().fit(X)
         self.w_ = np.concatenate([np.full(d, 1.0 / np.sqrt(d)) for d in self.dims]).astype(np.float32)
         return self
 
     def transform(self, X):
+        """Chuẩn hóa z-score rồi nhân trọng số của từng phần."""
         return self.scaler_.transform(X) * self.w_
 
 
@@ -70,6 +73,7 @@ def make_clf(kind: str = "knn", scale: str = "standard", **kw):
 
 
 def _params(fp):
+    """Đổi size, bins đọc từ JSON (list) về tuple trước khi rút đặc trưng."""
     fp = dict(fp)
     if "size" in fp:
         fp["size"] = tuple(fp["size"])
@@ -90,6 +94,7 @@ def features_of_images(cfg, imgs: np.ndarray) -> np.ndarray:
 
 
 def build_clf(cfg, dims):
+    """Tạo bộ phân lớp theo cấu hình; khi ghép nhiều đặc trưng kiểu "balanced" thì chuẩn hóa từng phần."""
     kw = dict(cfg.get("cparams", {}))
     if len(cfg["parts"]) > 1 and cfg.get("fusion", "balanced") == "balanced":
         base = make_clf(cfg["clf"], scale="none", **kw)
@@ -111,19 +116,24 @@ class TraditionalModel:
         return X
 
     def features_of(self, imgs: np.ndarray) -> np.ndarray:
+        """Rút đặc trưng của ảnh theo cấu hình."""
         return features_of_images(self.cfg, imgs)
 
     def build(self, dims=None):
+        """Tạo bộ phân lớp chưa huấn luyện theo cấu hình."""
         return build_clf(self.cfg, dims if dims is not None else self.dims)
 
     def fit(self, X, y):
+        """Tạo và huấn luyện bộ phân lớp, trả chính mô hình."""
         self.clf = self.build().fit(X, y)
         return self
 
     def predict(self, X):
+        """Dự đoán nhãn từ ma trận đặc trưng."""
         return self.clf.predict(X)
 
     def predict_proba(self, X):
+        """Trả xác suất từng lớp từ ma trận đặc trưng."""
         return self.clf.predict_proba(X)
 
     def cross_validate(self, X, y, **kw) -> dict:
@@ -135,6 +145,6 @@ class TraditionalModel:
 
 def fusion_clf(kind, dims, balanced=True, **kw):
     """Bộ phân lớp cho đặc trưng ghép: chuẩn hóa từng phần (BlockScaler) hoặc z-score chung;
-    dùng ở S2 (thaiduy), N7 (khoa) và các bước ghép đặc trưng của quocduy."""
+    dùng ở thí nghiệm mô hình nhìn quả hay nhìn nền (thaiduy), đặc trưng thủ công so với embedding (khoa) và các bước ghép đặc trưng của quocduy."""
     base = make_clf(kind, scale="none", **kw)
     return make_pipeline(BlockScaler(dims) if balanced else StandardScaler(), *[s for _, s in base.steps])

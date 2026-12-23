@@ -20,6 +20,7 @@ SHORT = [c.replace(" Kola", "") for c in CLASS_NAMES]
 
 
 def main():
+    """Phân tích lỗi test từ dự đoán đã lưu: cặp lớp hay nhầm, diện tích quả của ảnh sai và hình các ảnh sai."""
     argparse.ArgumentParser(description=__doc__).parse_args()
     z = np.load(RESULTS_DIR / "final" / "test_predictions.npz")
     idx, y = z["idx"], z["y"]
@@ -49,7 +50,7 @@ def main():
                     "Diện tích quả TB (ảnh bị sai)":
                         f"{area[sel & (n_wrong > 0)].mean():.4f}" if (sel & (n_wrong > 0)).any() else "-"})
     print(save_table("final", ctx, "table_error_context",
-                     title=("Diện tích quả chuối (tỉ lệ trong ảnh, theo mask tách nền của S1, mục 5.5.4) của ảnh test bị đoán sai "
+                     title=("Diện tích quả chuối (tỉ lệ trong ảnh, theo mask tách nền của so các cách tách nền, mục 5.5.4) của ảnh test bị đoán sai "
                             "so với ảnh đoán đúng")))
     # 3) hình: mọi ảnh test bị ít nhất một mô hình đoán sai, sắp theo số mô hình sai
     order = [j for j in np.argsort(-n_wrong, kind="stable") if n_wrong[j] > 0][:24]

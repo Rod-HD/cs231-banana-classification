@@ -21,8 +21,8 @@ from ...models.traditional import build_clf, features_all
 
 
 def test_metrics(key, run=None):
-    """Kết quả trên test của đúng mô hình được xuất (results/final, không có thì nhánh G); None nếu run khác `run`."""
-    for f in (RESULTS_DIR / "final" / key / "metrics.json", RESULTS_DIR / "G" / key / "metrics.json"):
+    """Kết quả trên test của đúng mô hình được xuất (results/final, không có thì bộ kiểm tra khó); None nếu run khác `run`."""
+    for f in (RESULTS_DIR / "final" / key / "metrics.json", RESULTS_DIR / "kiem_tra_kho" / key / "metrics.json"):
         if f.exists():
             m = json.loads(f.read_text())
             if run is None or m.get("run", run) == run:
@@ -31,6 +31,7 @@ def test_metrics(key, run=None):
 
 
 def main():
+    """Xuất mô hình LeNet và mô hình truyền thống tốt nhất vào models/ cho demo, ghi models.json."""
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     from ...models.cnn.predict import full_model, run_meta
     from ...models.cnn.runs import final_run

@@ -24,6 +24,7 @@ for _, _, p in sets:
 
 # 4. paired
 def rec(f1, k, tag, fusion=None, scale="standard"):
+    """Tạo một bản ghi kết quả giả để thử các hàm của lưới."""
     cfg = {"clf": "knn", "scale": scale, "cparams": {"n_neighbors": k, "metric": tag}}
     if fusion:
         cfg["fusion"] = fusion

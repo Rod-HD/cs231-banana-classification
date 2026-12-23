@@ -40,6 +40,7 @@ RAW = "```{=latex}\n%s\n```"
 
 
 def tool(name: str) -> str:
+    """Tìm đường dẫn chương trình ngoài (pandoc, LaTeX); không có thì dừng và hướng dẫn cài."""
     exe = shutil.which(name) or shutil.which(name, path=TOOLS[name][0])
     if not exe:
         raise SystemExit(f"Không tìm thấy {name} trên PATH hoặc trong {TOOLS[name][0]}. {TOOLS[name][1]}")
@@ -47,6 +48,7 @@ def tool(name: str) -> str:
 
 
 def warn(msg: str):
+    """In một dòng cảnh báo."""
     print("CẢNH BÁO:", msg)
 
 
@@ -176,6 +178,7 @@ def prepare(md: str) -> tuple[str, int, int]:
 
 
 def postprocess(tex: str) -> str:
+    """Sửa mã LaTeX do pandoc sinh: in đậm hàng tiêu đề bảng, cho ngắt dòng trong đường dẫn dài."""
     tex = tex.replace("\\begin{minipage}[b]{\\linewidth}\\raggedright\n", "\\begin{minipage}[b]{\\linewidth}\\raggedright\\bfseries\n")
     # cho phép ngắt dòng sau "/" và "_" (đường dẫn, tên file), trừ trong \url và đường dẫn hình
     parts = re.split(r"(\\url\{[^}]*\}|\\href\{[^}]*\}|\\includegraphics.*)", tex)
@@ -219,6 +222,7 @@ def build() -> int:
 
 
 def main():
+    """Dựng report/report.pdf từ report/report.md qua pandoc và LaTeX."""
     sys.stdout.reconfigure(errors="replace")       # console không phải UTF-8 vẫn in được cảnh báo
     md, n_tab, n_fig = prepare((ROOT / "report" / "report.md").read_text(encoding="utf-8"))
     r = subprocess.run([tool("pandoc"), "-f", FORMAT, "-t", "latex", "--wrap=none", "--columns=1", "--shift-heading-level-by=-1",

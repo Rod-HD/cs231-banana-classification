@@ -1,105 +1,122 @@
 """Slide phần chung (người nói theo từng slide: SPEAKER; không tính vào khối lượng của ai): mở đầu, bài toán, tổng quan phương pháp, điểm khác biệt,
-dataset (D1, D2), độ đo, so sánh 6 mô hình, bộ kiểm tra khó (nhánh G), khác tài liệu tham khảo, demo, nhận xét, kết luận,
-tài liệu tham khảo. Mỗi hàm trả danh sách slide của một khối liền nhau; build.PARTS ghép theo thứ tự.
-Số đọc từ results/ (trường src); số gõ tay chỉ là số nguyên có trong file nguồn hoặc hiệu của hai số 4 chữ số in cùng dòng."""
+dataset, độ đo, so sánh 6 mô hình, độ bền, demo, nhận xét, kết luận, tài liệu tham khảo; backup() là trang dự phòng cho phụ lục.
+Mỗi hàm trả danh sách slide của một khối liền nhau; build.PARTS ghép theo thứ tự.
+Số đọc từ results/ (trường src); số gõ tay chỉ là số nguyên. Lời viết theo số liệu nào thì có assert ở đó, số đổi thì dừng để sửa lời.
+Tài liệu ở góc slide: trường refs (khóa của refs.REFS)."""
 from __future__ import annotations
 
 import json
-import re
 from collections import Counter
 
 from ... import params as P
 from ...config import ROOT
-from ...core.stress import STRESS, STRESS_LABEL
-from .helpers import (COURSE, F, MEMBERS, PRESENTERS, PROBLEM_TEX, REPO, SCOPE_TEX, TEACHER, TITLE, crop, dicts,
-                      err_pairs, f4, fin, j, ref, split_rows, table)
+from ...core.stress import STRESS
+from ..beamer_builder import esc
+from .helpers import COURSE, F, MEMBERS, PRESENTERS, REPO, TEACHER, TITLE, crop, dicts, err_pairs, f4, fin, j, ref, split_rows
 
 QD, TD, K = (PRESENTERS[k] for k in ("quocduy", "thaiduy", "khoa"))
-CNN_TRAD = ("trad_color", "trad_edge", "trad_hog", "trad_fusion", "a_lenet", "a_vgg16")
-SHORT_NAME = {"trad_color": "Màu (CCV)", "trad_edge": "Cạnh Roberts", "trad_hog": "HOG", "trad_fusion": "Ghép H-S + HOG",
-              "a_lenet": "a_lenet", "a_vgg16": "a_vgg16"}
+MODELS = {"trad_color": ("Màu", "CCV + Logistic Regression"), "trad_edge": ("Cạnh", "Roberts + KNN"), "trad_hog": ("HOG", "HOG + Logistic Regression"),
+          "trad_fusion": ("Ghép", "Histogram H-S + HOG + Logistic Regression"), "a_lenet": ("LeNet", "học từ đầu"), "a_vgg16": ("VGG16", "đóng băng, học sẵn ImageNet")}
+STRESS_NAME = {"v0.6": "Làm tối", "v1.4": "Làm sáng", "noise10": "Thêm nhiễu", "rot30": "Xoay 30 độ", "occlude25": "Che 25%"}
 # người nói từng slide chung; who của slide chung vẫn là "chung"
-SPEAKER = {**dict.fromkeys(("chung-cover", "chung-toc", "chung-reason", "chung-problem", "chung-scope", "chung-illustration", "chung-methods", "chung-diff",
-                            "chung-review", "chung-conclusion", "chung-refs", "chung-thanks"), "quocduy"),
-           **dict.fromkeys(("chung-data", "chung-split", "chung-metric"), "thaiduy"),
-           **dict.fromkeys(("chung-compare", "chung-confusion", "chung-robust", "chung-vs-paper", "chung-demo"), "khoa")}
-SPOKEN = {"trad_color": "đặc trưng màu", "trad_edge": "vector cạnh", "trad_hog": "HOG", "trad_fusion": "cấu hình ghép",
-          "a_lenet": "LeNet", "a_vgg16": "VGG16"}
+SPEAKER = {**dict.fromkeys(("chung-cover", "chung-toc", "chung-reason", "chung-problem", "chung-scope", "chung-illustration", "chung-diff"), "quocduy"),
+           **dict.fromkeys(("chung-methods", "chung-data", "chung-split", "chung-metric", "chung-conclusion", "chung-refs", "chung-thanks"), "thaiduy"),
+           **dict.fromkeys(("chung-compare", "chung-confusion", "chung-robust", "chung-demo", "chung-review", "chung-vs-paper"), "khoa")}
+
+
+def _own(slides):
+    """Gán phần "chung" và người nói cho từng slide."""
+    for x in slides:
+        x.update(who="chung", speaker=SPEAKER[x["key"]])
+    return slides
+
+
+def _items(items) -> str:
+    """Tạo danh sách itemize LaTeX từ các chuỗi."""
+    return "\\begin{itemize}\\setlength{\\itemsep}{4pt}\n" + "\n".join("\\item " + esc(i) for i in items) + "\n\\end{itemize}"
+
+
+def _groups(groups, cols=False) -> dict:
+    """Từ [(tiêu đề, [ý])]: trường tex cho bản Beamer (các khối bo góc xếp dọc, hoặc hai cột có tiêu đề gạch chân) và trường blocks cho bản pptx (cols: đặt cạnh nhau)."""
+    if cols:
+        tex = "\\begin{columns}[T]\n" + "\n".join(
+            f"\\begin{{column}}{{0.46\\textwidth}}\n{{\\large\\bfseries\\color{{uitblue}}\\strut {esc(t)}\\par}}\\vspace{{2mm}}{{\\color{{uitorange}}\\hrule}}\\vspace{{3mm}}\n{_items(it)}\n\\end{{column}}"
+            for t, it in groups) + "\n\\end{columns}"
+    else:
+        tex = "\n\\vspace{2mm}\n".join(f"\\begin{{block}}{{{esc(t)}}}\n{_items(it)}\n\\end{{block}}" for t, it in groups)
+    return {"tex": tex, "blocks": groups, "blocks_side": cols}
+
+
+PROBLEM_TEX = r"""
+\textbf{Đầu vào (Input):}
+\begin{itemize}
+\item Tập $N$ ảnh đã gán nhãn: $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$
+\item $x_i\in\{0,\dots,255\}^{H\times W\times3}$: ảnh màu chụp một quả chuối
+\item $y_i\in\mathcal{L}=\{\text{Bangla Kola},\ \text{Champa Kola},\ \text{Sabri Kola},\ \text{Sagor Kola}\}$
+\end{itemize}
+\vspace{3mm}
+\textbf{Đầu ra (Output):} mô hình $f$; với ảnh mới $x$, $f$ cho xác suất của bốn giống
+\[ f(x)=(p_1,p_2,p_3,p_4),\qquad p_k\ge 0,\quad \sum_{k=1}^{4}p_k=1 \]
+và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=\arg\max_k p_k$
+"""
+
+METRIC_TEX = r"""
+\textbf{Macro-F1 là độ đo chính:} trung bình cộng F1 của bốn lớp
+\[ \text{macro-F1}=\frac{1}{4}\sum_{k=1}^{4}F1_k,\qquad F1_k=\frac{2\,P_k R_k}{P_k+R_k} \]
+{\small ($P_k$, $R_k$: precision và recall của lớp $k$)\par}
+\vspace{4mm}
+"""
 
 
 def intro():
     """Bìa, nội dung, lý do, phát biểu, phạm vi, minh họa, tổng quan phương pháp."""
-    names = ", ".join(n for n, _ in MEMBERS)
-    v2 = {d["Lớp"]: int(d["Version 2"]) for d in dicts("D2/table_versions.md")}
-    s = []
-    s.append({"key": "chung-cover", "layout": "title", "title": TITLE,
-              "bullets": [f"Đồ án môn {COURSE}", f"Giảng viên hướng dẫn: {TEACHER}"] + [f"{n} ({m})" for n, m in MEMBERS] + [f"Mã nguồn: {REPO}"],
-              "notes": f"Kính chào thầy và các bạn. Nhóm em gồm ba thành viên: {names}. Hôm nay nhóm em trình bày đồ án nhận diện giống chuối từ ảnh."})
-    s.append({"key": "chung-toc", "title": "Nội dung báo cáo", "toc": True,
-              "bullets": ["Lý do, cơ sở thực hiện đề tài", "Phát biểu và minh họa bài toán", "Phương pháp giải quyết", "Thực nghiệm", "Nhận xét và kết luận"],
-              "notes": "Bài trình bày gồm năm phần như trên slide: lý do chọn đề tài, phát biểu và minh họa bài toán, phương pháp giải quyết, thực nghiệm, rồi nhận xét và kết luận."})
-    s.append({"key": "chung-reason", "section": "Lý do, cơ sở thực hiện đề tài", "title": "Lý do chọn đề tài", "src": ["D2/table_versions.md"],
-              "image": F / "data_samples.png", "ratio": 0.56, "bsize": "\\small",
-              "bullets": ["**Nhu cầu thực tế:** chuối có nhiều giống, giá bán và cách dùng khác nhau; ở chợ, việc nhận ra giống vẫn làm bằng mắt",
-                          "**Cơ sở thực hiện:** bộ dữ liệu công khai BananaImageBD (CC BY 4.0), 4 giống chuối phổ biến ở Bangladesh, mua ở chợ và cửa hàng; có bài báo trên cùng dữ liệu để đối chiếu",
-                          "**Hợp với kiến thức môn học:**",
-                          ("4 giống khác nhau cả màu lẫn hình dạng: so sánh được đặc trưng màu, cạnh, HOG và CNN", 1),
-                          (f"Dữ liệu nhỏ ({v2['Tổng']} ảnh), lệch lớp: thấy rõ quá khớp và lợi ích của transfer learning", 1),
-                          ("Ảnh một quả trên nền trơn: dùng được phân đoạn để kiểm tra mô hình nhìn quả hay nhìn nền", 1)],
-              "notes": "Nhóm em chọn đề tài vì ba lý do. Một là nhu cầu thực tế: chuối có nhiều giống, giá bán và cách dùng khác nhau, mà ở chợ vẫn nhận ra bằng mắt. "
-                       "Hai là có cơ sở để làm: bộ dữ liệu BananaImageBD công khai, kèm bài báo để đối chiếu. "
-                       "[Chỉ hình bên phải] Ba là hợp với môn học: bốn giống khác nhau cả màu lẫn hình dạng, nên so được nhiều loại đặc trưng; dữ liệu nhỏ, nên thấy rõ lợi ích của transfer learning; "
-                       "nền trơn, nên dùng được phân đoạn để kiểm tra mô hình nhìn quả hay nhìn nền."})
-    s.append({"key": "chung-problem", "section": "Phát biểu và minh họa bài toán", "title": "Phát biểu bài toán", "tex": PROBLEM_TEX,
-              "bullets": ["**Đầu vào (Input):** tập dữ liệu D gồm N mẫu đã gán nhãn (x_i, y_i); tập nhãn L gồm 4 giống (Bangla Kola, Champa Kola, Sabri Kola, Sagor Kola); x_i là ảnh màu chụp một quả chuối, y_i thuộc L là giống của quả chuối",
-                          "**Đầu ra (Output):** mô hình phân lớp f; với ảnh mới x, f(x) = p = (p1, p2, p3, p4), p_k ≥ 0, tổng bằng 1, nhãn dự đoán ŷ = argmax p_k thuộc L",
-                          "**Khi sử dụng:** Input là một ảnh màu chụp một quả chuối; Output là nhãn ŷ (tên giống) và xác suất p của 4 lớp"],
-              "notes": "Đây là bài toán phân loại ảnh. Đầu vào là tập D gồm N ảnh đã gán nhãn; tập nhãn L là bốn giống chuối; mỗi x là một ảnh màu chụp một quả chuối, y là giống của quả đó. "
-                       "Đầu ra là mô hình f. [Chỉ công thức] Với ảnh mới, f trả về bốn xác suất không âm, cộng lại bằng một; nhãn dự đoán là lớp có xác suất lớn nhất. "
-                       "[Chỉ hai khung dưới] Khi sử dụng, người dùng đưa vào một ảnh chụp một quả chuối, nhận lại tên giống và xác suất của bốn lớp."})
-    s.append({"key": "chung-scope", "title": "Phạm vi và giả định", "tex": SCOPE_TEX,
-              "bullets": ["**Phạm vi:** bốn giống chuối của BananaImageBD; phân loại ảnh tĩnh, một quả chuối mỗi ảnh; không xác định vị trí quả, không phân loại độ chín",
-                          "**Giả định đầu vào:** ảnh chụp đúng một quả chuối thuộc một trong bốn giống, trên nền trơn như trong bộ dữ liệu",
-                          "Đầu ra chỉ gồm 4 lớp, không có lớp \"khác\": ảnh ngoài phạm vi vẫn bị gán vào một trong bốn giống"],
-              "notes": "[Chỉ khung trên] Phạm vi theo đúng bộ dữ liệu: bốn giống, ảnh tĩnh, mỗi ảnh một quả; không xác định vị trí quả, không phân loại độ chín. "
-                       "[Chỉ khung dưới] Giả định ảnh chụp đúng một quả thuộc bốn giống này, trên nền trơn. "
-                       "Đầu ra không có lớp khác, nên ảnh ngoài phạm vi vẫn bị gán vào một trong bốn giống."})
-    s.append({"key": "chung-illustration", "title": "Minh họa bài toán", "image": crop("problem_io", (0, 20, 1288, 512)),   # 2 ví dụ đầu: hình to hơn
-              "notes": "[Chỉ hàng trên, từ trái sang phải] Ảnh thứ nhất đi qua mô hình f, ra bốn xác suất; cột cao nhất là Bangla nên đoán Bangla. "
-                       "[Chỉ hàng dưới] Ảnh thứ hai tương tự, đoán Champa. Số trong hình là đầu ra thật của a_lenet."})
-    s.append({"key": "chung-methods", "section": "Phương pháp giải quyết", "title": "Tổng quan phương pháp",
-              "image": crop("method_overview", (20, 8, 1214, 518)), "stack": True, "img_h": "0.62\\textheight",
-              "bullets": [f"**{TD}:** đặc trưng màu, toán tử cạnh, KNN, phân đoạn (tách nền)",
-                          f"**{QD}:** HOG, Logistic Regression, ghép đặc trưng, đánh giá và chọn mô hình",
-                          f"**{K}:** LeNet học từ đầu, huấn luyện (bộ tối ưu, lr, dừng sớm), transfer learning VGG16 (đóng băng), Grad-CAM"],
-              "notes": "[Chỉ hàng trên của sơ đồ] Nhóm em giải theo hai hướng. Hướng một, truyền thống: rút đặc trưng màu và hình dạng, chuẩn hóa, ghép lại, rồi đưa vào KNN hoặc Logistic Regression. "
-                       "[Chỉ hàng dưới] Hướng hai, học sâu: LeNet học từ đầu, và VGG16 dùng lại thân đã học trên ImageNet. "
-                       "Hai hướng dùng chung một cách chia dữ liệu và một bộ độ đo. "
-                       "[Chỉ ba dòng dưới hình] Phân công như trên slide: bạn Thái Duy từ màu tới phân đoạn, em từ HOG tới chọn mô hình, bạn Khoa phần CNN.",
-              "handoff": f"Bạn {TD} trình bày phần đầu: đặc trưng màu, toán tử cạnh, KNN và phân đoạn."})
-    for x in s:
-        x.update(who="chung", speaker=SPEAKER[x["key"]])
-    return s
+    return _own([
+        {"key": "chung-cover", "layout": "title", "title": TITLE,
+         "bullets": [f"Đồ án môn {COURSE}", f"Giảng viên hướng dẫn: {TEACHER}"] + [f"{n} ({m})" for n, m in MEMBERS] + [f"Mã nguồn: {REPO}"],
+         "notes": f"Kính chào thầy và các bạn. Em là {QD}, cùng nhóm với hai bạn {TD} và {K}. Hôm nay nhóm em báo cáo đồ án nhận diện giống chuối từ ảnh."},
+        {"key": "chung-toc", "title": "Nội dung báo cáo", "toc": True,
+         "bullets": ["Lý do, cơ sở thực hiện đề tài", "Phát biểu và minh họa bài toán", "Phương pháp giải quyết", "Thực nghiệm", "Nhận xét và kết luận"],
+         "notes": "Bài có năm phần. Phần nào thầy đã dạy thì nhóm em nói nhanh, để dành thời gian cho chỗ nhóm em làm khác."},
+        {"key": "chung-reason", "section": "Lý do, cơ sở thực hiện đề tài", "title": "Lý do chọn đề tài", "refs": "data ergun",
+         **_groups([("Nhu cầu thực tế", ["Mỗi giống chuối có giá bán và cách dùng khác nhau.", "Ở chợ, việc nhận ra giống vẫn dựa vào mắt người bán."]),
+                    ("Cơ sở học thuật", ["Bốn giống khác nhau **cả màu lẫn hình dạng**, nên so được nhiều loại đặc trưng.",
+                                         "Có bộ dữ liệu công khai và bài báo để đối chiếu."])], cols=True),
+         "notes": "Ở chợ, người bán nhận giống chuối bằng mắt, còn người không quen thì khó phân biệt. "
+                  "Bài toán này cũng hợp với môn học: bốn giống khác nhau cả màu lẫn hình dạng, nên nhóm em so được đặc trưng màu, đặc trưng hình dạng và CNN."},
+        {"key": "chung-problem", "section": "Phát biểu và minh họa bài toán", "title": "Phát biểu bài toán", "tex": PROBLEM_TEX,
+         "bullets": ["**Đầu vào (Input):** tập N ảnh đã gán nhãn (x_i, y_i); x_i là ảnh màu chụp một quả chuối, y_i là một trong bốn giống Bangla Kola, Champa Kola, Sabri Kola, Sagor Kola",
+                     "**Đầu ra (Output):** mô hình f; với ảnh mới x, f(x) = (p1, p2, p3, p4), p_k ≥ 0, tổng bằng 1; nhãn dự đoán ŷ là giống có xác suất cao nhất"],
+         "notes": "Đây là bài toán phân loại ảnh. Từ tập ảnh đã ghi sẵn tên giống, nhóm em học ra mô hình f. "
+                  "Đưa vào ảnh một quả chuối, mô hình trả về bốn xác suất, giống nào cao nhất thì lấy làm kết quả."},
+        {"key": "chung-scope", "title": "Phạm vi và giả định",
+         **_groups([("Phạm vi", ["Bốn giống chuối trong bộ dữ liệu BananaImageBD.", "Phân loại ảnh tĩnh; không tìm vị trí quả, không xét độ chín."]),
+                    ("Giả định đầu vào", ["Mỗi ảnh có đúng một quả chuối, đặt trên nền trơn.", "Ảnh ngoài bốn giống **vẫn bị gán vào một trong bốn lớp**."])]),
+         "notes": "Nhóm em chỉ làm với bốn giống có trong bộ dữ liệu, mỗi ảnh một quả trên nền trơn. "
+                  "Mô hình luôn trả lời một trong bốn giống, nên nếu đưa vào giống khác hoặc ảnh không phải chuối thì kết quả không có ý nghĩa."},
+        {"key": "chung-illustration", "title": "Minh họa bài toán", "image": crop("problem_io", (0, 20, 1288, 512)),   # 2 ví dụ đầu: hình to hơn
+         "notes": "Đây là hai ảnh thật chạy qua LeNet. [Chỉ hàng trên] Ảnh này đoán đúng là Bangla, gần như chắc chắn. "
+                  "[Chỉ hàng dưới] Ảnh này đoán đúng là Champa, nhưng vẫn chia một ít xác suất cho Sabri.",
+         "handoff": f"Bạn {TD} trình bày tổng quan và nhóm phương pháp đầu tiên."},
+        {"key": "chung-methods", "section": "Phương pháp giải quyết", "title": "Tổng quan phương pháp",
+         "image": crop("method_overview", (20, 8, 1214, 518)), "stack": True, "img_h": "0.60\\textheight", "bsize": "\\small",
+         "bullets": [f"**{TD}:** đặc trưng màu, cạnh, KNN, phân đoạn", f"**{QD}:** HOG, Logistic Regression, ghép đặc trưng, chọn mô hình", f"**{K}:** LeNet, VGG16, huấn luyện CNN"],
+         "notes": "Nhóm em làm theo hai hướng. [Chỉ hàng trên] Hướng truyền thống rút đặc trưng màu và hình dạng rồi đưa vào bộ phân lớp. "
+                  "[Chỉ hàng dưới] Hướng học sâu để CNN tự học đặc trưng. Hai hướng dùng chung cách chia dữ liệu và độ đo. Em bắt đầu với đặc trưng màu."}])
 
 
 def differences():
-    """Điểm khác biệt giữa các phương pháp (phiếu chấm mục 3). Không phải slide "vì sao A không B"."""
-    dims = {d["Đặc trưng"]: int(d["Số chiều"]) for d in dicts("L1/table_single.md")}
-    col = [int(d["Số chiều"]) for d in dicts("L1/table_single.md") if d["Họ"] == "màu"]
-    return [{"key": "chung-diff", "title": "Điểm khác biệt giữa các phương pháp", "src": ["L1/table_single.md"],
-             "colspec": "p{4.3cm} p{2.6cm} p{3.3cm} l p{3.4cm}",
-             "lead": "Ba câu hỏi: đặc trưng do ai tạo ra; có giữ vị trí trong ảnh không; phải học bao nhiêu từ ảnh chuối.",
-             "table": [["Phương pháp", "Đặc trưng do ai tạo", "Vị trí trong ảnh", "Số chiều", "Phải học từ ảnh chuối"],
-                       ["Đặc trưng màu (histogram, moment, màu chủ đạo, CCV)", "người thiết kế (feature vector)", "bỏ hẳn (toàn cục)", f"{min(col)} đến {max(max(col), 2 * 8 ** 3)}", "chỉ bộ phân lớp"],
-                       ["Vector cạnh", "người thiết kế", "giữ một phần (theo hàng, theo cột)", str(dims["Cạnh Roberts"]), "chỉ bộ phân lớp"],
-                       ["HOG", "người thiết kế", "giữ theo từng ô (cell)", str(dims["HOG"]), "chỉ bộ phân lớp"],
-                       ["LeNet (học từ đầu)", "mạng tự học (embedding)", "giữ (cửa sổ tích chập)", "84", "mọi trọng số: cần nhiều ảnh nhất"],
-                       ["VGG16 đóng băng", "học sẵn trên ImageNet (embedding)", "giữ (7 × 7 × 512)", "25088", "chỉ phần đầu mới"]],
-             "notes": "Em tóm tắt các phương pháp theo ba câu hỏi. [Chỉ cột 2] Một, đặc trưng do ai tạo: màu, cạnh, HOG do người thiết kế; LeNet tự học; VGG16 học sẵn trên ImageNet. "
-                      "[Chỉ cột 3] Hai, có giữ vị trí không: màu bỏ hẳn, vector cạnh giữ một phần, HOG và CNN thì giữ. "
-                      "[Chỉ cột cuối] Ba, phải học bao nhiêu từ ảnh chuối: LeNet học mọi trọng số nên cần nhiều ảnh nhất, các phương pháp khác chỉ học phần cuối.",
-             "handoff": f"Mời bạn {TD} trình bày dataset, độ đo và phần thực nghiệm đầu.",
-             "who": "chung", "speaker": SPEAKER["chung-diff"]}]
+    """Điểm khác biệt giữa các phương pháp (phiếu chấm mục 3)."""
+    return _own([{"key": "chung-diff", "title": "Điểm khác biệt giữa các phương pháp", "stack": True, "tab_h": "0.56\\textheight",
+                  "table": [["Phương pháp", "Đặc trưng từ đâu", "Giữ vị trí", "Phải học từ ảnh chuối"],
+                            ["Màu", "người thiết kế", "không", "bộ phân lớp"],
+                            ["Cạnh", "người thiết kế", "theo hàng, cột", "bộ phân lớp"],
+                            ["HOG", "người thiết kế", "theo từng ô", "bộ phân lớp"],
+                            ["LeNet", "mạng tự học", "có", "toàn bộ mạng"],
+                            ["VGG16 đóng băng", "học sẵn trên ImageNet", "có", "phần đầu mới"]],
+                  "bullets": ["**Màu và HOG bù nhau:** màu bỏ vị trí, HOG không biết màu"],
+                  "notes": "Các phương pháp khác nhau nhất ở chỗ đặc trưng từ đâu ra. Màu, cạnh và HOG do người thiết kế, chỉ có bộ phân lớp phải học. "
+                           "LeNet phải học cả mạng nên cần nhiều ảnh nhất. [Chỉ cột Giữ vị trí] Màu bỏ hết vị trí, HOG giữ vị trí nhưng không biết màu, nên nhóm em ghép hai thứ lại.",
+                  "handoff": f"Bạn {TD} trình bày dữ liệu, độ đo và phần thực nghiệm đầu tiên."}])
 
 
 def _mean(cell: str) -> str:
@@ -107,228 +124,166 @@ def _mean(cell: str) -> str:
     return cell.split("±")[0].strip()
 
 
+def _leak():
+    """Accuracy của histogram HSV + KNN khi (a) tăng cường rồi chia, (b) chia rồi tăng cường phần train."""
+    d = next(d for d in dicts("ro_ri_du_lieu/table.md") if d["Mô hình"].startswith("hsv_hist + knn"))
+    return _mean(d["(a) tăng cường rồi chia"]), _mean(d["(b) chia rồi tăng cường train"])
+
+
 def data_metrics():
-    """Dataset (nguồn, phiên bản D2, rò rỉ D1, chia tập), độ đo."""
-    s = []
-    v = dicts("D2/table_versions.md")
-    n1 = next(d for d in v if d["Lớp"].startswith("Tổng"))["Chỉ có ở Version 1"]
-    v2 = {d["Lớp"]: int(d["Version 2"]) for d in v if not d["Lớp"].startswith("Tổng")}
-    d2 = dicts("D2/table.md")
-    d2_diff = sorted((d["Chênh CV"].replace("-0.0000", "0.0000") for d in d2), key=float)
-    d2_std = sorted(float(d["CV, Version 2"].split("±")[1]) for d in d2)
-    assert all(abs(float(d["Chênh CV"])) < float(d["CV, Version 2"].split("±")[1]) for d in d2), "lời D2 viết cho: chênh CV nhỏ hơn ĐLC ở mọi cấu hình"
-    d1 = next(d for d in dicts("D1/table.md") if d["Mô hình"].startswith("hsv_hist + knn"))
-    d1a, d1b = _mean(d1["(a) tăng cường rồi chia"]), _mean(d1["(b) chia rồi tăng cường train"])
-    i1 = j("I1/metrics.json")["Luôn đoán lớp đông nhất (Champa Kola)"]
-    l3 = {r["Nhóm"]: r for r in dicts("L3/table.md")}
-    OPT = "Mức lạc quan (test chọn theo test - test chọn theo CV)"
-    n_test = sum(map(sum, fin("trad_fusion")["confusion_matrix"]))
-    s.append({"key": "chung-data", "section": "Thực nghiệm", "title": "4.1 Dataset: nguồn ảnh, phiên bản, rò rỉ", "ratio": 0.50,
-              "src": ["D2/table_versions.md", "D2/table.md", "D1/table.md"], "bsize": "\\footnotesize",
-              "table": table("D2/table_versions.md", ["Lớp", "Version 1", "Version 2", "Chỉ có ở Version 1"], rename={"Chỉ có ở Version 1": "Chỉ ở Version 1"}),
-              "bullets": ["**BananaImageBD, Version 2** (Mendeley Data, CC BY 4.0): bộ dữ liệu **có sẵn** của Ferdaus và cộng sự, nhóm không tự thu thập",
-                          f"**{sum(v2.values())} ảnh** gốc, 4 giống; mỗi quả đặt trên giấy trắng, chụp bằng điện thoại; ảnh đưa về 256 × 256",
-                          f"Lệch lớp: Champa Kola {v2['Champa Kola']} ảnh, gấp {v2['Champa Kola'] / v2['Bangla Kola']:.1f} lần Bangla Kola ({v2['Bangla Kola']} ảnh)",
-                          f"**D2:** thêm {n1} ảnh chỉ có ở Version 1 vào phần huấn luyện: CV đổi từ {d2_diff[0]} đến {d2_diff[-1]}, nhỏ hơn độ lệch chuẩn giữa các fold; dùng Version 2 ({{PL:D2}})",
-                          f"**D1:** không dùng bản Augmented có sẵn: tăng cường rồi mới chia, Hist HSV + KNN đạt accuracy {d1a}; chia rồi mới tăng cường chỉ {d1b} ({{PL:D1}})"],
-              "why": [("Vì sao dùng Version 2 mà không Version 1?", f"D2: thêm {n1} ảnh chỉ có ở Version 1 (đều là Champa Kola) vào phần huấn luyện của 4 cấu hình truyền thống đã chốt, "
-                       f"macro-F1 5-fold CV đổi từ {d2_diff[0]} đến {d2_diff[-1]}, trong khi độ lệch chuẩn giữa các fold từ {d2_std[0]:.4f} đến {d2_std[-1]:.4f}; Version 2 là bản tác giả cập nhật sau.", "D2"),
-                      ("Vì sao không dùng bản Augmented có sẵn?", f"D1: tăng cường rồi mới chia thì bản sao của ảnh test nằm trong train; Hist HSV + KNN đạt accuracy {d1a} "
-                       f"thay vì {d1b} khi chia trước (thổi phồng {float(d1a) - float(d1b):.4f}, hiệu của hai số đã làm tròn).", "D1")],
-              "notes": "Dữ liệu là bộ có sẵn BananaImageBD, phiên bản 2 trên Mendeley Data; nhóm em không tự thu thập. "
-                       f"Có {sum(v2.values())} ảnh gốc, mỗi quả đặt trên giấy trắng. "
-                       f"[Chỉ cột Version 2] Dữ liệu lệch lớp: Champa Kola gấp {v2['Champa Kola'] / v2['Bangla Kola']:.1f} lần Bangla Kola. "
-                       f"Thí nghiệm D2: thêm {n1} ảnh chỉ có ở phiên bản 1 vào phần huấn luyện, điểm CV gần như không đổi, nên dùng phiên bản 2. "
-                       f"Thí nghiệm D1: tăng cường ảnh rồi mới chia thì accuracy {d1a}, chia trước thì chỉ {d1b}. "
-                       "Bản sao của ảnh test lọt vào train làm điểm bị thổi phồng, nên nhóm em không dùng bản Augmented có sẵn."})
-    s.append({"key": "chung-split", "title": "4.1 Dataset: chia train / val / test", "table": split_rows(), "stack": True, "src": ["L3/table.md"],
-              "bullets": [f"Chia một lần, cố định (seed {P.SEED}), **phân tầng theo lớp**, tỉ lệ {' / '.join(str(round(100 * x)) for x in P.SPLIT)}",
-                          f"**Truyền thống:** chọn cấu hình bằng {P.N_FOLDS}-fold cross-validation trên train + val. **CNN:** học trên train, chọn cấu hình trên val",
-                          "**Test:** không dùng để chọn bất kỳ cấu hình nào; chỉ chấm cấu hình đã chọn"],
-              "why": [("Vì sao chọn theo CV mà không theo điểm test?", f"L3 chấm thêm cả {l3['tất cả']['Số cấu hình']} cấu hình trên test chỉ để kiểm chứng: trong từng họ đặc trưng đơn, chọn theo test "
-                       f"lạc quan hơn chọn theo CV (màu {l3['màu'][OPT]}, cạnh {l3['cạnh'][OPT]}, HOG {l3['HOG'][OPT]}), còn cấu hình ghép chọn theo CV đạt {l3['ghép']['Test của nó']} trên test.", "L3"),
-                      ("Vì sao 70/15/15 và 5 fold?", f"Tỉ lệ và seed đặt ở src/params.py (SPLIT, SEED, N_FOLDS). Val 371 ảnh đủ để chọn cấu hình CNN; 5 fold cho độ lệch chuẩn "
-                       "giữa các fold làm thước đo \"chưa đủ cơ sở phân biệt\".", None)],
-              "notes": "Nhóm em chia một lần, cố định, phân tầng theo lớp: " + ", ".join(f"{round(100 * x)} phần trăm {n}" for x, n in zip(P.SPLIT, ("train", "val", "test")))
-                       + ". [Chỉ hàng Tổng] Tức là {} ảnh train, {} ảnh val và {} ảnh test. ".format(*split_rows()[-1][1:4])
-                       + "Hướng truyền thống chọn cấu hình bằng cross-validation năm fold trên train cộng val. CNN học trên train và chọn trên val. "
-                       "Tập test không dùng để chọn, chỉ để chấm cấu hình đã chọn."})
-    s.append({"key": "chung-metric", "title": "4.2 Độ đo đánh giá", "src": ["I1/metrics.json"],
-              "bullets": ["**Đã học, không trình bày lại:** accuracy, precision, recall, F1, macro-F1, ma trận nhầm lẫn (hàng là lớp thật, cột là lớp dự đoán)",
-                          f"**Macro-F1 là chỉ số chính:** dữ liệu lệch lớp ({v2['Champa Kola']} so với {v2['Bangla Kola']} ảnh); macro-F1 là trung bình cộng F1 của 4 lớp nên mỗi lớp nặng như nhau",
-                          f"**Khoảng tin cậy 95% bằng bootstrap** (ngoài bài giảng; Efron, 1979): lấy mẫu lại có hoàn lại {n_test} ảnh test {P.BOOTSTRAP_N} lần, tính macro-F1 mỗi lần, lấy phân vị 2.5% và 97.5%",
-                          "So sánh hai cấu hình: ghi 4 chữ số thập phân; chênh lệch nhỏ hơn độ lệch chuẩn giữa các fold (hoặc giữa 3 seed) thì kết luận \"chưa đủ cơ sở phân biệt\""],
-              "why": [("Macro-F1 khác accuracy ở đâu?", f"I1: bộ phân lớp luôn đoán lớp đông nhất có accuracy {f4(i1['accuracy'])} nhưng macro-F1 chỉ {f4(i1['macro_f1'])}. "
-                       f"Ví dụ đọc ma trận nhầm lẫn: {{PL:metric-example}}.", "metric-example")],
-              "notes": "Các độ đo đã học thì em không trình bày lại. Chỉ số chính là macro-F1: trung bình cộng F1 của bốn lớp, nên mỗi lớp nặng như nhau, hợp với dữ liệu lệch lớp. "
-                       "Phần ngoài bài giảng là khoảng tin cậy 95 phần trăm bằng bootstrap: lấy mẫu lại có hoàn lại ảnh test hai nghìn lần, tính macro-F1 mỗi lần, rồi lấy hai phân vị ở hai đầu. "
-                       "Khi so hai cấu hình, nếu chênh lệch nhỏ hơn độ lệch chuẩn thì nhóm em chỉ nói là chưa đủ cơ sở phân biệt."})   # cùng người nói với phần thực nghiệm sau: không chuyển người
-    for x in s:
-        x.update(who="chung", speaker=SPEAKER[x["key"]])
-    return s
+    """Dataset (nguồn, phiên bản, rò rỉ khi tăng cường trước khi chia; chia tập), độ đo."""
+    v = {d["Lớp"]: d for d in dicts("phien_ban_du_lieu/table_versions.md")}
+    v2 = {k: int(d["Version 2"]) for k, d in v.items()}
+    n1 = v["Tổng"]["Chỉ có ở Version 1"]
+    ver = dicts("phien_ban_du_lieu/table.md")
+    assert all(float(d["Chênh CV"]) <= 0 and abs(float(d["Chênh CV"])) < float(d["CV, Version 2"].split("±")[1]) for d in ver), "lời viết cho: thêm ảnh Version 1 không cấu hình nào tốt hơn"
+    leak, clean = _leak()
+    top = j("lech_lop/metrics.json")["Luôn đoán lớp đông nhất (Champa Kola)"]
+    why_f1 = f"Dữ liệu lệch lớp: luôn đoán Champa vẫn được accuracy {f4(top['accuracy'])}, nhưng macro-F1 chỉ **{f4(top['macro_f1'])}**."
+    return _own([
+        {"key": "chung-data", "section": "Thực nghiệm", "title": "Dataset: nguồn và phiên bản", "refs": "data data-paper",
+         "src": ["ro_ri_du_lieu/table.md"], "image": crop("data_samples", (0, 48, 880, 924)), "ratio": 0.50, "bsize": "\\small", "valign": "c", "img_h": "0.70\\textheight",
+         "bullets": [f"BananaImageBD, Version 2: {v2['Tổng']} ảnh gốc, mỗi ảnh một quả trên giấy trắng",
+                     f"Thử thêm {n1} ảnh chỉ có ở Version 1: kết quả không tốt hơn",
+                     f"Không dùng bản tăng cường sẵn: rò rỉ làm accuracy tăng từ {clean} lên **{leak}**"],
+         "why": [("Vì sao dùng Version 2 mà không Version 1?", f"Nhóm thêm {n1} ảnh chỉ có ở Version 1 (đều là Champa) vào phần huấn luyện của 4 cấu hình truyền thống đã chốt. Macro-F1 5-fold không tăng ở cấu hình nào, "
+                  "mức giảm nhỏ hơn độ lệch chuẩn giữa các fold. Version 2 là bản tác giả cập nhật sau.", "phien_ban_du_lieu"),
+                 ("Đo rò rỉ dữ liệu như thế nào?", f"Cùng histogram HSV + KNN, chia 80/20 năm lần. Tăng cường rồi mới chia: accuracy {leak}; chia rồi mới tăng cường train: {clean}. "
+                  "Với HOG thì hai cách gần như bằng nhau. Code: src/experiments/chung/data_leakage.py.", "ro_ri_du_lieu")],
+         "notes": "Nhóm em dùng bộ BananaImageBD có sẵn, bản hai. Tác giả có kèm một bản đã tăng cường, nhưng nếu lấy bản đó rồi mới chia thì bản biến đổi của ảnh test lọt vào train. "
+                  "Nhóm em đã thử với histogram HSV và KNN, accuracy cao hơn nhưng là điểm ảo. Vì vậy nhóm em luôn chia trên ảnh gốc trước."},
+        {"key": "chung-split", "title": "Dataset: chia train / val / test", "table": split_rows(), "stack": True, "tab_h": "0.44\\textheight", "bsize": "\\normalsize",
+         "bullets": [f"Chia một lần, phân tầng theo lớp, tỉ lệ {' / '.join(str(round(100 * x)) for x in P.SPLIT)}",
+                     f"Truyền thống chọn cấu hình bằng {P.N_FOLDS}-fold trên dev (train + val); CNN chọn trên val",
+                     "**Test không dùng để chọn cấu hình**"],
+         "why": [("Vì sao tỉ lệ 70 / 15 / 15 và 5 fold?", "Val và test mỗi phần 371 ảnh, lớp ít nhất vẫn có 66 ảnh. 5 fold cho thêm độ lệch chuẩn để biết chênh lệch có đáng kể không. "
+                  "Code: src/experiments/chung/split_data.py, hàm make_splits; tham số ở src/params.py.", None),
+                 ("Mỗi quả chụp nhiều mặt, có tách theo quả không?", "Không, bộ dữ liệu không ghi ảnh nào cùng một quả nên nhóm không tách được. Bỏ các ảnh test gần trùng với ảnh khác (đo bằng pHash) thì mô hình ghép vẫn đúng hết, nhưng cách đo này bỏ sót cùng một quả chụp mặt khác, nên nhóm ghi đây là hạn chế.", None)],
+         "notes": "Nhóm em chia một lần rồi giữ cố định. Tập test chỉ để chấm, không dùng để chọn cấu hình. "
+                  "Mô hình truyền thống học nhanh nên chọn bằng năm fold, CNN học lâu hơn nên chọn trên một tập val cố định."},
+        {"key": "chung-metric", "title": "Độ đo đánh giá", "src": ["lech_lop/metrics.json"], "refs": "sk-macro macro-f1",
+         "tex": METRIC_TEX + _items([why_f1]),
+         "bullets": ["**Macro-F1 là độ đo chính:** trung bình cộng F1 của bốn lớp, F1 = 2PR / (P + R)", why_f1],
+         "why": [("Macro-F1 tính bằng công thức nào?", "Tính F1 từng lớp rồi lấy trung bình cộng (như scikit-learn), không phải lấy F1 của precision trung bình và recall trung bình.", "metric-example")],
+         "notes": "Độ đo thì thầy đã dạy, em chỉ nói vì sao chọn macro-F1. Champa nhiều ảnh gấp hơn hai lần Bangla, nên mô hình lúc nào cũng đoán Champa vẫn có accuracy khoảng bốn mươi phần trăm. "
+                  "Macro-F1 tính riêng từng giống rồi mới lấy trung bình, nên lộ ra lỗi này."}])
 
 
 def closing():
-    """So sánh 6 mô hình, bộ kiểm tra khó, khác tài liệu tham khảo, demo, nhận xét, kết luận, tài liệu, cảm ơn."""
-    s = []
-    rows = table("final/table.md", ["Nhóm", "Mô hình", "Accuracy test", "Macro-F1 test", "KTC 95% (bootstrap)", "Số ảnh sai / 371"])
-    for grp in ("Truyền thống", "CNN"):                                   # in đậm cao nhất mỗi hướng
-        top = max(float(r[3]) for r in rows[1:] if r[0].startswith(grp))
-        rows = [rows[0]] + [[f"**{c}**" for c in r] if r[0].startswith(grp) and float(r[3]) == top else r for r in rows[1:]]
-    rows = [[re.sub(r" \(biến thể: [^)]*\)", "", c) for c in r] for r in rows]   # tên run của biến thể CNN có ở trang chọn cấu hình
-    rows[0] = ["Nhóm", "Mô hình", "Accuracy", "Macro-F1", "KTC 95%", "Sai / 371"]  # tiêu đề ngắn để bảng không bị thu nhỏ
-    perfect = [m for m in CNN_TRAD if fin(m)["n_errors"] == 0]
-    assert perfect == ["trad_fusion"], "lời trên slide viết cho: chỉ cấu hình ghép đúng hết test"
-    lead = [SPOKEN[m] for m in CNN_TRAD if m not in perfect and fin(m)["macro_f1_ci95"][1] >= 1 - 1e-12]
-    low = [SPOKEN[m] for m in CNN_TRAD if fin(m)["macro_f1_ci95"][1] < 1 - 1e-12]
-    n_test = sum(map(sum, fin("trad_fusion")["confusion_matrix"]))
-    g = j("G/summary.json"); n_cnn, n_trad = g["n_train"], g["n_train"] + g["n_val"]
-    vgg3 = next(d for d in dicts("L14/table_a_vgg16.md") if d["Ghi chú"] == "ĐƯỢC CHỌN")
-    seeds = j("L14/metrics.json")["a_vgg16"]["test_macro_f1_seeds"]
-    assert seeds[0] == max(seeds), "lời viết cho: seed 42 là seed có test cao nhất của a_vgg16"
-    fus_lo, fus_hi = fin("trad_fusion")["macro_f1_ci95"]
-    s.append({"key": "chung-compare", "title": f"4.6 So sánh {len(CNN_TRAD)} mô hình trên test ({n_test} ảnh)", "stack": True, "tab_h": "0.50\\textheight", "bsize": "\\footnotesize",
-              "src": ["final/table.md", "G/summary.json", "L14/table_a_vgg16.md"], "table": rows, "colspec": "p{2.7cm} p{6.0cm} l l l l",
-              "bullets": [f"Truyền thống học lại trên train + val ({n_trad} ảnh); CNN học trên train ({n_cnn} ảnh), dòng CNN là seed {P.SEED}",
-                          f"Hist H-S + HOG + Logistic Regression đúng **{n_test} / {n_test}**; KTC [{f4(fus_lo)}; {f4(fus_hi)}] suy biến vì không có ảnh sai",
-                          f"a_vgg16 qua 3 seed: test {vgg3['Macro-F1 test TB ± ĐLC (3 seed, chỉ báo cáo)']}; seed {P.SEED} ({vgg3['Macro-F1 test (seed 42)']}) là seed cao nhất",
-                          "Khoảng tin cậy của các mô hình dẫn đầu chồng lên nhau: không xếp hạng trong nhóm này"],
-              "why": [("Vì sao macro-F1 là chỉ số chính?", "Dữ liệu lệch lớp 2.2 lần; macro-F1 cho mỗi lớp trọng số như nhau (I1).", None),
-                      ("Cấu hình ghép đạt 1.0000 có phải hoàn hảo không?", f"Không: chỉ một mô hình (trad_fusion) đạt mức này, và chỉ đúng trên bộ dữ liệu này. Với 0/{n_test} ảnh sai, KTC bootstrap suy biến; quy tắc 3/n cho cận trên 95% "
-                       f"của tỉ lệ lỗi thật khoảng {100 * 3 / n_test:.1f}%. Trên bộ kiểm tra khó (trang sau) cấu hình này tụt mạnh khi hoán đổi nền.", None)],
-              "notes": "Đây là bảng tổng hợp sáu mô hình trên cùng tập test. Mô hình truyền thống học lại trên train cộng val, còn CNN học trên train. "
-                       "[Chỉ dòng in đậm ở giữa] Histogram H-S ghép HOG với Logistic Regression đúng toàn bộ; khoảng tin cậy của nó suy biến vì không có ảnh sai. "
-                       f"[Chỉ dòng cuối] VGG16 sai {fin('a_vgg16')['n_errors']} ảnh; dòng này là seed {P.SEED}, seed cao nhất trong ba seed, trung bình ba seed thấp hơn một chút. "
-                       f"[Chỉ cột KTC] Khoảng tin cậy của {', '.join(lead)} đều chạm tới một, chồng lên cấu hình ghép, nên nhóm em không xếp hạng trong nhóm dẫn đầu; "
-                       f"của {', '.join(low)} thì nằm hẳn dưới một."})
+    """So sánh 6 mô hình, ma trận nhầm lẫn, độ bền, demo, nhận xét, kết luận, tài liệu, cảm ơn."""
+    res = {m: fin(m) for m in MODELS}
+    err = {m: d["n_errors"] for m, d in res.items()}
+    n_test = sum(map(sum, res["trad_fusion"]["confusion_matrix"]))
+    near = ("trad_color", "trad_hog", "a_vgg16")
+    assert err["trad_fusion"] == 0 and all(0 < err[m] <= 3 for m in near) and min(err["trad_edge"], err["a_lenet"]) > 10, "lời viết cho: ghép đúng hết; màu, HOG, VGG16 sai 1-3 ảnh; cạnh, LeNet sai hơn 10"
+    rows = [[*MODELS[m], f4(d["macro_f1"]), f4(d["accuracy"])] for m, d in res.items()]
+    s = [{"key": "chung-compare", "title": f"So sánh {len(MODELS)} mô hình trên test", "stack": True, "tab_h": "0.52\\textheight", "bsize": "\\normalsize",
+          "src": [f"final/{m}/metrics.json" for m in MODELS],
+          "table": [["Mô hình", "Đặc trưng / kiến trúc", "Macro-F1", "Accuracy"]] + [[f"**{c}**" for c in r] if m == "trad_fusion" else r for m, r in zip(MODELS, rows)],
+          "bullets": [f"Mô hình ghép đúng cả {n_test} ảnh test",
+                      f"Màu, HOG, VGG16 sai {min(err[m] for m in near)} đến {max(err[m] for m in near)} ảnh, quá ít để xếp hạng"],
+          "why": [("Mô hình ghép đạt 1.0000, có phải hoàn hảo không?", f"Không. Kết quả này chỉ đúng với {n_test} ảnh test chụp cùng điều kiện với ảnh huấn luyện. Khi thêm nhiễu, macro-F1 của nó giảm mạnh (trang độ bền).", "kiem_tra_kho"),
+                  ("So như vậy có công bằng không?", "Cùng tập test và cùng độ đo. Mô hình truyền thống học lại trên train + val; CNN chỉ học trên train vì val dùng để dừng sớm. "
+                   "CNN báo cáo lần chạy seed 42. Code: src/experiments/chung/final_eval.py.", None)],
+          "notes": "Đây là sáu mô hình trên cùng tập test. Histogram màu ghép với HOG đúng toàn bộ. Tuy vậy màu, HOG và VGG16 cũng chỉ sai vài ảnh, nên nhóm em không nói cái nào hơn hẳn trong nhóm này. "
+                   "Khác biệt rõ là ở vector cạnh và LeNet, mỗi mô hình sai hơn mười ảnh."}]
 
-    pairs = sum((Counter(dict(err_pairs(m))) for m in CNN_TRAD), Counter())
-    (p1, k1), (p2, k2) = pairs.most_common(2)
-    assert (p1, p2) == ("Sagor → Bangla", "Sagor → Champa"), "lời viết cho: hai cặp nhầm nhiều nhất đều là Sagor"
-    s.append({"key": "chung-confusion", "title": f"4.6 Ma trận nhầm lẫn của {len(CNN_TRAD)} mô hình trên test", "image": F / "final_confusion_all.png",
-              "stack": True, "img_h": "0.66\\textheight", "src": ["final/errors.csv"],
-              "bullets": [f"**{k1 + k2} / {sum(pairs.values())} lượt sai** của cả {len(CNN_TRAD)} mô hình là Sagor bị đoán thành Bangla ({k1}) hoặc Champa ({k2}); nhiều nhất ở vector cạnh và a_lenet"],
-              "notes": "Đây là ma trận nhầm lẫn của sáu mô hình: hàng là lớp thật, cột là lớp dự đoán, số đỏ là ảnh sai. "
-                       f"[Chỉ hàng Sagor của vector cạnh và a_lenet] Có {k1 + k2} trên {sum(pairs.values())} lượt sai là Sagor bị đoán thành Bangla hoặc Champa, nhiều nhất ở vector cạnh và LeNet."})
+    pairs = {m: dict(err_pairs(m)) for m in MODELS}
+    (p1, k1), (p2, k2) = sum(map(Counter, pairs.values()), Counter()).most_common(2)
+    rest = sum(pairs[m].get(p, 0) for m in MODELS if m not in ("trad_edge", "a_lenet") for p in (p1, p2))
+    assert (p1, p2, rest) == ("Sagor → Bangla", "Sagor → Champa", 2), "lời viết cho: hai cặp nhầm nhiều nhất đều là Sagor, bốn mô hình còn lại chỉ mắc hai lần"
+    s.append({"key": "chung-confusion", "title": "Ma trận nhầm lẫn trên test", "image": F / "final_confusion_all.png", "stack": True, "img_h": "0.68\\textheight", "bsize": "\\small",
+              "src": ["final/errors.csv"],
+              "bullets": [f"**{k1 + k2} trên {sum(err.values())} lượt sai** là Sagor bị đoán thành Bangla hoặc Champa"],
+              "notes": "[Chỉ hàng Sagor của vector cạnh và LeNet] Hơn một nửa số lượt sai là quả Sagor bị đoán thành Bangla hoặc Champa. "
+                       "Lỗi này gần như chỉ có ở vector cạnh và LeNet; bốn mô hình còn lại chỉ mắc hai lần."})
 
-    gm = {m: j(f"G/{m}/metrics.json") for m in CNN_TRAD}
-    stress = STRESS
-    cols = [STRESS_LABEL[k] for k in stress]
-    best = max(CNN_TRAD, key=lambda m: gm[m]["robust_score"])
-    grows = [["Mô hình", "Test"] + cols + ["Điểm bền"]]
-    for m in CNN_TRAD:
-        r = [SHORT_NAME[m], f4(gm[m]["macro_f1"])] + [f4(gm[m]["stress"][k]["macro_f1"]) for k in stress] + [f4(gm[m]["robust_score"])]
-        grows.append([f"**{c}**" for c in r] if m == best else r)
-    fus = gm["trad_fusion"]
-    s.append({"key": "chung-robust", "title": "4.7 Bộ kiểm tra khó (nhánh G)", "stack": True, "tab_h": "0.42\\textheight", "bsize": "\\footnotesize",
-              "src": ["G/table.md", "G/summary.json"], "table": grows, "colspec": "p{2.6cm} " + "l " * (len(grows[0]) - 1),
-              "lead": f"Macro-F1 trên {n_test} ảnh test đã biến đổi. **Điểm bền** (nhóm tự đặt) = trung bình cộng macro-F1 của {len(stress)} bộ biến đổi.",
-              "bullets": [f"Cùng mô hình đã chốt: truyền thống học trên train + val ({n_trad} ảnh), CNN học trên train ({n_cnn} ảnh); không mô hình nào thấy ảnh biến đổi khi học",
-                          f"Nền hoán đổi: ghép quả lên nền của ảnh khác lớp; nền có được bằng cách xóa quả bằng inpainting Telea {ref('Telea')} (ngoài bài giảng); "
-                          "mask lấy từ mô hình nền bậc hai; cả hai chỉ dùng để tạo ảnh kiểm thử (src/core/stress.py; ví dụ: {PL:G-examples})",
-                          f"Ghép H-S + HOG đúng hết test nhưng nền hoán đổi còn {f4(fus['stress']['swapbg']['macro_f1'])}; điểm bền cao nhất là {best} ({f4(gm[best]['robust_score'])})"],
-              "notes": "Nhóm em chấm lại sáu mô hình đã chốt trên sáu bản biến đổi của tập test: nền hoán đổi, làm tối, làm sáng, thêm nhiễu, xoay và che một phần. "
-                       "[Chỉ cột cuối] Điểm bền là độ đo nhóm em tự đặt: trung bình cộng macro-F1 của sáu bộ đó. "
-                       "Không mô hình nào thấy ảnh biến đổi khi học. Nền hoán đổi là ghép quả lên nền của ảnh khác lớp; nền này có được nhờ xóa quả bằng inpainting Telea, ngoài bài giảng. "
-                       f"[Chỉ dòng Ghép, cột Nền hoán đổi] Kết quả: cấu hình ghép đúng hết test nhưng khi hoán đổi nền chỉ còn {f4(fus['stress']['swapbg']['macro_f1'])}. "
-                       f"[Chỉ dòng in đậm] {SPOKEN[best]} có điểm bền cao nhất, {f4(gm[best]['robust_score'])}."})
-
-    n_cfg = j("L1/summary.json")["n_configs"]
-    l3 = dicts("L3/table.md")
-    opt = max(l3, key=lambda d: float(d["Mức lạc quan (test chọn theo test - test chọn theo CV)"]))
-    d1 = next(d for d in dicts("D1/table.md") if d["Mô hình"].startswith("hsv_hist + knn"))
-    cnn_bg = j("S2/cnn_metrics.json")
-    vgg_bg = next(v["macro_f1"] for k, v in cnn_bg.items() if k.startswith("a_vgg16") and k.endswith("|Chỉ vùng nền"))
-    n_val = g["n_val"]
-    erg = ref("Ergün")
-    s.append({"key": "chung-vs-paper", "title": "4.8 Thực nghiệm khác với tài liệu tham khảo", "stack": True, "tab_h": "0.62\\textheight", "bsize": "\\footnotesize",
-              "src": ["L1/summary.json", "L3/table.md", "D1/table.md", "S2/cnn_metrics.json", "G/a_vgg16/metrics.json"],
-              "colspec": "p{2.3cm} p{3.6cm} p{5.0cm} p{4.6cm}",
-              "table": [["Nội dung", f"Bài báo {erg}", "Nhóm", "Kết quả đo"],
-                        ["Chia dữ liệu", "5-fold trên bản Augmented; ảnh gốc và bản tăng cường của nó có thể ở hai phía",
-                         "chia trên ảnh gốc trước (D1); chọn phiên bản dữ liệu bằng thí nghiệm (D2)",
-                         f"D1: Hist HSV + KNN {_mean(d1['(a) tăng cường rồi chia'])} nếu tăng cường rồi chia, {_mean(d1['(b) chia rồi tăng cường train'])} nếu chia trước"],
-                        ["Nhìn quả hay nền, độ bền", "không có", "tách nền (S2, S2CNN), bộ kiểm tra khó (nhánh G)",
-                         f"a_vgg16 chỉ nhìn nền: {f4(vgg_bg)} (val {n_val} ảnh); nền hoán đổi: {f4(gm['a_vgg16']['stress']['swapbg']['macro_f1'])}"],
-                        ["Chọn cấu hình", "không nêu siêu tham số bộ phân lớp và cách chọn",
-                         f"lưới {n_cfg} cấu hình truyền thống, lưới riêng từng CNN với 3 seed; quy tắc chọn truyền thống ghi trước khi chạy",
-                         f"L3: chọn theo test chỉ lạc quan hơn tối đa {opt['Mức lạc quan (test chọn theo test - test chọn theo CV)']} ({opt['Nhóm']})"]],
-              "notes": "Bài báo dùng cùng bộ dữ liệu; nhóm em khác ở ba điểm. "
-                       "[Chỉ hàng 1] Một, chia dữ liệu: bài báo chia fold trên bản đã tăng cường, nên ảnh gốc và bản tăng cường của nó có thể ở hai phía; "
-                       "nhóm em chia trên ảnh gốc trước, và đo được mức thổi phồng nếu làm ngược lại. "
-                       "[Chỉ hàng 2] Hai, nhóm em kiểm tra mô hình nhìn quả hay nhìn nền và chấm trên bộ kiểm tra khó; bài báo không có phần này. "
-                       f"[Chỉ hàng 3] Ba, chọn cấu hình: nhóm em dùng lưới {n_cfg} cấu hình truyền thống, ba seed cho CNN, và quy tắc chọn truyền thống ghi trước khi chạy."})
+    g = {m: j(f"kiem_tra_kho/{m}/metrics.json") for m in MODELS}
+    low = {m: min(d["stress"][k]["macro_f1"] for k in STRESS) for m, d in g.items()}
+    assert max(low, key=low.get) == "a_vgg16" and low["a_vgg16"] > 0.85 and all(x < 0.5 for m, x in low.items() if m != "a_vgg16"), "lời viết cho: chỉ VGG16 không giảm sâu ở phép nào"
+    assert low["trad_fusion"] == g["trad_fusion"]["stress"]["noise10"]["macro_f1"] and low["trad_color"] == g["trad_color"]["stress"]["v0.6"]["macro_f1"]
+    show = ("trad_color", "trad_fusion", "a_lenet", "a_vgg16")       # 4 / 6 mô hình cho vừa bảng 5 cột; cạnh và HOG ở why
+    line = lambda name, get: [name] + [f4(get(g[m])) for m in show]
+    other = lambda m: ", ".join(f"{STRESS_NAME[k].lower()} {f4(g[m]['stress'][k]['macro_f1'])}" for k in STRESS)
+    s.append({"key": "chung-robust", "title": "Độ bền khi ảnh bị biến đổi", "stack": True, "tab_h": "0.54\\textheight", "bsize": "\\normalsize",
+              "src": [f"kiem_tra_kho/{m}/metrics.json" for m in MODELS],
+              "table": [["Macro-F1", *(MODELS[m][0] for m in show)], line("Ảnh gốc", lambda d: d["macro_f1"])]
+                       + [line(STRESS_NAME[k], lambda d, k=k: d["stress"][k]["macro_f1"]) for k in STRESS],
+              "bullets": ["**VGG16 bền nhất:** không phép biến đổi nào kéo macro-F1 xuống dưới 0.85"],
+              "why": [("Cạnh và HOG thì sao?", f"Cạnh: {other('trad_edge')}. HOG: {other('trad_hog')}. Cả hai đều có phép làm macro-F1 xuống dưới 0.5.", "kiem_tra_kho"),
+                      ("Biến đổi ảnh như thế nào?", "Nhân kênh V với 0.6 hoặc 1.4, cộng nhiễu Gauss σ = 10, xoay 30 độ, che 25% ảnh. Chỉ áp lên ảnh test, không huấn luyện lại. Code: src/core/transforms.py, hàm apply_transform.", None)],
+              "notes": "Nhóm em biến đổi ảnh test rồi chấm lại, không huấn luyện lại. "
+                       "Mô hình ghép đúng hết ảnh gốc, nhưng khi thêm nhiễu macro-F1 chỉ còn {}. Mô hình màu thì hỏng khi ảnh tối đi. ".format(f4(low["trad_fusion"]))
+                       + "VGG16 không đứng đầu trên ảnh gốc, nhưng là mô hình duy nhất không giảm sâu ở phép nào."})
 
     demo = {e["key"]: e for e in json.loads((ROOT / "models" / "models.json").read_text(encoding="utf-8"))}
-    demo_cnn = fin("a_lenet")                                            # LeNet của demo là biến thể chốt (export_demo dùng final_run)
-    assert demo["a_lenet"]["run"] == demo_cnn["run"], f"LeNet của demo ({demo['a_lenet']['run']}) khác biến thể chốt ({demo_cnn['run']}): chạy export_demo"
-    size = demo["a_lenet"]["input_size"]
-    s.append({"key": "chung-demo", "title": "4.9 Chương trình demo", "sec": 80, "image": F / "demo_screenshot.png", "ratio": 0.38, "img_h": "0.66\\textheight",
-              "src": ["final/a_lenet/metrics.json", "G/a_lenet/metrics.json", "G/trad_fusion/metrics.json"],
-              "bullets": [f"Viết bằng Gradio; mô hình: a_lenet (ảnh {size} × {size}) và cấu hình truyền thống tốt nhất; a_vgg16 không đưa vào vì quá nặng",
-                          "Dự đoán một ảnh: giống, xác suất 4 lớp, thời gian; so sánh 2 mô hình trên cùng ảnh",
-                          "Grad-CAM (ngoài bài giảng; Selvaraju và cộng sự, 2017): vùng ảnh ảnh hưởng lớn tới điểm của lớp dự đoán",
-                          "Thử độ bền: đổi sáng, nhiễu, xoay, che, thay nền",
-                          "Tính lại các độ đo và ma trận nhầm lẫn trên val, test"],
-              "notes": "Nhóm em xin chạy chương trình demo, viết bằng Gradio, có hai mô hình: a_lenet và cấu hình truyền thống tốt nhất; VGG16 không đưa vào vì quá nặng. "
-                       "[Tab 1. Dự đoán: bấm ảnh ví dụ Sabri Kola, bấm Dự đoán.] Đây là một ảnh trong tập test. Chương trình trả về giống, "
-                       "kèm xác suất của bốn lớp và thời gian dự đoán trên máy này. "
-                       "[Tab 2. So sánh mô hình: bấm ảnh ví dụ Champa Kola, bấm Chạy tất cả mô hình.] Cùng một ảnh chạy qua a_lenet và mô hình truyền thống. "
-                       "[Tab 3. Giải thích (Grad-CAM): bấm ảnh ví dụ Sabri Kola, bấm Tạo bản đồ nhiệt.] Grad-CAM tô màu vùng ảnh ảnh hưởng lớn tới điểm của lớp dự đoán. "
-                       f"Với a_lenet, vùng sáng nằm chủ yếu ở nền, quả gần như không sáng, như em đã nói ở phần CNN; nhóm em chưa giải thích được điều này. "
-                       "[Tab 6. Đánh giá theo metric: chọn LeNet, bấm Tính metric.] Tab này tính lại các độ đo trên toàn bộ tập test ngay trên máy. "
-                       f"LeNet trong demo là biến thể đã chốt, ảnh {size}: accuracy {f4(demo_cnn['accuracy'])}, macro-F1 {f4(demo_cnn['macro_f1'])}, "
-                       f"sai {demo_cnn['n_errors']} trên {sum(map(sum, demo_cnn['confusion_matrix']))} ảnh, khớp bảng kết quả trên test. "
-                       "[Nếu còn thời gian: tab 4. Thử độ bền, mô hình mặc định a_lenet, ảnh Sabri Kola, chọn mẫu Nhiễu σ=10.] Với a_lenet, ảnh thêm nhiễu thì dự đoán vẫn không đổi. "
-                       f"Trên bộ kiểm tra khó, nhiễu này chỉ làm macro-F1 của a_lenet giảm từ {f4(gm['a_lenet']['macro_f1'])} xuống {f4(gm['a_lenet']['stress']['noise10']['macro_f1'])}, "
-                       f"còn cấu hình ghép tụt còn {f4(gm['trad_fusion']['stress']['noise10']['macro_f1'])}.",
-              "handoff": f"Bạn {QD} trình bày nhận xét và kết luận."})
+    assert demo["a_lenet"]["run"] == res["a_lenet"]["run"], f"LeNet của demo ({demo['a_lenet']['run']}) khác biến thể chốt ({res['a_lenet']['run']}): chạy export_demo"
+    s.append({"key": "chung-demo", "title": "Chương trình demo", "sec": 80, "image": crop("demo_screenshot", (90, 0, 1330, 760)), "ratio": 0.36, "img_h": "0.68\\textheight", "bsize": "\\small", "valign": "c",
+              "refs": "gradio",
+              "bullets": ["Đưa ảnh vào, nhận **tên giống và xác suất** bốn lớp", "So sánh LeNet với mô hình ghép trên cùng một ảnh",
+                          "Chức năng khác: thử độ bền, chấm lại tập test, Grad-CAM"],
+              "why": [("Vì sao demo không có VGG16?", "File mô hình VGG16 nặng, còn demo cần nạp nhanh trên CPU. LeNet và mô hình ghép đều nhỏ. Code: app/app.py, app/core.py.", None)],
+              "notes": "Nhóm em xin chạy thử chương trình. [Tab 1: ảnh Sabri Kola, Dự đoán] Em đưa vào một ảnh test, chương trình trả về tên giống và xác suất của bốn lớp. "
+                       "[Tab 2: ảnh Champa Kola, Chạy tất cả] Cùng một ảnh, em chạy LeNet và mô hình ghép để so. "
+                       "[Tab 6: LeNet, Tính metric] Tab này chấm lại cả tập test, số ra khớp với bảng lúc nãy."})
 
-    bg = sorted(v["macro_f1"] for k, v in j("S2/metrics.json").items() if k.endswith("|Chỉ vùng nền"))
-    s.append({"key": "chung-review", "section": "Nhận xét và kết luận", "title": "Nhận xét: ưu điểm và hạn chế",
-              "src": ["S2/metrics.json", "S2/cnn_metrics.json", "L1/summary.json"],
-              "bullets": ["**Ưu điểm**",
-                          (f"Cấu hình ghép truyền thống đúng {n_test} / {n_test} ảnh test", 1),
-                          (f"Mọi lựa chọn có thực nghiệm: lưới {n_cfg} cấu hình truyền thống (cấu hình chốt hạng 1), lưới từng CNN với 3 seed", 1),
-                          ("Đo được thiên lệch theo nền, độ bền và rò rỉ dữ liệu, điều chỉ nhìn accuracy sẽ không thấy", 1),
-                          "**Hạn chế**",
-                          (f"Dữ liệu thiên lệch theo nền: chỉ nhìn vùng nền, truyền thống (Hist HSV, HOG, ghép) vẫn đạt {f4(bg[0])} đến {f4(bg[-1])} (S2, CV); a_vgg16 đạt {f4(vgg_bg)} (val)", 1),
-                          ("Mỗi quả chụp nhiều mặt, chia ngẫu nhiên không tách theo quả", 1),
-                          (f"Test chỉ {n_test} ảnh và đã bị L3 chấm {n_cfg} cấu hình (chỉ để kiểm chứng); CNN chỉ có 3 seed", 1)],
-              "notes": "[Chỉ mục Ưu điểm] Về ưu điểm: cấu hình ghép truyền thống đúng toàn bộ tập test; mọi lựa chọn đều có thực nghiệm; "
-                       "và nhóm em đo được thiên lệch theo nền, độ bền và rò rỉ dữ liệu, những điều chỉ nhìn accuracy sẽ không thấy. "
-                       "[Chỉ mục Hạn chế] Về hạn chế, lớn nhất là thiên lệch theo nền: chỉ nhìn vùng nền, cả mô hình truyền thống lẫn VGG16 vẫn đoán đúng phần lớn. "
-                       "Thứ hai, mỗi quả chụp nhiều mặt mà chia ngẫu nhiên, nên ảnh cùng một quả có thể ở cả train và test. "
-                       "Thứ ba, tập test nhỏ và CNN chỉ có ba seed."})
-    s.append({"key": "chung-conclusion", "title": "Kết luận",
-              "bullets": [f"Đã xây dựng chương trình nhận diện 4 giống chuối; cấu hình truyền thống tốt nhất đúng toàn bộ {n_test} ảnh test",
-                          "Phương pháp tốt khi tính chất của nó khớp với dữ liệu: histogram không biết vị trí, HOG không biết màu, ghép hai thứ thì nằm trong nhóm tốt nhất; CNN học từ đầu cần nhiều dữ liệu",
-                          "Cách đánh giá quan trọng không kém mô hình: độ chính xác cao chưa chắc mô hình đã học đúng thứ cần học (ở đây mô hình dựa một phần vào nền)",
-                          "**Hướng phát triển:** ảnh ở bối cảnh khác, chia dữ liệu theo quả, thêm lớp \"không thuộc 4 giống\""],
-              "notes": "Nhóm em đã xây dựng được chương trình nhận diện bốn giống chuối, cấu hình truyền thống tốt nhất đúng toàn bộ tập test. "
-                       "Bài học thứ nhất: phương pháp tốt khi tính chất của nó khớp với dữ liệu; histogram không biết vị trí, HOG không biết màu, nên ghép lại thì tốt. "
-                       "Bài học thứ hai: cách đánh giá quan trọng không kém mô hình, vì độ chính xác cao chưa chắc mô hình học đúng thứ cần học. "
-                       "Hướng phát triển là ảnh ở bối cảnh khác, chia dữ liệu theo quả, và thêm lớp ngoài bốn giống."})
-    opt_refs = [(name, ref(*w, need=False)) for name, w in (("momentum", ("Polyak", "momentum")),
-                                                             ("Hellinger", ("Arandjelović",)), ("inpainting", ("Telea",)))]
+    s.append({"key": "chung-review", "section": "Nhận xét và kết luận", "title": "Nhận xét: ưu điểm và hạn chế", "stack": True, "tab_h": "0.52\\textheight", "bsize": "\\normalsize",
+              "table": [["Phương pháp", "Ưu điểm", "Hạn chế"],
+                        ["Màu", "đơn giản, sai rất ít", "hỏng khi đổi độ sáng"],
+                        ["Cạnh, HOG", "không phụ thuộc màu", "kém khi ảnh có nhiễu"],
+                        ["Ghép màu + HOG", "đúng hết test, học nhanh", "kém khi ảnh có nhiễu"],
+                        ["LeNet", "chịu nhiễu tốt", "điểm test thấp nhất"],
+                        ["VGG16", "bền nhất khi ảnh thay đổi", "mô hình nặng"]],
+              "bullets": ["**Ảnh chụp giống bộ dữ liệu: dùng mô hình ghép. Ảnh thay đổi nhiều: dùng VGG16.**"],
+              "notes": "Không mô hình nào tốt ở mọi mặt. Mô hình ghép có điểm test cao nhất nhưng yếu khi ảnh có nhiễu. "
+                       "LeNet chịu nhiễu tốt, đổi lại điểm trên ảnh gốc thấp nhất. Nếu ảnh chụp giống bộ dữ liệu thì nhóm em chọn mô hình ghép, còn nếu điều kiện chụp thay đổi thì chọn VGG16.",
+              "handoff": f"Bạn {TD} trình bày kết luận."})
+    noise = {m: d["stress"]["noise10"]["macro_f1"] for m, d in g.items()}
+    assert max(noise["trad_edge"], noise["trad_hog"], noise["trad_fusion"]) < 0.5 and noise["a_lenet"] > 0.95 and min(res, key=lambda m: res[m]["macro_f1"]) == "a_lenet"
+    corner = _mean(max(dicts("thien_lech_nen/table_corners.md"), key=lambda d: float(_mean(d["Macro-F1"])))["Macro-F1"])
+    s.append({"key": "chung-conclusion", "title": "Kết luận", "src": ["thien_lech_nen/table_corners.md"],
+              **_groups([("Kết quả đạt được", [f"So sánh {len(MODELS)} mô hình; mô hình ghép đúng cả {n_test} ảnh test.",
+                                               "Đo được độ bền của từng mô hình và ảnh hưởng của nền.",
+                                               "Có chương trình demo chạy trên máy cá nhân."]),
+                         ("Hạn chế còn tồn tại", [f"Nền ảnh để lộ giống: chỉ nhìn bốn góc ảnh đã đạt macro-F1 **{corner}**.",
+                                                  "Ảnh của cùng một quả có thể nằm ở cả train và test."])]),
+              "why": [("Bốn góc ảnh là thí nghiệm gì?", "Cắt bốn góc 64 x 64, gần như không có quả chuối, rút HOG rồi đưa vào Logistic Regression, chấm bằng 5-fold trên dev. "
+                       "Điểm cao cho thấy điều kiện chụp của mỗi giống khác nhau. Code: src/experiments/thaiduy/segment.py.", None)],
+              "notes": "Nhóm em đã so sáu mô hình trong cùng điều kiện. Hạn chế lớn nhất là nền ảnh: chỉ nhìn bốn góc, gần như không thấy quả, mô hình vẫn đoán đúng phần lớn. "
+                       "Vì vậy điểm cao ở đây chưa chắc giữ được khi chụp chỗ khác. Hướng tiếp theo là chụp thêm trên nhiều loại nền và chia dữ liệu theo từng quả."})
     s.append({"key": "chung-refs", "title": "Tài liệu tham khảo", "size": 14, "bsize": "\\footnotesize",
-              # số [k] đọc từ mục 7.1 của report/report_template.md; dòng không mở đầu bằng [k] để beamer không đọc thành nhãn mục
-              "bullets": ["Số trong ngoặc vuông là số thứ tự trong mục 7.1 của báo cáo",
-                          f"Dữ liệu: {ref('ptfscwtnyz.2')} Ferdaus và cộng sự (2024), BananaImageBD Version 2, Mendeley Data (CC BY 4.0); {ref('Data in Brief')} bài báo mô tả, Data in Brief 58 (2025)",
-                          f"Bài giảng: {ref('CS231')} môn CS231, Nhập môn Thị giác máy tính, Trường ĐH Công nghệ Thông tin",
-                          f"Đối chiếu: {erg} Ergün (2025), banana variety identification bằng ViT + SVM, Scientific Reports 15, 10366",
-                          f"Đặc trưng, phân đoạn: {ref('Swain')} Swain, Ballard (1991); {ref('Pass, G.')} Pass và cộng sự (1996), CCV; {ref('Dalal')} Dalal, Triggs (2005), HOG; {ref('Otsu')} Otsu (1979)",
-                          f"CNN: {ref('LeCun')} LeCun và cộng sự (1998); {ref('Simonyan')} Simonyan, Zisserman (2015); {ref('Kingma')} Adam (2015)",
-                          f"Ngoài bài giảng: {ref('Selvaraju')} Grad-CAM (2017); {ref('Efron')} bootstrap (1979); " + "; ".join(f"{r} {n}" for n, r in opt_refs if r),
-                          f"Đánh giá: {ref('Kohavi')} Kohavi (1995); {ref('Sokolova')} Sokolova, Lapalme (2009)",
-                          f"Thư viện: {ref('Pedregosa')} scikit-learn; {ref('scikit-image')} scikit-image; {ref('OpenCV')} OpenCV; {ref('TensorFlow')} TensorFlow; {ref('Keras')} Keras; {ref('Gradio')} Gradio",
-                          "**Khai báo dùng AI:** Claude Code (Anthropic), Codex CLI (OpenAI). AI đề xuất kế hoạch, thiết kế thí nghiệm bổ sung L4a-L4c, L5, L6, L9-L14, dàn ý slide; "
-                          "hỗ trợ viết và tổ chức lại code, chạy thí nghiệm, soạn nháp, rà soát chéo. Nhóm xem xét mọi đề xuất trước khi dùng; "
-                          "số liệu do code của nhóm sinh ra (cấu hình máy: results/environment*.txt). Chi tiết: mục 7.3 báo cáo"],
-              "notes": "Đây là tài liệu tham khảo. [Chỉ dòng cuối] Nhóm em có dùng công cụ AI hỗ trợ và khai báo ở đây; chi tiết ở mục 7 báo cáo."})
+              # số [k] đọc từ mục 7.1 của báo cáo, đặt cuối dòng: mở đầu bằng [k] thì beamer đọc thành nhãn mục
+              "bullets": [f"Ferdaus và cộng sự (2024). BananaImageBD, Version 2. Mendeley Data {ref('ptfscwtnyz.2')}",
+                          f"Bài giảng môn CS231, Nhập môn Thị giác máy tính, Trường ĐH Công nghệ Thông tin {ref('CS231')}",
+                          f"Pass, Zabih, Miller (1996). Comparing Images Using Color Coherence Vectors. ACM Multimedia {ref('Pass, G.')}",
+                          f"Dalal, Triggs (2005). Histograms of Oriented Gradients for Human Detection. CVPR {ref('Dalal')}",
+                          f"Cover, Hart (1967). Nearest Neighbor Pattern Classification. IEEE Trans. Information Theory {ref('Cover, T.')}",
+                          f"LeCun và cộng sự (1998). Gradient-Based Learning Applied to Document Recognition. Proc. IEEE {ref('LeCun')}",
+                          f"Simonyan, Zisserman (2015). Very Deep Convolutional Networks. ICLR {ref('Simonyan')}",
+                          f"Pedregosa và cộng sự (2011). Scikit-learn: Machine Learning in Python. JMLR {ref('Pedregosa')}",
+                          f"Ergün (2025). High precision banana variety identification. Scientific Reports {ref('Ergün')}",
+                          "**Khai báo:** nhóm có dùng công cụ AI (Claude Code, Codex CLI) hỗ trợ lập kế hoạch thí nghiệm, viết code, soạn nháp báo cáo và slide; chi tiết ở mục 7.3 của báo cáo."],
+              "notes": "Đây là các tài liệu chính, danh sách đầy đủ có trong báo cáo. Nhóm em có dùng công cụ AI hỗ trợ và đã khai báo ở đây."})
     s.append({"key": "chung-thanks", "title": "Cảm ơn thầy và các bạn đã lắng nghe",
               "bullets": ["Nhóm xin nhận câu hỏi và góp ý", f"Mã nguồn, báo cáo, slide và demo: {REPO}"],
-              "notes": "Nhóm em xin hết. Cảm ơn thầy và các bạn đã lắng nghe; nhóm em xin nhận câu hỏi."})
-    for x in s:
-        x.update(who="chung", speaker=SPEAKER[x["key"]])
-    return s
+              "notes": "Nhóm em xin hết. Cảm ơn thầy và các bạn, nhóm em xin nhận câu hỏi."})
+    return _own(s)
+
+
+def backup():
+    """Trang dự phòng (phụ lục): khác gì với bài báo dùng cùng bộ dữ liệu."""
+    leak, clean = _leak()
+    n_cfg = j("luoi_chinh/summary.json")["n_configs"]
+    corner = next(_mean(d["Macro-F1"]) for d in dicts("thien_lech_nen/table_corners.md") if d["Đặc trưng + bộ phân lớp"].startswith("HOG"))
+    vgg = j("kiem_tra_kho/a_vgg16/metrics.json")
+    worst = min(vgg["stress"][k]["macro_f1"] for k in STRESS)
+    return _own([{"key": "chung-vs-paper", "title": "Thực nghiệm khác với tài liệu tham khảo", "stack": True, "tab_h": "0.58\\textheight", "bsize": "\\small", "refs": "ergun",
+                  "src": ["ro_ri_du_lieu/table.md", "thien_lech_nen/table_corners.md", "kiem_tra_kho/a_vgg16/metrics.json"], "colspec": "p{2.6cm} p{3.8cm} p{4.2cm} p{4.4cm}",
+                  "table": [["Nội dung", f"Bài báo {ref('Ergün')}", "Nhóm", "Kết quả đo"],
+                            ["Chia dữ liệu", "5-fold trên bản đã tăng cường", "chia trên ảnh gốc trước, tăng cường sau", f"histogram HSV + KNN: accuracy {leak} nếu tăng cường trước, {clean} nếu chia trước"],
+                            ["Ảnh hưởng của nền", "không khảo sát", "chỉ đưa vào bốn góc ảnh", f"HOG + Logistic Regression: macro-F1 {corner}"],
+                            ["Độ bền", "không khảo sát", "5 phép biến đổi ảnh test", f"VGG16: macro-F1 thấp nhất {f4(worst)}"],
+                            ["Chọn cấu hình", "không nêu cách chọn cho bộ phân lớp", f"lưới {n_cfg} cấu hình truyền thống; mỗi CNN chạy 3 seed", "bảng chọn cấu hình ở từng phương pháp"]],
+                  "bullets": ["Không so trực tiếp điểm số với bài báo, vì hai bên chia dữ liệu khác nhau"],
+                  "notes": "Bài báo này dùng cùng bộ dữ liệu nhưng chia fold trên bản đã tăng cường, nên ảnh gốc và bản biến đổi của nó có thể nằm ở hai phía. "
+                           "Nhóm em chia trên ảnh gốc trước, rồi kiểm tra thêm ảnh hưởng của nền và độ bền, là hai phần bài báo không có. Vì cách chia khác nhau nên nhóm em không so trực tiếp điểm số."}])

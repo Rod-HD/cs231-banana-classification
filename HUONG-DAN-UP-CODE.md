@@ -4,9 +4,9 @@ Nhánh `main` có sẵn phần chung. Mỗi người đưa phần của mình l�
 
 | Người | Nhánh | File zip | Nội dung |
 |---|---|---|---|
-| Nguyễn Thái Duy | `phan-thaiduy` | `thaiduy.zip` | màu, toán tử cạnh, KNN, phân đoạn: `src/features/color.py`, `src/features/edge.py`, `src/experiments/thaiduy/`, slide, notebook và kết quả của phần 1 |
+| Nguyễn Thái Duy | `phan-thaiduy` | `thaiduy.zip` | màu, toán tử cạnh, KNN, phân đoạn: `src/features/color.py`, `src/features/edge.py`, `src/core/segmentation.py`, `src/core/preprocess.py`, `src/experiments/thaiduy/`, slide, notebook và kết quả của phần 1 |
 | Hoàng Quốc Duy | `phan-quocduy` | `quocduy.zip` | HOG, Logistic Regression, ghép đặc trưng, chọn mô hình: `src/features/hog.py`, `src/experiments/quocduy/`, slide, notebook và kết quả của phần 2 |
-| Nguyễn Anh Khoa | `phan-khoa` | `khoa.zip` | LeNet, VGG16, Grad-CAM: `src/models/cnn/`, `src/experiments/khoa/`, slide, notebook và kết quả của phần 3 |
+| Nguyễn Anh Khoa | `phan-khoa` | `khoa.zip` | LeNet, VGG16, huấn luyện CNN: `src/models/cnn/`, `src/experiments/khoa/`, slide, notebook và kết quả của phần 3 |
 
 ## Các bước
 

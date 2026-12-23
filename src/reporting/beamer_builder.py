@@ -36,6 +36,7 @@ def esc(text: str) -> str:
 
 
 def _bullets(items, size="") -> str:
+    """Đổi danh sách gạch đầu dòng (có cấp) thành các môi trường itemize lồng nhau của LaTeX."""
     out, level = [], -1
     for it in items:
         text, lv = (it, 0) if isinstance(it, str) else it
@@ -50,6 +51,7 @@ def _bullets(items, size="") -> str:
 
 
 def _rows(s):
+    """Đọc bảng của slide thành danh sách hàng, chỉ giữ các cột được chọn nếu có."""
     rows = md_rows(s["table"], s.get("max_rows"))
     if s.get("cols"):
         idx = [rows[0].index(c) for c in s["cols"]]; rows = [[r[i] for i in idx] for r in rows]
@@ -57,6 +59,7 @@ def _rows(s):
 
 
 def _table(s, max_h: str = "0.74\\textheight") -> str:
+    """Sinh mã LaTeX cho bảng của slide, tự thu nhỏ cho vừa khung."""
     rows = _rows(s)
     nc = len(rows[0])
     body = [" & ".join(r"\textbf{" + esc(c) + "}" for c in rows[0]) + r" \\ \midrule"]
@@ -67,6 +70,7 @@ def _table(s, max_h: str = "0.74\\textheight") -> str:
 
 
 def _image(path, slides_dir: Path, width="\\linewidth", height="0.74\\textheight") -> str:
+    """Sinh mã LaTeX chèn một hình canh giữa, giữ tỉ lệ."""
     rel = os.path.relpath(Path(path).resolve(), slides_dir.resolve()).replace(os.sep, "/")
     return f"\\begin{{center}}\\includegraphics[width={width},height={height},keepaspectratio]{{{rel}}}\\end{{center}}"
 
@@ -91,6 +95,7 @@ def _links(s) -> str:
 
 
 def frame(s, slides_dir: Path) -> str:
+    """Sinh mã LaTeX (một frame Beamer) cho một slide; slide bìa trả chuỗi rỗng."""
     if s.get("layout") == "title":
         return ""
     out = []
@@ -165,6 +170,7 @@ def frame(s, slides_dir: Path) -> str:
 
 def build_tex(slides: list[dict], out_tex: Path, title: str, subtitle: str = "", author: str = "", institute: str = "", date: str = "",
               author_tex: str | None = None) -> str:
+    """Ghép phần đầu, trang bìa và mọi frame thành file .tex hoàn chỉnh rồi ghi ra đĩa."""
     slides_dir = out_tex.parent
     t0 = next((s for s in slides if s.get("layout") == "title"), {})
     pre = f"""% Slide trình bày đồ án, Beamer, style UIT. Biên dịch: pdflatex {out_tex.name} (2 lần), hoặc tải thư mục slides/ lên Overleaf.

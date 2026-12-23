@@ -29,6 +29,7 @@ BLUE, ORANGE, GRAY = "#1E489F", "#F68921", "#4A4A4A"
 
 
 def problem_io():
+    """Vẽ hình phát biểu bài toán: ảnh vào, mô hình, xác suất 4 lớp và nhãn ra."""
     import keras
     files = sorted((ROOT / "app" / "examples").glob("*.jpg"))
     entry = next(e for e in json.loads((MODELS_DIR / "models.json").read_text(encoding="utf-8")) if e["key"] == "a_lenet")
@@ -68,15 +69,18 @@ def problem_io():
 
 
 def _box(ax, x, y, w, h, text, fc="#EAF0FA", ec=BLUE, fs=9, bold=False):
+    """Vẽ một ô bo góc có chữ ở giữa."""
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.012", fc=fc, ec=ec, lw=1.3))
     ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, weight="bold" if bold else "normal", linespacing=1.35)
 
 
 def _arrow(ax, p, q):
+    """Vẽ mũi tên từ điểm p đến điểm q."""
     ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=12, color=GRAY, lw=1.3))
 
 
 def method_overview():
+    """Vẽ sơ đồ hai hướng giải quyết: truyền thống và học sâu."""
     fig, ax = plt.subplots(figsize=(11, 4.6)); ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
     img = read_rgb(sorted((ROOT / "app" / "examples").glob("*.jpg"))[3], 256)
     ax.imshow(img, extent=(0.01, 0.13, 0.36, 0.64), aspect="auto", zorder=2)
@@ -104,8 +108,9 @@ def method_overview():
 
 
 def confusion_all():
+    """Vẽ ma trận nhầm lẫn trên test của 6 mô hình trong một hình."""
     names = {"trad_color": "Màu: CCV + LogReg", "trad_edge": "Cạnh Roberts + KNN", "trad_hog": "HOG + LogReg",
-             "trad_fusion": "Ghép H-S + HOG + LogReg", "a_lenet": "a_lenet", "a_vgg16": "a_vgg16"}
+             "trad_fusion": "Ghép H-S + HOG + LogReg", "a_lenet": "LeNet", "a_vgg16": "VGG16"}
     short = [c.replace(" Kola", "") for c in CLASS_NAMES]
     fig, axes = plt.subplots(2, 3, figsize=(11, 5.6), layout="constrained")
     for i, (ax, (m, name)) in enumerate(zip(axes.flat, names.items())):
@@ -127,6 +132,7 @@ def confusion_all():
 
 
 def main():
+    """Vẽ cả ba hình tổng quan."""
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     problem_io()
     method_overview()

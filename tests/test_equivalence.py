@@ -30,6 +30,7 @@ FEATS = [("rgb_hist", "rgb_hist", {}), ("hsv_hist", "hsv_hist", {}), ("hs_hist",
 
 
 def eight_images():
+    """Lấy 8 ảnh cố định (2 ảnh mỗi lớp)."""
     from src.core.data import list_images, load_all_images
     df = list_images()
     idx = df.groupby("label_id").head(2)["idx"].values
@@ -37,13 +38,14 @@ def eight_images():
 
 
 def t1_features():
+    """Tính mọi đặc trưng trên 8 ảnh cố định."""
     from src.features import compute
     imgs = eight_images()
     return {k: compute(n, imgs, n_jobs=1, **p) for k, n, p in FEATS}
 
 
 def t2_cache_names():
-    """Tên file cache mà các bộ đặc trưng đơn của L1 đọc (qua đúng đường gọi của lưới);
+    """Tên file cache mà các bộ đặc trưng đơn của lưới chính đọc (qua đúng đường gọi của lưới);
     trượt cache là lỗi, không tính lại."""
     import src.features.base as F          # extract() gọi compute() trong base.py: phải vá đúng module này
     from src.experiments.chung.grid import COLOR, SHAPE
@@ -69,6 +71,7 @@ def t2_cache_names():
 
 
 def check(cond, msg):
+    """Báo AssertionError kèm thông điệp nếu điều kiện sai."""
     if not cond:
         raise AssertionError(msg)
 
@@ -78,6 +81,7 @@ class Skip(Exception):
 
 
 def T1():
+    """Kiểm tra đặc trưng tính lại trùng từng bit với bản golden."""
     g = np.load(GOLDEN / "features.npz")
     now = t1_features()
     check(set(g.files) == set(now), f"khác tập đặc trưng: {set(g.files) ^ set(now)}")
@@ -87,6 +91,7 @@ def T1():
 
 
 def T2():
+    """Kiểm tra tên file cache của lưới chính không đổi và có trong data/cache/."""
     g = json.loads((GOLDEN / "cache_names.json").read_text(encoding="utf-8"))
     now = t2_cache_names()
     check(now == g, f"tên cache khác golden: {now} | {g}")
@@ -97,6 +102,7 @@ def T2():
 
 
 def T10():
+    """Kiểm tra demo cho đúng điểm test đã ghi của mô hình truyền thống."""
     sys.path.insert(0, str(ROOT / "app"))
     import core
     from sklearn.metrics import accuracy_score, f1_score
@@ -123,6 +129,7 @@ def _savez_fixed(path, arrays: dict):
 
 
 def make_golden():
+    """Sinh lại các file golden."""
     GOLDEN.mkdir(parents=True, exist_ok=True)
     _savez_fixed(GOLDEN / "features.npz", t1_features())
     (GOLDEN / "cache_names.json").write_text(json.dumps(t2_cache_names(), indent=1, ensure_ascii=False) + "\n",
@@ -131,6 +138,7 @@ def make_golden():
 
 
 def main(argv=None):
+    """Chạy các bài kiểm tra được chọn, thoát mã 1 nếu có bài không qua."""
     argv = sys.argv[1:] if argv is None else argv
     if "--make-golden" in argv:
         return make_golden()

@@ -18,7 +18,7 @@ from .report_utils import exp_dir, save_json
 from .transforms import transformed_images
 
 # ---------------------------------------------------------------- lựa chọn dùng chung giữa các người
-# (M1-M6 của thaiduy.color, C1 của thaiduy.edge và C2-C5 của quocduy.shape; P1-P4 của thaiduy.knn và P5-P6 của
+# (các thí nghiệm đặc trưng màu của thaiduy.color, toán tử cạnh và nhiễu của thaiduy.edge và các thí nghiệm HOG và ghép của quocduy.shape; các thí nghiệm KNN của thaiduy.knn và thời gian phân lớp và Logistic Regression so với KNN của
 # quocduy.linear)
 CLFS = ["knn", "logreg"]
 CLF_NAME = {"knn": "KNN (k=5)", "logreg": "LogReg"}
@@ -33,7 +33,7 @@ OWNERS = ("thaiduy", "quocduy", "khoa")       # phần 1, 2, 3
 class Experiment:
     """Một mã thí nghiệm. `owner` suy từ package src.experiments.<người>; ngoài đó là "chung".
     `outputs`: các mẫu đường dẫn (tính từ gốc repo) mà thí nghiệm ghi ra; mẫu cụ thể nhất quyết định chủ của một file.
-    `new`: mã lưới bổ sung (L4-L6, L9-L14), chỉ chạy khi gọi tên hoặc `--who <người> --new`; module của nó nhận
+    `new`: mã lưới bổ sung (các lưới bổ sung), chỉ chạy khi gọi tên hoặc `--who <người> --new`; module của nó nhận
     `--dry-run`."""
     code: str
     title: str
@@ -79,7 +79,7 @@ def experiment(code: str, title: str, cli: str | None = None, outputs=None, slid
 
 def exps(module: str, order: str | None = None) -> dict:
     """{tên trong --only: hàm} của một module, dựng từ registry theo thứ tự định nghĩa (hoặc theo `order`).
-    Một hàm đăng ký nhiều mã (P5, P6) chỉ xuất hiện một lần, dưới mã đăng ký đầu."""
+    Một hàm đăng ký nhiều mã (`thoi_gian_phan_lop`, `logreg_so_knn`) chỉ xuất hiện một lần, dưới mã đăng ký đầu."""
     mod, d = _module_name(module), {}
     for e in REGISTRY.values():
         if e.module == mod and e.fn not in d.values():
@@ -145,6 +145,7 @@ def dev_features(name: str, variant: str = "clean", **params) -> np.ndarray:
 
 
 def all_features(name: str, variant: str = "clean", **params) -> np.ndarray:
+    """Đặc trưng của toàn bộ ảnh 256×256, có thể đã qua phép biến đổi (đọc cache nếu có)."""
     return extract(name, transformed_images(variant), f"all256_{variant}", **params)
 
 
@@ -170,6 +171,7 @@ def run(feat, clf="knn", variants=(), fparams=None, cparams=None, scale="standar
 
 def summary_row(experiment, config, res, condition="clean", group="truyền thống", eval_set="5-fold CV (train+val)",
                 **extra):
+    """Tạo một dòng kết quả chuẩn (macro-F1, accuracy, số chiều, thời gian) cho summary_rows.json."""
     r = res if condition == "clean" else res["variants"][condition]
     row = {"experiment": experiment, "group": group, "config": config, "condition": condition,
            "eval_set": eval_set, "macro_f1": round(r["macro_f1"], 4),

@@ -1,17 +1,17 @@
 # Tổng hợp kết quả
 
-File này do `python -m src.experiments.chung.summarize` sinh ra từ các file trong `results/`. Bảng đầy đủ mọi cấu hình: [`summary.csv`](summary.csv) (656 dòng). Số trong bảng dùng dấu chấm thập phân.
+File này do `python -m src.experiments.chung.summarize` sinh ra từ các file trong `results/`. Bảng đầy đủ mọi cấu hình: [`summary.csv`](summary.csv) (653 dòng). Số trong bảng dùng dấu chấm thập phân.
 
 ## 1. Kết quả chính: đánh giá cuối trên tập test
 
-| Nhóm | Mô hình | Macro-F1 test | KTC 95% (bootstrap) | Accuracy test | Số ảnh sai / 371 | Recall thấp nhất | Macro-F1 lúc chọn (5-fold CV hoặc val) |
-|---|---|---|---|---|---|---|---|
-| Truyền thống (màu) | CCV (8 mức, ngưỡng 0.5%) + LogReg C=10 | 0.9965 | [0.9884; 1.0000] | 0.9973 | 1 | 0.9872 (Sagor) | 0.9967 ± 0.0020 |
-| Truyền thống (cạnh) | Cạnh Roberts + KNN k=1, Manhattan, ưu tiên điểm gần | 0.9641 | [0.9437; 0.9824] | 0.9677 | 12 | 0.8846 (Sagor) | 0.9550 ± 0.0147 |
-| Truyền thống (HOG) | HOG 64×128 + LogReg C=0.1 | 0.9899 | [0.9765; 1.0000] | 0.9919 | 3 | 0.9851 (Bangla) | 0.9861 ± 0.0069 |
-| Truyền thống (ghép) | Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần | 1.0000 | [1.0000; 1.0000] | 1.0000 | 0 | 1.0000 (Bangla) | 0.9964 ± 0.0031 |
-| CNN | a_lenet (biến thể: a_lenet_s128_sgd1e-3_b16) | 0.9583 | [0.9357; 0.9780] | 0.9623 | 14 | 0.9103 (Sagor) | 0.9689 ± 0.0027 (TB 3 seed val) |
-| CNN | a_vgg16 (biến thể: a_vgg16_lr1e-3_adam1e-3_b16) | 0.9933 | [0.9826; 1.0000] | 0.9946 | 2 | 0.9851 (Bangla) | 0.9910 ± 0.0016 (TB 3 seed val) |
+| Nhóm | Mô hình | Macro-F1 test | Accuracy test | Số ảnh sai / 371 | Recall thấp nhất | Macro-F1 lúc chọn (5-fold CV hoặc val) |
+|---|---|---|---|---|---|---|
+| Truyền thống (màu) | CCV (8 mức, ngưỡng 0.5%) + LogReg C=10 | 0.9965 | 0.9973 | 1 | 0.9872 (Sagor) | 0.9967 ± 0.0020 |
+| Truyền thống (cạnh) | Cạnh Roberts + KNN k=1, Manhattan, ưu tiên điểm gần | 0.9641 | 0.9677 | 12 | 0.8846 (Sagor) | 0.9550 ± 0.0147 |
+| Truyền thống (HOG) | HOG 64×128 + LogReg C=0.1 | 0.9899 | 0.9919 | 3 | 0.9851 (Bangla) | 0.9861 ± 0.0069 |
+| Truyền thống (ghép) | Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần | 1.0000 | 1.0000 | 0 | 1.0000 (Bangla) | 0.9964 ± 0.0031 |
+| CNN | a_lenet (biến thể: a_lenet_s128_sgd1e-3_b16) | 0.9583 | 0.9623 | 14 | 0.9103 (Sagor) | 0.9689 ± 0.0027 (TB 3 seed val) |
+| CNN | a_vgg16 (biến thể: a_vgg16_lr1e-3_adam1e-3_b16) | 0.9933 | 0.9946 | 2 | 0.9851 (Bangla) | 0.9910 ± 0.0016 (TB 3 seed val) |
 
 Chi tiết từng mô hình (classification report, confusion matrix): `results/final/<tên>/`. So sánh từng cặp: [`final/table_pairs.md`](final/table_pairs.md). Ảnh sai: [`final/errors.csv`](final/errors.csv).
 
@@ -142,68 +142,68 @@ Chi tiết từng mô hình (classification report, confusion matrix): `results/
 
 | Mã | Nội dung | Bảng số liệu | Hình |
 |---|---|---|---|
-| D1 | Rò rỉ do tăng cường trước khi chia | [`D1/table.md`](D1/table.md), [`D1/table_near_duplicates.md`](D1/table_near_duplicates.md) | [`D1_leakage.png`](figures/D1_leakage.png) |
-| D2 | Version 1 hay Version 2 của bộ dữ liệu | [`D2/table.md`](D2/table.md), [`D2/table_versions.md`](D2/table_versions.md) | chưa có |
-| M1 | Xáo trộn lưới 4×4 | [`M1/table.md`](M1/table.md) | [`M1_shuffle.png`](figures/M1_shuffle.png) |
-| M2 | Đổi độ sáng (kênh V) | [`M2/table.md`](M2/table.md) | [`M2_brightness.png`](figures/M2_brightness.png) |
-| M3 | Số bin histogram | [`M3/table.md`](M3/table.md) | [`M3_bins.png`](figures/M3_bins.png) |
-| M4 | So sánh đặc trưng màu | [`M4/table.md`](M4/table.md) | [`M4_color_features.png`](figures/M4_color_features.png) |
-| M5 | CCV | [`M5/table.md`](M5/table.md) | [`M5_ccv.png`](figures/M5_ccv.png) |
-| M6 | Ảnh xám | [`M6/table.md`](M6/table.md) | [`M6_grayscale.png`](figures/M6_grayscale.png) |
-| C1 | Toán tử cạnh và nhiễu | [`C1/table.md`](C1/table.md), [`C1/table_feature_change.md`](C1/table_feature_change.md) | [`C1_edge_noise.png`](figures/C1_edge_noise.png) |
-| C2 | HOG và độ sáng | [`C2/table.md`](C2/table.md), [`C2/table_feature_change.md`](C2/table_feature_change.md), [`C2/table_saturation.md`](C2/table_saturation.md) | [`C2_hog_brightness.png`](figures/C2_hog_brightness.png) |
-| C3 | Tham số HOG | [`C3/table.md`](C3/table.md), [`C3/table_variants.md`](C3/table_variants.md) | [`C3_hog_params.png`](figures/C3_hog_params.png) |
-| C4 | Che 25% | [`C4/table.md`](C4/table.md), [`C4/table_hist_scaling.md`](C4/table_hist_scaling.md) | [`C4_occlusion.png`](figures/C4_occlusion.png) |
-| C5 | Ghép màu + HOG | [`C5/table.md`](C5/table.md) | [`C5_fusion.png`](figures/C5_fusion.png) |
-| P1 | KNN theo k | [`P1/table.md`](P1/table.md), [`P1/table_all_k.md`](P1/table_all_k.md) | [`P1_knn_k.png`](figures/P1_knn_k.png) |
-| P2 | Độ đo và chuẩn hóa | [`P2/table.md`](P2/table.md), [`P2/table_rank_agreement.md`](P2/table_rank_agreement.md) | [`P2_metrics.png`](figures/P2_metrics.png) |
-| P3 | Bình chọn uniform/distance | [`P3/table.md`](P3/table.md) | [`P3_weights.png`](figures/P3_weights.png) |
-| P4 | Brute, K-D Tree, Ball Tree | [`P4/table.md`](P4/table.md), [`P4/table_scaling.md`](P4/table_scaling.md) | [`P4_knn_algorithms.png`](figures/P4_knn_algorithms.png) |
-| P5 | Thời gian huấn luyện/dự đoán | [`P5/table.md`](P5/table.md) | [`P5_time.png`](figures/P5_time.png) |
-| P6 | Tuyến tính so với KNN | [`P6/table.md`](P6/table.md) | [`P6_linear_vs_knn.png`](figures/P6_linear_vs_knn.png) |
-| N1 | Số tham số | [`N1/table.md`](N1/table.md), [`N1/table_totals.md`](N1/table_totals.md) | [`N1_params.png`](figures/N1_params.png) |
-| N2 | Lượng dữ liệu | [`N2/table.md`](N2/table.md) | [`N2_learning_curve.png`](figures/N2_learning_curve.png) |
-| N7 | Embedding | [`N7/table.md`](N7/table.md) | [`N7_embedding.png`](figures/N7_embedding.png) |
-| N8 | Độ bền của CNN | [`N8/table.md`](N8/table.md) | [`N8_robustness.png`](figures/N8_robustness.png) |
-| I1 | Accuracy và macro-F1 | [`I1/table.md`](I1/table.md) | [`I1_accuracy_vs_macro_f1.png`](figures/I1_accuracy_vs_macro_f1.png) |
-| S1 | Phương pháp phân đoạn | [`S1/table.md`](S1/table.md) | [`S1_segmentation.png`](figures/S1_segmentation.png) |
-| S2 | Thiên lệch nền | [`S2/table.md`](S2/table.md), [`S2/table_background_stats.md`](S2/table_background_stats.md), [`S2/table_cnn.md`](S2/table_cnn.md), [`S2/table_corners.md`](S2/table_corners.md), [`S2/table_extreme.md`](S2/table_extreme.md), [`S2/table_leak.md`](S2/table_leak.md) | [`S2_background_bias.png`](figures/S2_background_bias.png), [`S2_corners.png`](figures/S2_corners.png), [`S2_versions.png`](figures/S2_versions.png) |
+| ro_ri_du_lieu | Rò rỉ do tăng cường trước khi chia | [`ro_ri_du_lieu/table.md`](ro_ri_du_lieu/table.md), [`ro_ri_du_lieu/table_near_duplicates.md`](ro_ri_du_lieu/table_near_duplicates.md) | [`ro_ri_du_lieu_leakage.png`](figures/ro_ri_du_lieu_leakage.png) |
+| phien_ban_du_lieu | Version 1 hay Version 2 của bộ dữ liệu | [`phien_ban_du_lieu/table.md`](phien_ban_du_lieu/table.md), [`phien_ban_du_lieu/table_versions.md`](phien_ban_du_lieu/table_versions.md) | chưa có |
+| mau_xao_tron | Xáo trộn lưới 4×4 | [`mau_xao_tron/table.md`](mau_xao_tron/table.md) | [`mau_xao_tron_shuffle.png`](figures/mau_xao_tron_shuffle.png) |
+| mau_do_sang | Đổi độ sáng (kênh V) | [`mau_do_sang/table.md`](mau_do_sang/table.md) | [`mau_do_sang_brightness.png`](figures/mau_do_sang_brightness.png) |
+| mau_so_bin | Số bin histogram | [`mau_so_bin/table.md`](mau_so_bin/table.md) | [`mau_so_bin_bins.png`](figures/mau_so_bin_bins.png) |
+| mau_so_sanh | So sánh đặc trưng màu | [`mau_so_sanh/table.md`](mau_so_sanh/table.md) | [`mau_so_sanh_color_features.png`](figures/mau_so_sanh_color_features.png) |
+| mau_ccv | CCV | [`mau_ccv/table.md`](mau_ccv/table.md) | [`mau_ccv_ccv.png`](figures/mau_ccv_ccv.png) |
+| mau_anh_xam | Ảnh xám | [`mau_anh_xam/table.md`](mau_anh_xam/table.md) | [`mau_anh_xam_grayscale.png`](figures/mau_anh_xam_grayscale.png) |
+| canh_nhieu | Toán tử cạnh và nhiễu | [`canh_nhieu/table.md`](canh_nhieu/table.md), [`canh_nhieu/table_feature_change.md`](canh_nhieu/table_feature_change.md) | [`canh_nhieu_edge_noise.png`](figures/canh_nhieu_edge_noise.png) |
+| hog_do_sang | HOG và độ sáng | [`hog_do_sang/table.md`](hog_do_sang/table.md), [`hog_do_sang/table_feature_change.md`](hog_do_sang/table_feature_change.md), [`hog_do_sang/table_saturation.md`](hog_do_sang/table_saturation.md) | [`hog_do_sang_hog_brightness.png`](figures/hog_do_sang_hog_brightness.png) |
+| hog_tham_so | Tham số HOG | [`hog_tham_so/table.md`](hog_tham_so/table.md), [`hog_tham_so/table_variants.md`](hog_tham_so/table_variants.md) | [`hog_tham_so_hog_params.png`](figures/hog_tham_so_hog_params.png) |
+| hog_che_khuat | Che 25% | [`hog_che_khuat/table.md`](hog_che_khuat/table.md), [`hog_che_khuat/table_hist_scaling.md`](hog_che_khuat/table_hist_scaling.md) | [`hog_che_khuat_occlusion.png`](figures/hog_che_khuat_occlusion.png) |
+| ghep_mau_hog | Ghép màu + HOG | [`ghep_mau_hog/table.md`](ghep_mau_hog/table.md) | [`ghep_mau_hog_fusion.png`](figures/ghep_mau_hog_fusion.png) |
+| knn_chon_k | KNN theo k | [`knn_chon_k/table.md`](knn_chon_k/table.md), [`knn_chon_k/table_all_k.md`](knn_chon_k/table_all_k.md) | [`knn_chon_k_knn_k.png`](figures/knn_chon_k_knn_k.png) |
+| knn_khoang_cach | Độ đo và chuẩn hóa | [`knn_khoang_cach/table.md`](knn_khoang_cach/table.md), [`knn_khoang_cach/table_rank_agreement.md`](knn_khoang_cach/table_rank_agreement.md) | [`knn_khoang_cach_metrics.png`](figures/knn_khoang_cach_metrics.png) |
+| knn_binh_chon | Bình chọn uniform/distance | [`knn_binh_chon/table.md`](knn_binh_chon/table.md) | [`knn_binh_chon_weights.png`](figures/knn_binh_chon_weights.png) |
+| knn_tim_lang_gieng | Brute, K-D Tree, Ball Tree | [`knn_tim_lang_gieng/table.md`](knn_tim_lang_gieng/table.md), [`knn_tim_lang_gieng/table_scaling.md`](knn_tim_lang_gieng/table_scaling.md) | [`knn_tim_lang_gieng_knn_algorithms.png`](figures/knn_tim_lang_gieng_knn_algorithms.png) |
+| thoi_gian_phan_lop | Thời gian huấn luyện/dự đoán | [`thoi_gian_phan_lop/table.md`](thoi_gian_phan_lop/table.md) | [`thoi_gian_phan_lop_time.png`](figures/thoi_gian_phan_lop_time.png) |
+| logreg_so_knn | Tuyến tính so với KNN | [`logreg_so_knn/table.md`](logreg_so_knn/table.md) | [`logreg_so_knn_linear_vs_knn.png`](figures/logreg_so_knn_linear_vs_knn.png) |
+| cnn_so_tham_so | Số tham số | [`cnn_so_tham_so/table.md`](cnn_so_tham_so/table.md), [`cnn_so_tham_so/table_totals.md`](cnn_so_tham_so/table_totals.md) | [`cnn_so_tham_so_params.png`](figures/cnn_so_tham_so_params.png) |
+| cnn_luong_du_lieu | Lượng dữ liệu | [`cnn_luong_du_lieu/table.md`](cnn_luong_du_lieu/table.md) | [`cnn_luong_du_lieu_learning_curve.png`](figures/cnn_luong_du_lieu_learning_curve.png) |
+| so_embedding | Embedding | [`so_embedding/table.md`](so_embedding/table.md) | [`so_embedding_embedding.png`](figures/so_embedding_embedding.png) |
+| do_ben_val | Độ bền của CNN | [`do_ben_val/table.md`](do_ben_val/table.md) | [`do_ben_val_robustness.png`](figures/do_ben_val_robustness.png) |
+| lech_lop | Accuracy và macro-F1 | [`lech_lop/table.md`](lech_lop/table.md) | [`lech_lop_accuracy_vs_macro_f1.png`](figures/lech_lop_accuracy_vs_macro_f1.png) |
+| tach_nen | Phương pháp phân đoạn | [`tach_nen/table.md`](tach_nen/table.md) | [`tach_nen_segmentation.png`](figures/tach_nen_segmentation.png) |
+| thien_lech_nen | Thiên lệch nền | [`thien_lech_nen/table.md`](thien_lech_nen/table.md), [`thien_lech_nen/table_background_stats.md`](thien_lech_nen/table_background_stats.md), [`thien_lech_nen/table_cnn.md`](thien_lech_nen/table_cnn.md), [`thien_lech_nen/table_corners.md`](thien_lech_nen/table_corners.md), [`thien_lech_nen/table_extreme.md`](thien_lech_nen/table_extreme.md) | [`thien_lech_nen_background_bias.png`](figures/thien_lech_nen_background_bias.png), [`thien_lech_nen_corners.png`](figures/thien_lech_nen_corners.png), [`thien_lech_nen_versions.png`](figures/thien_lech_nen_versions.png) |
 
-## 5. Nhánh G: mô hình đã chốt trên test và bộ kiểm tra khó
+## 5. Bộ kiểm tra khó: mô hình đã chốt trên test và bộ kiểm tra khó
 
-| Nhóm | Mô hình | Macro-F1 val | Macro-F1 test | KTC 95% | Accuracy test | Số ảnh sai / 371 | Nền hoán đổi | V×0.6 | V×1.4 | Nhiễu σ=10 | Xoay +30° | Che 25% | Điểm bền |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Truyền thống (màu) | CCV (8 mức, ngưỡng 0.5%) + LogReg C=10 | 1.0000 | 0.9965 | [0.9884; 1.0000] | 0.9973 | 1 | 0.6356 | 0.1413 | 0.4690 | 0.7642 | 0.9930 | 0.2994 | 0.5504 |
-| Truyền thống (cạnh) | Cạnh Roberts + KNN k=1, Manhattan, ưu tiên điểm gần | 0.9570 | 0.9641 | [0.9437; 0.9824] | 0.9677 | 12 | 0.7594 | 0.6907 | 0.9012 | 0.0850 | 0.7301 | 0.7548 | 0.6535 |
-| Truyền thống (HOG) | HOG 64×128 + LogReg C=0.1 | 0.9834 | 0.9899 | [0.9765; 1.0000] | 0.9919 | 3 | 0.1449 | 0.9867 | 0.7755 | 0.4842 | 0.5051 | 0.8047 | 0.6169 |
-| Truyền thống (ghép) | Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần | 0.9976 | 1.0000 | [1.0000; 1.0000] | 1.0000 | 0 | 0.4099 | 0.9973 | 0.8562 | 0.1716 | 0.9716 | 0.9587 | 0.7276 |
-| CNN | a_lenet | 0.9695 | 0.9583 | [0.9357; 0.9780] | 0.9623 | 14 | 0.7713 | 0.8834 | 0.9298 | 0.9546 | 0.8487 | 0.3890 | 0.7961 |
-| CNN | a_vgg16 | 0.9933 | 0.9933 | [0.9826; 1.0000] | 0.9946 | 2 | 0.6875 | 0.9846 | 0.9753 | 0.9815 | 0.8986 | 0.8550 | 0.8971 |
+| Nhóm | Mô hình | Macro-F1 val | Macro-F1 test | Accuracy test | Số ảnh sai / 371 | V×0.6 | V×1.4 | Nhiễu σ=10 | Xoay +30° | Che 25% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Truyền thống (màu) | CCV (8 mức, ngưỡng 0.5%) + LogReg C=10 | 1.0000 | 0.9965 | 0.9973 | 1 | 0.1413 | 0.4690 | 0.7642 | 0.9930 | 0.2994 |
+| Truyền thống (cạnh) | Cạnh Roberts + KNN k=1, Manhattan, ưu tiên điểm gần | 0.9570 | 0.9641 | 0.9677 | 12 | 0.6907 | 0.9012 | 0.0850 | 0.7301 | 0.7548 |
+| Truyền thống (HOG) | HOG 64×128 + LogReg C=0.1 | 0.9834 | 0.9899 | 0.9919 | 3 | 0.9867 | 0.7755 | 0.4842 | 0.5051 | 0.8047 |
+| Truyền thống (ghép) | Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần | 0.9976 | 1.0000 | 1.0000 | 0 | 0.9973 | 0.8562 | 0.1716 | 0.9716 | 0.9587 |
+| CNN | a_lenet | 0.9695 | 0.9583 | 0.9623 | 14 | 0.8834 | 0.9298 | 0.9546 | 0.8487 | 0.3890 |
+| CNN | a_vgg16 | 0.9933 | 0.9933 | 0.9946 | 2 | 0.9846 | 0.9753 | 0.9815 | 0.8986 | 0.8550 |
 
 
 ## 6. Số dòng trong summary.csv theo thí nghiệm
 
 | Thí nghiệm | Số cấu hình | Macro-F1 cao nhất (ảnh gốc) | Cấu hình đạt cao nhất |
 |---|---|---|---|
-| M1 | 24 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
-| M2 | 18 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
-| M3 | 20 | 0.9916 | hsv_hist bins=(16,16,16) + logreg (5-fold CV (train+val)) |
-| M4 | 14 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
-| M5 | 8 | 0.9752 | ccv + logreg (5-fold CV (train+val)) |
-| M6 | 42 | 0.9913 | hsv_hist+logreg (5-fold CV (train+val)) |
-| C1 | 40 | 0.9311 | edge[roberts] + logreg (5-fold CV (train+val)) |
-| C2 | 12 | 0.9853 | HOG, chuẩn hóa block L2 + logreg (5-fold CV (train+val)) |
-| C3 | 28 | 0.9861 | hog 128x128_c8_b9 + logreg (5-fold CV (train+val)) |
-| C4 | 24 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
-| C5 | 18 | 0.9933 | Hist HSV + HOG (chuẩn hóa từng phần rồi ghép) + logreg (5-fold CV (train+val)) |
-| P1 | 48 | 0.9772 | moments + knn k=1 (5-fold CV (train+val)) |
-| P2 | 26 | 0.9782 | hog + knn k=5 Manhattan / chuẩn hóa none (5-fold CV (train+val)) |
-| P3 | 12 | 0.9721 | moments + knn k=5 weights=distance (5-fold CV (train+val)) |
-| P5 | 6 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
+| mau_xao_tron | 24 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
+| mau_do_sang | 18 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
+| mau_so_bin | 20 | 0.9916 | hsv_hist bins=(16,16,16) + logreg (5-fold CV (train+val)) |
+| mau_so_sanh | 14 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
+| mau_ccv | 8 | 0.9752 | ccv + logreg (5-fold CV (train+val)) |
+| mau_anh_xam | 42 | 0.9913 | hsv_hist+logreg (5-fold CV (train+val)) |
+| canh_nhieu | 40 | 0.9311 | edge[roberts] + logreg (5-fold CV (train+val)) |
+| hog_do_sang | 12 | 0.9853 | HOG, chuẩn hóa block L2 + logreg (5-fold CV (train+val)) |
+| hog_tham_so | 28 | 0.9861 | hog 128x128_c8_b9 + logreg (5-fold CV (train+val)) |
+| hog_che_khuat | 24 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
+| ghep_mau_hog | 18 | 0.9933 | Hist HSV + HOG (chuẩn hóa từng phần rồi ghép) + logreg (5-fold CV (train+val)) |
+| knn_chon_k | 48 | 0.9772 | moments + knn k=1 (5-fold CV (train+val)) |
+| knn_khoang_cach | 26 | 0.9782 | hog + knn k=5 Manhattan / chuẩn hóa none (5-fold CV (train+val)) |
+| knn_binh_chon | 12 | 0.9721 | moments + knn k=5 weights=distance (5-fold CV (train+val)) |
+| thoi_gian_phan_lop | 6 | 0.9913 | hsv_hist + logreg (5-fold CV (train+val)) |
 | select_traditional | 105 | 0.9964 | Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần (5-fold CV (train+val)) |
 | CNN | 109 | 0.9933 | a_vgg16_lr1e-3_adam1e-3_b16 (val) |
-| N2 | 6 | 0.9879 | a_vgg16 (val) |
-| N7 | 10 | 0.9976 | Hist H-S + HOG (ghép, chuẩn hóa từng phần) + logreg (val (học trên train)) |
-| N8 | 65 | 1.0000 | Truyền thống: CCV (8 mức, ngưỡng 0.5%) (val (học trên train)) |
-| S2 | 15 | 0.9964 | Hist H-S + HOG + LogReg C=100 [truyền thống tốt nhất] | Toàn ảnh (5-fold CV (train+val)) |
+| cnn_luong_du_lieu | 6 | 0.9879 | a_vgg16 (val) |
+| so_embedding | 10 | 0.9976 | Hist H-S + HOG (ghép, chuẩn hóa từng phần) + logreg (val (học trên train)) |
+| do_ben_val | 65 | 1.0000 | Truyền thống: CCV (8 mức, ngưỡng 0.5%) (val (học trên train)) |
+| thien_lech_nen | 12 | 0.9964 | Hist H-S + HOG + LogReg C=100 [truyền thống tốt nhất] | Toàn ảnh (5-fold CV (train+val)) |
 | final | 6 | 1.0000 | Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần (test) |

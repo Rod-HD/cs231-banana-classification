@@ -6,16 +6,16 @@
 #   bash scripts/run_all.sh khoa chung-sau     # chỉ vài phần
 #   python -m src.run --who khoa --dry-run     # xem trước các bước của một phần, không chạy
 #   python -m src.run --list                   # mọi mã thí nghiệm, chủ, module
-# Các phần: chung-truoc (môi trường, chia dữ liệu, D1) | thaiduy (phần 1) | quocduy (phần 2) | khoa (phần 3, CNN) |
-# chung-sau (gộp L1, đánh giá cuối, nhánh G, báo cáo, slide). Mỗi người chỉ ghi vào thư mục kết quả của mình
-# (results/OWNERS.md), nhưng có đọc kết quả của người khác (bảng "Ai đọc kết quả của ai" trong OWNERS.md, ví dụ L3 của
-# quocduy đọc results/L1/records/mau.json của thaiduy):
+# Các phần: chung-truoc (môi trường, chia dữ liệu, rò rỉ dữ liệu khi tăng cường trước khi chia) | thaiduy (phần 1) | quocduy (phần 2) | khoa (phần 3, CNN) |
+# chung-sau (gộp lưới chính, đánh giá cuối, bộ kiểm tra khó, báo cáo, slide). Mỗi người chỉ ghi vào thư mục kết quả của mình
+# (results/OWNERS.md), nhưng có đọc kết quả của người khác (bảng "Ai đọc kết quả của ai" trong OWNERS.md, ví dụ chọn theo CV hay theo test của
+# quocduy đọc results/luoi_chinh/records/mau.json của thaiduy):
 # chạy song song trên ba máy chỉ đúng khi các kết quả đó đã có sẵn (đã commit); chạy lại toàn bộ thì giữ thứ tự mặc định.
 #   FRESH=1 bash scripts/run_all.sh    # xóa data/cache/ trước (rút lại toàn bộ đặc trưng)
 #   RETRAIN=1 bash scripts/run_all.sh  # xóa checkpoints/ trước (huấn luyện lại mọi CNN từ đầu)
-#   SKIP_DONE=1 bash scripts/run_all.sh chung-sau   # nhánh G: bỏ qua cấu hình đã có kết quả (chạy tiếp sau khi bị ngắt)
+#   SKIP_DONE=1 bash scripts/run_all.sh chung-sau   # bộ kiểm tra khó: bỏ qua cấu hình đã có kết quả (chạy tiếp sau khi bị ngắt)
 #
-# Trọng số CNN đã huấn luyện có sẵn trong checkpoints/<run>/best.keras (các run LeNet cơ sở và các ô được chọn ở L11-L14, cả 3 seed; VGG16 chỉ run được chọn seed 42,
+# Trọng số CNN đã huấn luyện có sẵn trong checkpoints/<run>/best.keras (các run LeNet cơ sở và các ô được chọn ở các lưới CNN 3 seed, cả 3 seed; VGG16 chỉ run được chọn seed 42,
 # vì mỗi file ~99 MiB), nên mặc định các bước huấn luyện không chạy lại: mỗi lệnh train (luôn kèm --resume) nạp
 # trọng số đã lưu rồi chấm lại; run VGG16 thiếu best.keras sẽ được huấn luyện lại.
 #
@@ -36,24 +36,24 @@ if [ $# -gt 0 ]; then                  # chỉ vài phần, theo thứ tự đã
 fi
 
 # Thứ tự chuẩn khi chạy lại toàn bộ. Không gọi --who quocduy/thaiduy/chung-sau lần lượt được: select_traditional chạy
-# lại sau L10 sẽ ghi đè selected.json (trad_color = CCV do L10 chốt) về Hist HSV, và các lưới --new bị bỏ sót.
+# lại sau lưới màu chủ đạo và CCV sẽ ghi đè selected.json (trad_color = CCV do lưới màu chủ đạo và CCV chốt) về Hist HSV, và các lưới --new bị bỏ sót.
 ph() { python -m src.run "$@"; }
 [ "${RETRAIN:-0}" = "1" ] && ph --who khoa      # huấn luyện các run CNN cơ sở trước (mặc định đã có checkpoints/)
-ph --who chung-truoc                              # môi trường, chia dữ liệu, D1
+ph --who chung-truoc                              # môi trường, chia dữ liệu, rò rỉ dữ liệu
 ph select_traditional
-ph L4a L4b L4c
-ph L5 L6
-ph L10                                            # L10 thay trad_color trong selected.json
-python -m src.experiments.quocduy.select --tables   # dựng lại table_selected.md theo selected.json sau L10
-ph M1 M2 M3 M4 M5 M6 P1 P2 P3 P4 S1 S2 L1-mau L1-canh C1 C2 C3 C4 C5 P5 L1-hinh
-ph L9
-ph L11 L12 L13 L14                                # lưới CNN; ô chọn ở L13/L14 là biến thể chốt (final_run)
-ph cnn L1 L3
-ph I1 N1 N2 N7 N8 S2CNN
+ph luoi_c_mo_rong luoi_ghep_ba luoi_hog
+ph luoi_vung_anh luoi_so_bin
+ph luoi_ccv                                            # luoi_ccv thay trad_color trong selected.json
+python -m src.experiments.quocduy.select --tables   # dựng lại table_selected.md theo selected.json sau luoi_ccv
+ph mau_xao_tron mau_do_sang mau_so_bin mau_so_sanh mau_ccv mau_anh_xam knn_chon_k knn_khoang_cach knn_binh_chon knn_tim_lang_gieng tach_nen thien_lech_nen luoi_chinh_mau luoi_chinh_canh canh_nhieu hog_do_sang hog_tham_so hog_che_khuat ghep_mau_hog thoi_gian_phan_lop luoi_chinh_hog_ghep
+ph luoi_embedding
+ph luoi_lenet_anh_lr luoi_vgg16_lr luoi_lenet_toi_uu luoi_vgg16_toi_uu                                # lưới CNN; ô chọn ở hai lưới bộ tối ưu và lô là biến thể chốt (final_run)
+ph cnn luoi_chinh
+ph lech_lop cnn_so_tham_so cnn_luong_du_lieu so_embedding do_ben_val thien_lech_nen_cnn
 ph final
 python -m src.experiments.chung.error_analysis
 python -m src.experiments.chung.error_figs
-ph G D2
+ph kiem_tra_kho phien_ban_du_lieu
 python -m src.experiments.chung.summarize
 python -m src.experiments.chung.export_demo
 python -m src.experiments.chung.hand_calc

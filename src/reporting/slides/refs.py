@@ -1,14 +1,14 @@
-"""Tài liệu tham khảo in ở góc dưới bên phải mỗi slide (trường links): một bảng tài liệu và một bảng slide → tài liệu.
+"""Tài liệu tham khảo in ở góc dưới bên phải mỗi slide (trường links): bảng tài liệu REFS; slide khai khóa ở trường refs
+(slide phụ lục tự sinh lấy khóa từ APPENDIX, xem appendix._exp_slides).
 
 Số [k] đọc từ mục 7.1 của report/report_template.md (helpers.ref) nên slide và báo cáo luôn cùng số.
 """
 from __future__ import annotations
 
-import re
-
 from .helpers import ref
 
 # khóa: (chữ để tìm mục trong 7.1, nhãn trên slide, link).
+# Link kiểm bằng trình duyệt ngày 23/12/2026: mọi link mở đúng tài liệu, trừ marr, kdtree (trang xác minh bảo mật), roberts (máy chủ quá tải); slide chính không dùng 3 khóa này.
 # Link trỏ thẳng tới trang của bản đọc được miễn phí khi bản chính thức bị khóa; mục 7.1 của báo cáo ghi cả DOI chính thức.
 REFS = {
     "data": ("ptfscwtnyz.2", "Ferdaus và cộng sự (2024), BananaImageBD V2", "https://data.mendeley.com/datasets/ptfscwtnyz/2"),
@@ -38,7 +38,6 @@ REFS = {
     "cv-thresh": ("Bradski", "OpenCV: ngưỡng cố định, Otsu, thích nghi", "https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown"),
     "cv-morph": ("Bradski", "OpenCV: phép mở, đóng", "https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_imgproc/py_morphological_ops/py_morphological_ops.markdown"),
     "dip": ("Gonzalez", "Gonzalez, Woods (2018), Digital Image Processing", "https://www.imageprocessingplace.com/DIP-4E/dip4e_main_page.htm"),
-    "telea": ("Telea", "Telea (2004), inpainting, mục 2", "https://webspace.science.uu.nl/~telea001/uploads/PAPERS/JGT04/paper.pdf#page=3"),
     "hog": ("Dalal", "Dalal, Triggs (2005), HOG, mục 3", "https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf#page=2"),
     "hog-block": ("Dalal", "Dalal, Triggs (2005), HOG, mục 6.4", "https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf#page=6"),
     "skimage": ("van der Walt", "scikit-image: skimage.feature.hog", "https://scikit-image.org/docs/stable/api/skimage.feature.html#skimage.feature.hog"),
@@ -50,9 +49,6 @@ REFS = {
     "metrics": ("Sokolova", "Sokolova, Lapalme (2009), độ đo phân lớp", "https://doi.org/10.1016/j.ipm.2009.03.002"),
     "sk-macro": ("Pedregosa", "scikit-learn: trung bình macro", "https://scikit-learn.org/1.9/modules/model_evaluation.html#from-binary-to-multiclass-and-multilabel"),
     "macro-f1": ("Opitz", "Opitz, Burst (2019), hai công thức macro-F1, tr. 1-2", "https://arxiv.org/pdf/1911.03347#page=1"),
-    "bootstrap": ("Efron", "Efron (1979), bootstrap, mục 2", "https://sites.stat.washington.edu/courses/stat527/s13/readings/ann_stat1979.pdf#page=4"),
-    "spearman": ("Spearman", "Spearman (1904), tr. 79", "https://archive.org/details/jstor-1412159/page/79/mode/1up"),
-    "scipy": ("Virtanen", "SciPy: spearmanr", "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.spearmanr.html"),
     "phash": ("Zauner", "Zauner (2010), pHash, mục 3.2.1", "https://www.phash.org/docs/pubs/thesis_zauner.pdf#page=43"),
     "imagehash": ("ImageHash", "ImageHash", "https://github.com/JohannesBuchner/imagehash"),
     "lenet": ("LeCun", "LeCun và cộng sự (1998), LeNet-5, mục II.B", "https://leon.bottou.org/publications/pdf/ieee-1998.pdf#page=7"),
@@ -62,38 +58,20 @@ REFS = {
     "adam": ("Kingma", "Kingma, Ba (2015), Adam, thuật toán 1", "https://arxiv.org/pdf/1412.6980#page=2"),
     "momentum": ("Polyak", "Polyak (1964), momentum, công thức (9)", "https://hengshuaiyao.github.io/papers/polyak64.pdf#page=13"),
     "keras-sgd": ("Keras Applications", "Keras: SGD", "https://keras.io/api/optimizers/sgd/"),
-    "earlystop": ("Prechelt", "Prechelt (1998), dừng sớm, mục 2", "https://page.mi.fu-berlin.de/prechelt/Biblio/stop_tricks1997.pdf#page=3"),
+    "earlystop": ("Prechelt", "Prechelt (1998), dừng sớm", "https://link.springer.com/chapter/10.1007/3-540-49430-8_3"),
     "gradcam": ("Selvaraju", "Selvaraju và cộng sự (2017), Grad-CAM, mục 3", "https://arxiv.org/pdf/1610.02391#page=4"),
     "gradio": ("Gradio", "Abid và cộng sự (2019), Gradio", "https://arxiv.org/abs/1906.02569"),
     "keras-vgg": ("Keras Applications", "Keras: tiền xử lý VGG16", "https://keras.io/api/applications/vgg/vgg_preprocessing/"),
     "keras-transfer": ("Keras Applications", "Keras: transfer learning", "https://keras.io/guides/transfer_learning/"),
 }
 
-# slide chính: khóa slide → tài liệu. Slide chỉ có số liệu, nhận xét của nhóm thì không ghi.
-MAIN = {
-    "chung-reason": "data ergun", "chung-scope": "data", "chung-illustration": "data",
-    "td-color-idea": "swain stricker moments ccv", "td-color-apply": "hsv cv-hsv ccv kmeans++ cv-kmeans",
-    "td-edge-idea": "roberts prewitt sobel marr", "td-edge-apply": "hipr-roberts prewitt sobel marr",
-    "td-knn-idea": "knn", "td-knn-apply": "sk-knn hellinger kdtree balltree",
-    "td-segment-idea": "otsu cv-thresh kmeans dip", "td-segment-apply": "otsu cv-thresh cv-morph",
-    "qd-hog-idea": "hog", "qd-hog-apply": "hog-block skimage",
-    "qd-linear-idea": "bishop", "qd-linear-apply": "sk-logreg sk-scaler",
-    "qd-select-apply": "kohavi sk-cv",
-    "k-lenet-idea": "lenet", "k-lenet-apply": "lenet earlystop",
-    "k-transfer-idea": "vgg imagenet transfer", "k-vgg16-apply": "vgg keras-vgg keras-transfer",
-    "chung-data": "data data-v1 data-paper", "chung-split": "kohavi sk-cv", "chung-metric": "metrics sk-macro macro-f1 bootstrap",
-    "td-background": "otsu telea", "qd-l3": "spearman scipy",
-    "k-cnn-dev": "adam", "k-lenet-opt": "adam momentum keras-sgd", "k-vgg16-opt": "adam momentum", "k-test": "earlystop",
-    "k-embedding": "vgg imagenet", "k-gradcam-bg": "gradcam telea",
-    "chung-robust": "telea", "chung-vs-paper": "ergun", "chung-demo": "gradio gradcam",
-}
-# phụ lục: mã thí nghiệm ở đầu tiêu đề ("Phụ lục. M5: ...") → tài liệu
+# phụ lục tự sinh: mã thí nghiệm → khóa tài liệu
 APPENDIX = {
-    "D1": "phash imagehash", "D2": "data data-v1 imagehash", "M1": "swain", "M2": "swain hsv", "M3": "swain",
-    "M4": "swain stricker ccv kmeans", "M5": "ccv", "M6": "swain", "C1": "roberts prewitt sobel marr", "C2": "hog-block skimage", "C3": "hog-block", "C4": "hog", "C5": "hog",
-    "P1": "knn", "P2": "knn hellinger", "P3": "knn", "P4": "kdtree balltree", "P5": "sk-scaler", "P6": "bishop knn", "I1": "metrics",
-    "S1": "otsu cv-thresh kmeans", "S2": "otsu telea", "N1": "lenet vgg", "N7": "lenet vgg imagenet", "L3": "spearman scipy",
-    "L4c": "hog-block", "L9": "vgg imagenet", "L10": "ccv kmeans", "L11": "lenet adam", "L12": "vgg adam", "L13": "adam momentum", "L14": "adam momentum",
+    "ro_ri_du_lieu": "phash imagehash", "mau_xao_tron": "swain", "mau_do_sang": "swain hsv", "mau_so_bin": "swain",
+    "mau_so_sanh": "swain stricker ccv kmeans", "mau_ccv": "ccv", "mau_anh_xam": "swain", "canh_nhieu": "hipr-roberts prewitt sobel marr", "hog_do_sang": "hog-block skimage", "hog_tham_so": "hog-block", "hog_che_khuat": "hog", "ghep_mau_hog": "hog",
+    "knn_binh_chon": "knn", "thoi_gian_phan_lop": "sk-scaler", "logreg_so_knn": "bishop knn", "lech_lop": "metrics",
+    "tach_nen": "otsu cv-thresh kmeans", "thien_lech_nen": "otsu",
+    "luoi_hog": "hog-block", "luoi_embedding": "vgg imagenet", "luoi_lenet_anh_lr": "lenet adam", "luoi_vgg16_lr": "vgg adam", "luoi_lenet_toi_uu": "adam momentum", "luoi_vgg16_toi_uu": "adam momentum",
 }
 
 
@@ -104,10 +82,8 @@ def link(key: str) -> tuple:
 
 
 def add_refs(slides: list) -> list:
-    """Gắn trường links cho mọi slide có tài liệu: theo khóa (slide chính), theo mã thí nghiệm ở đầu tiêu đề (phụ lục)."""
+    """Gắn trường links cho mọi slide có trường refs (các khóa của REFS cách nhau bằng dấu cách)."""
     for s in slides:
-        m = re.match(r"Phụ lục\. (\w+):", s["title"])
-        keys = APPENDIX.get(m.group(1), "") if m else MAIN.get(s.get("key"), "")
-        if keys:
-            s["links"] = [link(k) for k in keys.split()]
+        if s.get("refs"):
+            s["links"] = [link(k) for k in s["refs"].split()]
     return slides

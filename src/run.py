@@ -2,13 +2,13 @@
 
     python -m src.run --list                    # mọi mã thí nghiệm: chủ, tên, module
     python -m src.run --who thaiduy             # các bước của một người (thaiduy | quocduy | khoa | chung)
-    python -m src.run --who chung-truoc         # nửa đầu phần chung (môi trường, chia dữ liệu, D1);
+    python -m src.run --who chung-truoc         # nửa đầu phần chung (môi trường, chia dữ liệu, rò rỉ dữ liệu);
                                                 # chung-sau: tổng hợp, báo cáo, slide
-    python -m src.run M1 M2 S2                  # một vài mã
+    python -m src.run mau_xao_tron mau_do_sang thien_lech_nen                  # một vài mã
     python -m src.run --who khoa --dry-run      # chỉ in danh sách bước, không chạy
     python -m src.run --who quocduy --new       # lưới bổ sung của một người (STEPS_NEW);
                                                 # thêm --dry-run: in số cấu hình/ô
-    python -m src.run L4a --dry-run             # mã mới: --dry-run chạy module ở chế độ chỉ in cấu hình/ô sẽ chạy
+    python -m src.run luoi_c_mo_rong --dry-run             # mã mới: --dry-run chạy module ở chế độ chỉ in cấu hình/ô sẽ chạy
     python -m src.run --owners                  # ghi results/OWNERS.md (mã → chủ → nơi ghi; ai đọc kết quả của ai)
 
 Mỗi bước chạy trong một tiến trình riêng, log nối vào logs/<bước>.log (mỗi lần chạy một dòng mốc thời gian).
@@ -34,23 +34,24 @@ from .core.experiment import REGISTRY, load_all
 WHO = ("thaiduy", "quocduy", "khoa", "chung")
 # dòng log của TensorFlow, không in ra màn hình
 NOISE = re.compile(r"^(WARNING|I0000|W0000|E0000)|oneDNN|cpu_feature|To enable")
-SEL, MAU, CANH = ("results/select_traditional/selected.json", "results/L1/records/mau.json",
-                  "results/L1/records/canh.json")
+SEL, MAU, CANH = ("results/select_traditional/selected.json", "results/luoi_chinh/records/mau.json",
+                  "results/luoi_chinh/records/canh.json")
 LENET, VGG = "results/cnn/a_lenet*/", "results/cnn/a_vgg16*/"
 # Mã nào đọc kết quả của NGƯỜI KHÁC (ghi tay: registry chỉ khai báo nơi ghi; soát bằng grep RESULTS_DIR/meta/final_run
 # trong src/experiments/<người>/). Chủ của file đọc suy bằng owners_of.
 # Bước chung-sau đọc của mọi người nên không liệt kê.
 READS = {
-    "L3": [MAU, CANH], "L4a": [MAU, CANH],                           # quocduy đọc L1 họ màu, họ cạnh của thaiduy
-    "I1": [LENET, VGG, *(f"results/L{n}/metrics.json" for n in range(11, 15))],              # quocduy đọc run CNN và L11..L14 của khoa (final_run)
-    "L5": ["results/L1/records/hog.json", "results/L1/records/ghep.json", SEL],
-    "L6": [SEL, MAU], "L10": [SEL, MAU],                             # thaiduy đọc cấu hình đã chốt và L1 (load_l1) của quocduy
-    "N7": [SEL], "N8": [SEL], "L9": [SEL],                           # khoa đọc cấu hình đã chốt của quocduy
-    "D2": [SEL],
+    "luoi_c_mo_rong": [MAU, CANH],                           # quocduy đọc lưới chính họ màu, họ cạnh của thaiduy
+    "lech_lop": [LENET, VGG, *(f"results/{c}/metrics.json" for c in ("luoi_lenet_anh_lr", "luoi_vgg16_lr", "luoi_lenet_toi_uu", "luoi_vgg16_toi_uu"))],              # quocduy đọc run CNN và các lưới CNN 3 seed của khoa (final_run)
+    "luoi_vung_anh": ["results/luoi_chinh/records/hog.json", "results/luoi_chinh/records/ghep.json", SEL],
+    "luoi_so_bin": [SEL, MAU], "luoi_ccv": [SEL, MAU],                             # thaiduy đọc cấu hình đã chốt và lưới chính (load_luoi_chinh) của quocduy
+    "so_embedding": [SEL], "do_ben_val": [SEL], "luoi_embedding": [SEL],                           # khoa đọc cấu hình đã chốt của quocduy
+    "phien_ban_du_lieu": [SEL],
 }
 
 
 def steps_of(who: str, new: bool = False) -> list:
+    """Trả danh sách bước của một người hoặc phần chung (new=True: các mã bổ sung)."""
     if who == "chung":
         return steps_of("chung-truoc", new) + steps_of("chung-sau", new)
     m = importlib.import_module(f"src.experiments.{who.split('-')[0]}.__main__")
@@ -73,6 +74,7 @@ def command(step, dry: bool = False) -> tuple[list[str], str]:
 
 
 def run_step(step, dry: bool):
+    """Chạy một bước trong tiến trình riêng và nối log vào logs/; dry thì chỉ in lệnh."""
     argv, log = command(step, dry)
     print(">>> python " + " ".join(argv), flush=True)
     if dry and isinstance(step, str) and REGISTRY[step].new:    # chỉ in, không ghi log, không ghi results/
@@ -104,8 +106,8 @@ def write_owners():
     from .core.experiment import extra_outputs
     L = ["# Chủ của từng mã thí nghiệm", "",
          "File này do `python -m src.run --owners` sinh từ registry (`@experiment` trong `src/experiments/<người>/`). "
-         "Một file nằm dưới nhiều mẫu thì thuộc về mẫu cụ thể nhất (ví dụ `results/L1/records/mau.json` thuộc L1-mau "
-         "dù nằm trong `results/L1/` của bước chung). "
+         "Một file nằm dưới nhiều mẫu thì thuộc về mẫu cụ thể nhất (ví dụ `results/luoi_chinh/records/mau.json` thuộc lưới chính, họ màu "
+         "dù nằm trong `results/luoi_chinh/` của bước chung). "
          "Kiểm tra: `python -m tests.test_registry`.", "",
          "| Mã | Chủ | Module | Nội dung | Ghi vào |", "|---|---|---|---|---|"]
     for e in sorted(REGISTRY.values(), key=lambda e: (WHO.index(e.owner), e.module)):
@@ -129,6 +131,7 @@ def write_owners():
 
 
 def main(argv=None):
+    """Đọc tham số dòng lệnh rồi liệt kê hoặc chạy các thí nghiệm."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("codes", nargs="*", help="mã thí nghiệm (xem --list)")
     ap.add_argument("--who", choices=[*WHO, "chung-truoc", "chung-sau"])
@@ -142,9 +145,9 @@ def main(argv=None):
     if a.owners:
         return write_owners()
     if a.list:
-        print(f"{'Mã':18s} {'Chủ':8s} {'Module':42s} Nội dung")
+        print(f"{'Mã':22s} {'Chủ':8s} {'Module':42s} Nội dung")
         for e in sorted(REGISTRY.values(), key=lambda e: (WHO.index(e.owner), e.module)):
-            print(f"{e.code:18s} {e.owner:8s} {e.module:42s} {e.title}{'  [bổ sung, --new]' if e.new else ''}")
+            print(f"{e.code:22s} {e.owner:8s} {e.module:42s} {e.title}{'  [bổ sung, --new]' if e.new else ''}")
         return
     bad = [c for c in a.codes if c not in REGISTRY]
     if bad:

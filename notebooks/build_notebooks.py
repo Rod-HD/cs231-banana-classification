@@ -29,7 +29,7 @@ def tables(code, *files):
         display(Markdown(f.read_text(encoding="utf-8")) if f.exists() else Markdown(f"*(thiếu {f.name})*"))
 
 def figs(*patterns):
-    """Hiện hình trong results/figures/ theo mẫu tên, ví dụ figs("M1_*")."""
+    """Hiện hình trong results/figures/ theo mẫu tên, ví dụ figs("mau_xao_tron_*")."""
     for p in patterns:
         for f in sorted((R / "figures").glob(p + ".png")):
             display(Image(filename=str(f)))
@@ -40,14 +40,17 @@ REPRO_NOTE = ("Các ô \"Tái lập nhanh\" tính lại một con số bằng đ
 
 
 def md(s):
+    """Tạo một ô markdown của notebook."""
     return nbf.v4.new_markdown_cell(s)
 
 
 def code(s):
+    """Tạo một ô code của notebook."""
     return nbf.v4.new_code_cell(s)
 
 
 def head(title, owner, topics, codes, extra=""):
+    """Tạo ô tiêu đề notebook: tên phần, người làm, chủ đề bài giảng và danh sách thí nghiệm."""
     return md(f"# {title}\n\n**Người làm:** {owner}  \n**Chủ đề bài giảng:** {topics}  \n"
               f"**Mã thí nghiệm:** {', '.join(codes)}\n\n"
               "Các lần chạy nặng (huấn luyện CNN, lưới lớn) nằm trong các module `.py` và chạy bằng "
@@ -56,6 +59,7 @@ def head(title, owner, topics, codes, extra=""):
 
 
 def section(code_, question, fig_patterns=None, files=()):
+    """Tạo hai ô của một thí nghiệm: câu hỏi, rồi code hiện bảng và hình đã lưu."""
     pats = fig_patterns if fig_patterns is not None else [f"{code_}_*"]
     cells = [md(f"## {code_}\n\n{question}")]
     body = f"tables({code_!r}" + "".join(f", {f!r}" for f in files) + ")\n"
@@ -66,6 +70,7 @@ def section(code_, question, fig_patterns=None, files=()):
 
 
 def build(name, header, sections, repros, extra=()):
+    """Ghép tiêu đề, ô chuẩn bị, các mục thí nghiệm và phần tái lập nhanh thành một file notebook."""
     cells = [header, code(SETUP)]
     for s in sections:
         cells += section(*s)
@@ -80,56 +85,56 @@ def build(name, header, sections, repros, extra=()):
 
 
 # ================================================================ phần 1
-S1_ = [
-    ("M1", "Xáo trộn lưới 4×4 có làm hỏng đặc trưng màu không (màu toàn ảnh không đổi, bố cục đổi)?"),
-    ("M2", "Đổi độ sáng (kênh V) ảnh hưởng đặc trưng màu đến đâu?"),
-    ("M3", "Số bin của histogram ảnh hưởng thế nào?"),
-    ("M4", "Đặc trưng màu nào tốt nhất, so về macro-F1, số chiều và thời gian?"),
-    ("M5", "CCV (vector liên kết màu) có hơn histogram thường không?"),
-    ("M6", "Bỏ màu (ảnh xám) mất bao nhiêu điểm?"),
-    ("C1", "Toán tử cạnh nào bền với nhiễu?"),
-    ("L1-mau", "Lưới đầy đủ trên họ màu: bảng đặc trưng đơn × bộ phân lớp (bảng gộp đầy đủ ở `chung.ipynb`).", [],
-     ["L1/table_single.md"]),
-    ("L1-canh", "Lưới đầy đủ trên họ cạnh: 4 dòng \"cạnh\" của bảng đặc trưng đơn ở mục L1-mau (bảng gộp đầy đủ ở "
-     "`chung.ipynb`).", [], ["L1/table_single.md"]),
-    ("L5", "Rút đặc trưng trên vùng nào (cả ảnh, chỉ vùng chuối, cắt theo quả) thì tốt hơn?", []),
-    ("L6", "Đổi số bin của histogram thì macro-F1 của KNN và LogReg thay đổi thế nào?", []),
-    ("L10", "Tham số màu chủ đạo và CCV có đáng chỉnh không?", []),
-    ("P1", "KNN: chọn k = số lớp + 1 hay chọn k bằng cross-validation?"),
-    ("P2", "Độ đo khoảng cách và cách chuẩn hóa nào hợp với KNN?"),
-    ("P3", "Bình chọn đa số (uniform) hay theo khoảng cách (distance)?"),
-    ("P4", "Brute, K-D Tree, Ball Tree: kết quả giống nhau, thời gian khác nhau thế nào?"),
-    ("S1", "Các phương pháp phân đoạn tách chuối khỏi nền khác nhau ra sao?"),
-    ("S2", "Mô hình màu có dựa vào nền không (đặc trưng thủ công)?"),
+tach_nen_ = [
+    ("mau_xao_tron", "Xáo trộn lưới 4×4 có làm hỏng đặc trưng màu không (màu toàn ảnh không đổi, bố cục đổi)?"),
+    ("mau_do_sang", "Đổi độ sáng (kênh V) ảnh hưởng đặc trưng màu đến đâu?"),
+    ("mau_so_bin", "Số bin của histogram ảnh hưởng thế nào?"),
+    ("mau_so_sanh", "Đặc trưng màu nào tốt nhất, so về macro-F1, số chiều và thời gian?"),
+    ("mau_ccv", "CCV (vector liên kết màu) có hơn histogram thường không?"),
+    ("mau_anh_xam", "Bỏ màu (ảnh xám) mất bao nhiêu điểm?"),
+    ("canh_nhieu", "Toán tử cạnh nào bền với nhiễu?"),
+    ("luoi_chinh_mau", "Lưới đầy đủ trên họ màu: bảng đặc trưng đơn × bộ phân lớp (bảng gộp đầy đủ ở `chung.ipynb`).", [],
+     ["luoi_chinh/table_single.md"]),
+    ("luoi_chinh_canh", "Lưới đầy đủ trên họ cạnh: 4 dòng \"cạnh\" của bảng đặc trưng đơn ở mục lưới chính, họ màu (bảng gộp đầy đủ ở "
+     "`chung.ipynb`).", [], ["luoi_chinh/table_single.md"]),
+    ("luoi_vung_anh", "Rút đặc trưng trên vùng nào (cả ảnh, chỉ vùng chuối, cắt theo quả) thì tốt hơn?", []),
+    ("luoi_so_bin", "Đổi số bin của histogram thì macro-F1 của KNN và LogReg thay đổi thế nào?", []),
+    ("luoi_ccv", "Tham số màu chủ đạo và CCV có đáng chỉnh không?", []),
+    ("knn_chon_k", "KNN: chọn k = số lớp + 1 hay chọn k bằng cross-validation?"),
+    ("knn_khoang_cach", "Độ đo khoảng cách và cách chuẩn hóa nào hợp với KNN?"),
+    ("knn_binh_chon", "Bình chọn đa số (uniform) hay theo khoảng cách (distance)?"),
+    ("knn_tim_lang_gieng", "Brute, K-D Tree, Ball Tree: kết quả giống nhau, thời gian khác nhau thế nào?"),
+    ("tach_nen", "Các phương pháp phân đoạn tách chuối khỏi nền khác nhau ra sao?"),
+    ("thien_lech_nen", "Mô hình màu có dựa vào nền không (đặc trưng thủ công)?"),
 ]
 R1 = [
-    md("### KNN P1: macro-F1 5-fold tại k = 5\n\nHàm `src.core.experiment.run` là hàm P1 dùng (không ghi file)."),
+    md("### KNN chọn k: macro-F1 5-fold tại k = 5\n\nHàm `src.core.experiment.run` là hàm chọn k dùng (không ghi file)."),
     code('''from src.core.experiment import run
-saved = jload("P1/metrics.json")
+saved = jload("knn_chon_k/metrics.json")
 for f in ("moments", "hsv_hist"):
     r = run(f, "knn", cparams={"n_neighbors": 5})
     print(f, round(r["macro_f1"], 6), "đã lưu:", round(saved[f]["5"]["macro_f1"], 6))
     assert abs(r["macro_f1"] - saved[f]["5"]["macro_f1"]) < 1e-6
 '''),
-    md("### M4: Hist HSV + LogReg"),
-    code('''saved = jload("M4/metrics.json")
+    md("### Hist HSV + LogReg"),
+    code('''saved = jload("mau_so_sanh/metrics.json")
 r = run("hsv_hist", "logreg", fparams={})
 print(round(r["macro_f1"], 6), "đã lưu:", round(saved["hsv_hist+logreg"]["macro_f1"], 6))
 assert abs(r["macro_f1"] - saved["hsv_hist+logreg"]["macro_f1"]) < 1e-6
 '''),
-    md("### S1: tỉ lệ diện tích vật của hai phương pháp phân đoạn\n\nChọn mẫu 100 ảnh mỗi lớp với cùng seed như `s1`."),
+    md("### Tỉ lệ diện tích vật của hai phương pháp phân đoạn\n\nChọn mẫu 100 ảnh mỗi lớp với cùng seed như `s1`."),
     code('''import numpy as np
 from src.config import SEED
 from src.core import segmentation as S
 from src.core.data import list_images, load_all_images
-saved = jload("S1/metrics.json")
+saved = jload("tach_nen/metrics.json")
 df = list_images(); imgs = load_all_images(256)
 rng = np.random.default_rng(SEED)
 for c in range(4):                                   # s1 rút 2 ảnh/lớp cho hình trước, giữ nguyên để cùng trạng thái rng
     rng.choice(np.where(df["label_id"].values == c)[0], 2, replace=False)
 sample = np.concatenate([rng.choice(np.where(df["label_id"].values == c)[0], 100, replace=False) for c in range(4)])
 methods = {"Ngưỡng toàn cục (T=127)": dict(S.METHODS)["Ngưỡng toàn cục (T=127)"],
-           "Otsu khoảng cách màu + hậu xử lý (dùng cho S2)": S.banana_mask}
+           "Otsu khoảng cách màu + hậu xử lý (dùng cho mô hình nhìn quả hay nhìn nền)": S.banana_mask}
 for name, fn in methods.items():
     v = float(np.mean([(fn(np.asarray(imgs[i])) > 0).mean() for i in sample]))
     print(name, round(v, 6), "đã lưu:", round(saved[name]["mean_foreground_fraction"], 6))
@@ -139,24 +144,23 @@ for name, fn in methods.items():
 build("phan1_thaiduy.ipynb",
       head("Phần 1: đặc trưng màu, toán tử cạnh, KNN, phân đoạn", "Nguyễn Thái Duy",
            "đặc trưng màu (histogram, moment, CCV), toán tử cạnh, KNN, phân đoạn ảnh",
-           [s[0] for s in S1_]),
-      [(s[0], s[1], *(s[2:])) for s in S1_], R1)
+           [s[0] for s in tach_nen_]),
+      [(s[0], s[1], *(s[2:])) for s in tach_nen_], R1)
 
 # ================================================================ phần 2
-S2_ = [
-    ("C2", "HOG có bền với đổi độ sáng không?"),
-    ("C3", "Kích thước ảnh, kích thước ô (cell) và số bin hướng của HOG ảnh hưởng thế nào?"),
-    ("C4", "Che 25% ảnh làm tụt bao nhiêu điểm?"),
-    ("C5", "Ghép màu + HOG có hơn từng phần riêng không?"),
-    ("L1-hinh", "Lưới đầy đủ trên họ HOG và ghép (bảng gộp đầy đủ ở `chung.ipynb`).", [],
-     ["L1/table_fusion_best.md"]),
-    ("L3", "Chọn cấu hình theo CV hay theo test: có khác nhau không?"),
-    ("L4a", "Mở rộng C của LogReg trên 41 bộ đặc trưng có đổi kết quả chọn không?", []),
-    ("L4b", "Ghép 3 phần màu + cạnh + HOG, hoặc cạnh + HOG, có hơn không?", []),
-    ("L4c", "Tham số HOG × bộ phân lớp.", []),
-    ("I1", "Accuracy và macro-F1 khác nhau thế nào khi lớp mất cân bằng?"),
-    ("P5", "LogReg: thời gian huấn luyện và dự đoán."),
-    ("P6", "Mô hình tuyến tính so với KNN."),
+thien_lech_nen_ = [
+    ("hog_do_sang", "HOG có bền với đổi độ sáng không?"),
+    ("hog_tham_so", "Kích thước ảnh, kích thước ô (cell) và số bin hướng của HOG ảnh hưởng thế nào?"),
+    ("hog_che_khuat", "Che 25% ảnh làm tụt bao nhiêu điểm?"),
+    ("ghep_mau_hog", "Ghép màu + HOG có hơn từng phần riêng không?"),
+    ("luoi_chinh_hog_ghep", "Lưới đầy đủ trên họ HOG và ghép (bảng gộp đầy đủ ở `chung.ipynb`).", [],
+     ["luoi_chinh/table_fusion_best.md"]),
+    ("luoi_c_mo_rong", "Mở rộng C của LogReg trên 41 bộ đặc trưng có đổi kết quả chọn không?", []),
+    ("luoi_ghep_ba", "Ghép 3 phần màu + cạnh + HOG, hoặc cạnh + HOG, có hơn không?", []),
+    ("luoi_hog", "Tham số HOG × bộ phân lớp.", []),
+    ("lech_lop", "Accuracy và macro-F1 khác nhau thế nào khi lớp mất cân bằng?"),
+    ("thoi_gian_phan_lop", "LogReg: thời gian huấn luyện và dự đoán."),
+    ("logreg_so_knn", "Mô hình tuyến tính so với KNN."),
     ("select_traditional", "Cấu hình truyền thống nào được chốt cho 4 mô hình trad_*?", []),
 ]
 R2 = [
@@ -182,31 +186,31 @@ def cv_of(key):
 build("phan2_quocduy.ipynb",
       head("Phần 2: HOG, hồi quy logistic, ghép đặc trưng, đánh giá và chọn mô hình", "Hoàng Quốc Duy",
            "HOG, Logistic Regression, ghép đặc trưng, mất cân bằng lớp, chọn mô hình",
-           [s[0] for s in S2_]),
-      [(s[0], s[1], *(s[2:])) for s in S2_], R2)
+           [s[0] for s in thien_lech_nen_]),
+      [(s[0], s[1], *(s[2:])) for s in thien_lech_nen_], R2)
 
 # ================================================================ phần 3
 S3_ = [
-    ("N1", "Số tham số của a_lenet: tính tay có khớp Keras không?"),
-    ("N2", "Cần bao nhiêu dữ liệu huấn luyện (đường cong học)?"),
-    ("N7", "Embedding của VGG16 có tách các lớp không?"),
-    ("N8", "CNN và mô hình truyền thống bền thế nào khi ảnh bị biến đổi?"),
-    ("L9", "Embedding VGG16 ImageNet + lưới bộ phân lớp của L1.", []),
-    ("L11", "Kích thước ảnh vào × learning rate của a_lenet (3 seed).", []),
-    ("L12", "Learning rate của a_vgg16 đóng băng (3 seed).", []),
-    ("L13", "Bộ tối ưu (Adam, hoặc SGD với momentum 0.9) và kích thước lô của a_lenet; ô chọn là ô có trung bình macro-F1 val 3 seed cao nhất.", []),
-    ("L14", "Bộ tối ưu (Adam, hoặc SGD với momentum 0.9) và kích thước lô của a_vgg16.", []),
-    ("S2CNN", "Thiên lệch nền của CNN (bảng riêng của CNN; hình của phần 1 xem ở S2).", [], ["S2/table_cnn.md"]),
+    ("cnn_so_tham_so", "Số tham số của a_lenet: tính tay có khớp Keras không?"),
+    ("cnn_luong_du_lieu", "Cần bao nhiêu dữ liệu huấn luyện (đường cong học)?"),
+    ("so_embedding", "Embedding của VGG16 có tách các lớp không?"),
+    ("do_ben_val", "CNN và mô hình truyền thống bền thế nào khi ảnh bị biến đổi?"),
+    ("luoi_embedding", "Embedding VGG16 ImageNet + lưới bộ phân lớp của lưới chính.", []),
+    ("luoi_lenet_anh_lr", "Kích thước ảnh vào × learning rate của a_lenet (3 seed).", []),
+    ("luoi_vgg16_lr", "Learning rate của a_vgg16 đóng băng (3 seed).", []),
+    ("luoi_lenet_toi_uu", "Bộ tối ưu (Adam, hoặc SGD với momentum 0.9) và kích thước lô của a_lenet; ô chọn là ô có trung bình macro-F1 val 3 seed cao nhất.", []),
+    ("luoi_vgg16_toi_uu", "Bộ tối ưu (Adam, hoặc SGD với momentum 0.9) và kích thước lô của a_vgg16.", []),
+    ("thien_lech_nen_cnn", "Thiên lệch nền của CNN (bảng riêng của CNN; hình của phần 1 xem ở thí nghiệm mô hình nhìn quả hay nhìn nền).", [], ["thien_lech_nen/table_cnn.md"]),
 ]
 R3 = [
-    md("### N1: số tham số của a_lenet, tính tay và Keras"),
+    md("### Số tham số của a_lenet, tính tay và Keras"),
     code('''from src.models.cnn import models as M
 from src.models.cnn.runs import final_run, meta
 size = meta(final_run("a_lenet"))["input_size"]
 model = M.a_lenet(size)
 s = ((size - 4) // 2 - 4) // 2; n_flat = s * s * 16
 hand = (5*5*3+1)*6 + (5*5*6+1)*16 + (n_flat+1)*120 + (120+1)*84 + (84+1)*4
-saved = jload("N1/metrics.json")["totals"]["a_lenet"]["total"]
+saved = jload("cnn_so_tham_so/metrics.json")["totals"]["a_lenet"]["total"]
 print("đầu vào", size, "tính tay", hand, "keras", model.count_params(), "đã lưu", saved)
 assert hand == model.count_params() == saved
 '''),
@@ -222,17 +226,17 @@ f1 = f1_score(va["label_id"].values, p, average="macro")
 print(run_name, round(f1, 6), "đã lưu:", round(m["macro_f1"], 6))
 assert abs(f1 - m["macro_f1"]) < 1e-6
 '''),
-    md("### L13: `pick_cell` chọn lại đúng ô đã lưu"),
+    md("### lưới bộ tối ưu và lô của LeNet: `pick_cell` chọn lại đúng ô đã lưu"),
     code('''from src.experiments.chung.grid import pick_cell, seeded
-from src.experiments.khoa.grid_cnn import l11_grids, opt_grids
+from src.experiments.khoa.grid_cnn import luoi_lenet_anh_lr_grids, opt_grids
 from src.params import CNN_SEEDS
-cells = opt_grids("L11", l11_grids())["a_lenet"]
+cells = opt_grids("luoi_lenet_anh_lr", luoi_lenet_anh_lr_grids())["a_lenet"]
 stats = {}
 for r, a in cells.values():
     rs = [seeded(r, a, sd)[0] for sd in CNN_SEEDS]
     stats[r] = ([meta(x)["macro_f1"] for x in rs], [meta(x)["val_loss"] for x in rs])
 pick = pick_cell(stats)
-saved = jload("L13/metrics.json")["a_lenet"]
+saved = jload("luoi_lenet_toi_uu/metrics.json")["a_lenet"]
 print(len(stats), "ô; chọn:", pick, "| đã lưu:", saved["pick"])
 assert pick == saved["pick"]
 import numpy as np
@@ -276,12 +280,12 @@ build("phan3_khoa.ipynb",
 
 # ================================================================ chung
 SC_ = [
-    ("D1", "Tăng cường ảnh trước khi chia tập có gây rò rỉ không?"),
-    ("D2", "Dùng Version 1 hay Version 2 của bộ dữ liệu?"),
-    ("L1", "Bảng gộp lưới L1 của các họ đặc trưng."),
+    ("ro_ri_du_lieu", "Tăng cường ảnh trước khi chia tập có gây rò rỉ không?"),
+    ("phien_ban_du_lieu", "Dùng Version 1 hay Version 2 của bộ dữ liệu?"),
+    ("luoi_chinh", "Bảng gộp lưới chính của các họ đặc trưng."),
     ("cnn", "Bảng mọi lần huấn luyện CNN.", [], ["cnn/table_runs.md"]),
     ("final", "Kết quả cuối trên test của 6 mô hình đã chốt.", ["final_*"]),
-    ("G", "Nhánh G: pipeline gốc trên test và bộ kiểm tra khó.", ["E_stress_examples"]),
+    ("kiem_tra_kho", "Bộ kiểm tra khó: pipeline gốc trên test và bộ kiểm tra khó.", ["kiem_tra_kho_examples"]),
 ]
 RC = [
     md("### Test macro-F1 của trad_fusion\n\n`final_eval.py` huấn luyện lại trên train+val rồi dự đoán test; ô này làm lại đúng như vậy."),
@@ -328,7 +332,7 @@ build("chung.ipynb",
       head("Phần chung", "cả nhóm (3 người)",
            "chia dữ liệu, rò rỉ dữ liệu, chọn mô hình theo CV, đánh giá cuối trên test",
            [s[0] for s in SC_] + ["demo"],
-           "Gồm chia dữ liệu, D1, D2, đánh giá cuối (6 mô hình: trad_color, trad_edge, trad_hog, trad_fusion, "
-           "a_lenet, a_vgg16), nhánh G, bảng gộp L1 và demo (`app/`, chạy riêng)."),
+           "Gồm chia dữ liệu, rò rỉ dữ liệu khi tăng cường trước khi chia, Version 1 hay Version 2, đánh giá cuối (6 mô hình: trad_color, trad_edge, trad_hog, trad_fusion, "
+           "a_lenet, a_vgg16), bộ kiểm tra khó, bảng gộp lưới chính và demo (`app/`, chạy riêng)."),
       [(s[0], s[1], *(s[2:])) for s in SC_], RC, XC)
 print("ok")

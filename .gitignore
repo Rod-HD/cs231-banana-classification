@@ -14,7 +14,7 @@ checkpoints/*/full.keras
 checkpoints/*/best.weights.h5
 checkpoints/*/*.tmp.keras
 # VGG16: mỗi best.keras ~99 MiB (GitHub cảnh báo > 50 MB, chặn > 100 MB): chỉ commit state.json,
-# trừ run được chọn (seed 42) để chạy lại final, G, N7, N8, S2 với a_vgg16 không phải huấn luyện lại
+# trừ run được chọn (seed 42) để chạy lại final, bộ kiểm tra khó, đặc trưng thủ công so với embedding, độ bền khi ảnh bị biến đổi (val), mô hình nhìn quả hay nhìn nền với a_vgg16 không phải huấn luyện lại
 checkpoints/a_vgg16*/best.keras
 !checkpoints/a_vgg16_lr1e-3_adam1e-3_b16/best.keras
 

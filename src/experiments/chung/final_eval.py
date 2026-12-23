@@ -21,15 +21,14 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.metrics import accuracy_score, f1_score
 
-from ...config import CLASS_NAMES, FIG_DIR, RESULTS_DIR, SEED
+from ...config import CLASS_NAMES, FIG_DIR, RESULTS_DIR
 from ...core.data import dev_and_test, list_images, load_all_images
 from ...core.metrics import save_result
 from ...core.report_utils import exp_dir, pm, posix, save_json, save_table
 from ...core.experiment import experiment
 from ...models.traditional import build_clf, features_all
-from ...params import BOOTSTRAP_N
+from .error_figs import NAMES
 
 GROUP = {"trad_color": "Truyền thống (màu)", "trad_edge": "Truyền thống (cạnh)", "trad_hog": "Truyền thống (HOG)",
          "trad_fusion": "Truyền thống (ghép)"}
@@ -38,7 +37,7 @@ TITLE = "Đánh giá cuối trên tập test (371 ảnh; mỗi ảnh sai tương
 
 
 def dev_score(key: str, m: dict, sel: dict) -> str:
-    """Điểm lúc chọn, 4 chữ số: CV ± ĐLC (results/select_traditional/selected.json) hoặc trung bình 3 seed val (L13/L14) của CNN."""
+    """Điểm lúc chọn, 4 chữ số: CV ± ĐLC (results/select_traditional/selected.json) hoặc trung bình 3 seed val (hai lưới bộ tối ưu và lô) của CNN."""
     from ...models.cnn.runs import FINAL_FROM
     if key in GROUP:
         return pm(sel[key]["cv_macro_f1"], sel[key]["cv_macro_f1_std"])
@@ -52,9 +51,8 @@ def dev_score(key: str, m: dict, sel: dict) -> str:
 
 def table_row(m: dict, dev: str) -> dict:
     """Một dòng của results/final/table.md từ metrics.json của mô hình."""
-    rc = [m["per_class"][c]["recall"] for c in CLASS_NAMES]; ci_f = m["macro_f1_ci95"]
+    rc = [m["per_class"][c]["recall"] for c in CLASS_NAMES]
     return {"Nhóm": m["group"], "Mô hình": m["config"], "Macro-F1 test": f"{m['macro_f1']:.4f}",
-            "KTC 95% (bootstrap)": f"[{ci_f[0]:.4f}; {ci_f[1]:.4f}]",
             "Accuracy test": f"{m['accuracy']:.4f}", "Số ảnh sai / 371": m["n_errors"],
             "Recall thấp nhất": f"{min(rc):.4f} ({CLASS_NAMES[int(np.argmin(rc))].replace(' Kola', '')})",
             DEV_LABEL: dev}
@@ -101,36 +99,24 @@ def tables():
 
 
 def fig_macro_f1(out, keys: list):
-    """results/figures/final_test_macro_f1.png: macro-F1 test kèm KTC 95% từ results/final/<mô hình>/metrics.json."""
+    """results/figures/final_test_macro_f1.png: macro-F1 test từ results/final/<mô hình>/metrics.json."""
     fig, ax = plt.subplots(figsize=(9, 4))
     ms = [json.loads((out / k / "metrics.json").read_text()) for k in keys]
     f = [m["macro_f1"] for m in ms]
-    lo = [m["macro_f1"] - m["macro_f1_ci95"][0] for m in ms]
-    hi = [m["macro_f1_ci95"][1] - m["macro_f1"] for m in ms]
     col = ["tab:green" if k.startswith("trad") else "tab:blue" for k in keys]
-    ax.bar(range(len(keys)), f, yerr=[lo, hi], capsize=4, color=col)
+    ax.bar(range(len(keys)), f, color=col)
     for i, v in enumerate(f):
-        ax.text(i, v + hi[i] + 0.003, f"{v:.4f}", ha="center", fontsize=8)
-    ax.set_xticks(range(len(keys))); ax.set_xticklabels(keys, rotation=20, fontsize=8); ax.set_ylim(min(f) - 0.06, 1.02)
+        ax.text(i, v + 0.003, f"{v:.4f}", ha="center", fontsize=8)
+    ax.set_xticks(range(len(keys))); ax.set_xticklabels([NAMES[k] for k in keys], rotation=20, fontsize=8); ax.set_ylim(min(f) - 0.06, 1.02)
     # tiêu đề hai dòng: một dòng dài bị cắt ở mép phải (hình 26 của báo cáo)
     ax.set_ylabel("Macro-F1 trên test")
-    ax.set_title("Đánh giá cuối trên test (thanh: KTC 95%)\nxanh lá: truyền thống, xanh dương: CNN", fontsize=10)
+    ax.set_title("Đánh giá cuối trên test\nxanh lá: truyền thống, xanh dương: CNN", fontsize=10)
     fig.tight_layout(); fig.savefig(FIG_DIR / "final_test_macro_f1.png", dpi=130); plt.close(fig)
-
-
-def bootstrap_ci(y, p, n: int = BOOTSTRAP_N, seed: int = SEED):
-    """Khoảng tin cậy 95% của macro-F1 và accuracy bằng bootstrap trên ảnh test."""
-    rng = np.random.default_rng(seed); f, a = [], []
-    for _ in range(n):
-        i = rng.integers(0, len(y), len(y))
-        f.append(f1_score(y[i], p[i], average="macro", labels=range(4), zero_division=0))
-        a.append(accuracy_score(y[i], p[i]))
-    return ([float(np.percentile(f, 2.5)), float(np.percentile(f, 97.5))],
-            [float(np.percentile(a, 2.5)), float(np.percentile(a, 97.5))])
 
 
 @experiment("final", "Đánh giá cuối trên test")
 def main(argv=None):
+    """Sáu mô hình đã chốt đạt bao nhiêu trên tập test và sai ở đâu; ghi vào results/final/."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tables", action="store_true",
                     help="chỉ dựng lại results/final/table.md, table_near_duplicates.md, hình final_test_macro_f1.png "
@@ -146,10 +132,8 @@ def main(argv=None):
     preds, probs, names, rows, srows = {}, {}, {}, [], []
 
     def record(key, name, group, p, dev, dev_label, extra=None, proba=None):
-        ci_f, ci_a = bootstrap_ci(yte, p)
         m = save_result(out / key, yte, p,
                         extra=dict({"config": name, "group": group, "eval_set": "test (371 ảnh)",
-                                    "macro_f1_ci95": ci_f, "accuracy_ci95": ci_a,
                                     "n_errors": int((p != yte).sum()), "dev_score": dev,
                                     "dev_score_kind": dev_label}, **(extra or {})),
                         title=f"{name}, test")
@@ -159,8 +143,7 @@ def main(argv=None):
         rows.append(dict(table_row(m, dev), _key=key))
         srows.append({"experiment": "final", "group": group, "config": name, "condition": "clean",
                       "eval_set": "test", "macro_f1": round(m["macro_f1"], 4),
-                      "macro_f1_std": None, "accuracy": round(m["accuracy"], 4),
-                      "macro_f1_ci95_low": round(ci_f[0], 4), "macro_f1_ci95_high": round(ci_f[1], 4)})
+                      "macro_f1_std": None, "accuracy": round(m["accuracy"], 4)})
         print(rows[-1], flush=True)
 
     for key in ("trad_color", "trad_edge", "trad_hog", "trad_fusion"):
@@ -249,7 +232,7 @@ def main(argv=None):
                          f"đoán: {CLASS_NAMES[preds[k][j]].replace(' Kola', '')}{pr}", fontsize=8)
         fig.suptitle(f"Ảnh test bị đoán sai: {k} ({int((preds[k] != yte).sum())} ảnh sai / 371)", fontsize=10)
         fig.tight_layout(); fig.savefig(FIG_DIR / f"final_errors_{k}.png", dpi=110); plt.close(fig)
-    # hình: macro-F1 test kèm khoảng tin cậy
+    # hình: macro-F1 test
     fig_macro_f1(out, keys)
 
 

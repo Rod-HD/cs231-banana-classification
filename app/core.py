@@ -25,8 +25,7 @@ import pandas as pd
 
 from src.config import CLASS_NAMES, MODELS_DIR, RESULTS_DIR, SEED
 from src.core.data import load_split, read_rgb
-from src.core.segmentation import banana_mask_v2
-from src.core.stress import STRESS, STRESS_LABEL, background_of, paste
+from src.core.stress import STRESS, STRESS_LABEL
 from src.core.transforms import apply_transform, gauss_noise, hflip, occlude, rotate, scale_v, to_gray
 
 APP_DIR = Path(__file__).resolve().parent
@@ -67,6 +66,7 @@ class Model:
                          for im in imgs]).astype(np.float32)
 
     def predict(self, imgs: np.ndarray) -> np.ndarray:
+        """Dự đoán một lô ảnh, trả ma trận xác suất 4 lớp (mô hình không có predict_proba thì trả one-hot)."""
         imgs = np.asarray(imgs)
         if self.is_cnn:
             x = self.prepare(imgs)
@@ -119,6 +119,7 @@ _MODELS: dict[str, Model] = {}
 
 
 def get_model(key: str) -> Model:
+    """Trả mô hình theo khóa, nạp lần đầu rồi giữ lại trong bộ nhớ."""
     with _LOCK:
         if key not in _MODELS:
             _MODELS[key] = Model(key)
@@ -148,10 +149,12 @@ def predict_one(img256: np.ndarray, key: str) -> tuple[np.ndarray, float]:
 
 
 def probs_dict(p) -> dict:
+    """Đổi vector xác suất thành từ điển tên giống -> xác suất."""
     return {c: float(v) for c, v in zip(CLASS_NAMES, p)}
 
 
 def overlay(img: np.ndarray, cam: np.ndarray, alpha: float) -> np.ndarray:
+    """Phủ bản đồ nhiệt Grad-CAM lên ảnh với độ đậm alpha."""
     heat = cv2.applyColorMap(
         np.uint8(255 * cv2.resize(cam, img.shape[1::-1], interpolation=cv2.INTER_CUBIC).clip(0, 1)),
         cv2.COLORMAP_JET)
@@ -160,6 +163,7 @@ def overlay(img: np.ndarray, cam: np.ndarray, alpha: float) -> np.ndarray:
 
 
 def info_md(name: str) -> str:
+    """Soạn đoạn markdown giới thiệu một giống chuối từ variety_info.json."""
     v = INFO.get(name, {})
     src = INFO["_nguon_du_lieu"]
     lines = [f"#### Thông tin giống {name}",
@@ -183,23 +187,12 @@ def label_from_name(name: str) -> int | None:
 
 # ---------------------------------------------------------------- biến đổi ảnh (tab "Thử độ bền")
 
-def test_background(i: int) -> tuple[np.ndarray, str]:
-    """Nền của ảnh test thứ i (quả chuối được xóa bằng inpainting, giống phép "nền hoán đổi" của bộ kiểm tra khó)."""
-    df, raw = split_data("test")
-    i = int(np.clip(i, 0, len(df) - 1))
-    return (background_of(raw[i], banana_mask_v2(raw[i])),
-            f"{CLASS_NAMES[df['label_id'].values[i]]} ({Path(df['path'].values[i]).name})")
-
-
 def transform(img: np.ndarray, v: float = 1.0, noise: float = 0.0, angle: float = 0.0, occl: float = 0.0,
-              gray: bool = False, flip: bool = False, bg: np.ndarray | None = None, seed: int = 0) -> np.ndarray:
+              gray: bool = False, flip: bool = False, seed: int = 0) -> np.ndarray:
     """Áp lần lượt các phép của bộ kiểm tra khó (cùng hàm trong src/core/transforms.py, src/core/stress.py)
     lên một ảnh 256×256."""
     rng = np.random.default_rng([SEED, int(seed)])
     out = np.asarray(img, np.uint8).copy()
-    if bg is not None:
-        out = paste(out, banana_mask_v2(out),
-                    cv2.resize(np.asarray(bg, np.uint8)[..., :3], (256, 256), interpolation=cv2.INTER_AREA))
     if v != 1.0:
         out = scale_v(out, factor=float(v))
     if angle:
@@ -224,33 +217,19 @@ def split_data(split: str):
     return df, np.stack([read_rgb(p, 256) for p in df["path"]])
 
 
-@lru_cache(maxsize=None)
-def split_masks(split: str) -> np.ndarray:
-    return np.stack([banana_mask_v2(im) for im in split_data(split)[1]])
-
-
 @lru_cache(maxsize=4)
 def eval_images(split: str, stress: str) -> np.ndarray:
     """Ảnh của tập `split` sau phép thử `stress` ("clean" = ảnh gốc). Cùng cách sinh với stress_sets của src/core/stress.py
     (cùng seed), nên kết quả trên test trùng với bộ kiểm tra khó đã dùng trong thí nghiệm."""
     df, raw = split_data(split)
-    ids, y = df["idx"].values, df["label_id"].values
     if stress == "clean":
         return raw
-    if stress != "swapbg":
-        return apply_transform(stress, raw, ids)
-    masks = split_masks(split)
-    pos = {int(i): k for k, i in enumerate(ids)}
-    rng = np.random.default_rng([SEED, 99])
-    out = np.empty_like(raw)
-    for k, (i, c) in enumerate(zip(ids, y)):
-        j = pos[int(rng.choice(ids[y != c]))]
-        out[k] = paste(raw[k], masks[k], background_of(raw[j], masks[j]))
-    return out
+    return apply_transform(stress, raw, df["idx"].values)
 
 
 @lru_cache(maxsize=32)
 def evaluate(key: str, split: str, stress: str) -> dict:
+    """Dự đoán cả tập val hoặc test (ảnh gốc hoặc đã biến đổi), trả nhãn thật, nhãn đoán, xác suất, đường dẫn và thời gian."""
     df, _ = split_data(split)
     X = eval_images(split, stress)
     m = get_model(key)
@@ -281,6 +260,7 @@ def metric_tables(r: dict):
 
 
 def confusion_figure(cm: np.ndarray, title: str):
+    """Vẽ ma trận nhầm lẫn theo số ảnh và theo tỉ lệ hàng."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -333,5 +313,6 @@ def result_tables() -> dict:
 
 
 def result_figures() -> dict:
+    """Trả từ điển đường dẫn tương đối -> file của các hình kết quả trong results/."""
     figs = sorted((RESULTS_DIR / "figures").glob("*.png")) + sorted(RESULTS_DIR.glob("final/*/confusion_matrix.png"))
     return {str(f.relative_to(ROOT)): f for f in figs}

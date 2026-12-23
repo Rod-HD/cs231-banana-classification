@@ -57,7 +57,7 @@ Tổng & 1729 & 371 & 371 & 2471\\
 \item Chia 70 / 15 / 15 trên \textbf{ảnh gốc}; không dùng bản tăng cường có sẵn để tránh rò rỉ
 \item Chỉ số chính: \textbf{macro-F1}; chọn cấu hình bằng 5-fold CV (truyền thống) hoặc val (CNN), không chọn bằng test
 \end{itemize}
-\tailieu{\mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/2}{[1] Ferdaus và cộng sự (2024), BananaImageBD V2}} \textbullet{} \mbox{\href{https://scikit-learn.org/1.9/modules/model_evaluation.html\#from-binary-to-multiclass-and-multilabel}{[12] scikit-learn: trung bình macro}} \textbullet{} \mbox{\href{https://ijcai.org/proceedings/1995/0147.pdf\#page=3}{[38] Kohavi (1995), cross-validation, mục 2.2}}}
+\tailieu{\mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/2}{[1] Ferdaus và cộng sự (2024), BananaImageBD V2}} \textbullet{} \mbox{\href{https://scikit-learn.org/1.9/modules/model_evaluation.html\#from-binary-to-multiclass-and-multilabel}{[11] scikit-learn: trung bình macro}} \textbullet{} \mbox{\href{https://ijcai.org/proceedings/1995/0147.pdf\#page=3}{[36] Kohavi (1995), cross-validation, mục 2.2}}}
 \end{frame}
 
 \begin{frame}{Phương pháp: hai hướng}
@@ -65,7 +65,7 @@ Tổng & 1729 & 371 & 371 & 2471\\
 \begin{itemize}\small
 \item Truyền thống: lưới 1925 cấu hình. CNN: LeNet học từ đầu, VGG16 đóng băng (transfer learning)
 \end{itemize}
-\tailieu{\mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{[5] Pass và cộng sự (1996), CCV, tr. 2-3}} \textbullet{} \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{[6] Dalal, Triggs (2005), HOG, mục 3}} \textbullet{} \mbox{\href{https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf}{[8] Cover, Hart (1967), KNN}} \textbullet{} \mbox{\href{https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf\#page=229}{[17] Bishop (2006), PRML, mục 4.3.4}} \textbullet{} \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{[10] Simonyan, Zisserman (2015), VGG, bảng 1}}}
+\tailieu{\mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{[5] Pass và cộng sự (1996), CCV, tr. 2-3}} \textbullet{} \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=2}{[6] Dalal, Triggs (2005), HOG, mục 3}} \textbullet{} \mbox{\href{https://isl.stanford.edu/~cover/papers/transIT/0021cove.pdf}{[8] Cover, Hart (1967), KNN}} \textbullet{} \mbox{\href{https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf\#page=229}{[16] Bishop (2006), PRML, mục 4.3.4}} \textbullet{} \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{[10] Simonyan, Zisserman (2015), VGG, bảng 1}}}
 \end{frame}
 
 \begin{frame}{Kết quả trên test (371 ảnh)}
@@ -84,30 +84,27 @@ CNN & LeNet (học từ đầu) & 0.9583 & 14\\
 \end{tabular}
 \end{center}
 \begin{itemize}
-\item Lưới L1 (CV): ghép màu với HOG hơn từng phần dùng riêng ở 6/6 đặc trưng màu
-\item Khoảng tin cậy 95\% của các mô hình dẫn đầu chồng lên nhau: không xếp hạng trong nhóm này
+\item Trên dev (5-fold): ghép màu với HOG hơn từng phần dùng riêng ở 6/6 đặc trưng màu
+\item Màu, HOG, VGG16 chỉ sai 1 đến 3 ảnh: quá ít để xếp hạng trong nhóm dẫn đầu
 \end{itemize}
-\tailieu{\mbox{\href{https://sites.stat.washington.edu/courses/stat527/s13/readings/ann_stat1979.pdf\#page=4}{[25] Efron (1979), bootstrap, mục 2}}}
 \end{frame}
 
 \begin{frame}{Điểm cao chưa chắc học đúng}
 \begin{center}\small
 \begin{tabular}{lccc}
 \toprule
-\textbf{Mô hình} (macro-F1) & \textbf{Test} & \textbf{Nền hoán đổi} & \textbf{Điểm bền}\\
+\textbf{Mô hình} (macro-F1 trên test) & \textbf{Ảnh gốc} & \textbf{Thêm nhiễu} & \textbf{Che 25\%}\\
 \midrule
-Ghép H-S + HOG & 1.0000 & \alert{0.4099} & 0.7276\\
-LeNet & 0.9583 & 0.7713 & 0.7961\\
-VGG16 & 0.9933 & 0.6875 & \textbf{0.8971}\\
+Ghép H-S + HOG & 1.0000 & \alert{0.1716} & 0.9587\\
+LeNet & 0.9583 & 0.9546 & \alert{0.3890}\\
+VGG16 & 0.9933 & \textbf{0.9815} & \textbf{0.8550}\\
 \bottomrule
 \end{tabular}
 \end{center}
 \begin{itemize}
-\item Nền hoán đổi: ghép quả lên nền của ảnh khác lớp
-\item Điểm bền (nhóm tự đặt): trung bình macro-F1 của 6 bộ ảnh biến đổi
-\item Chỉ nhìn \textbf{vùng nền}, các cấu hình truyền thống vẫn đạt 0.93 đến 0.99 (CV): dữ liệu \textbf{thiên lệch theo nền}
+\item Biến đổi ảnh test rồi chấm lại, không huấn luyện lại: mô hình đúng hết ảnh gốc vẫn hỏng khi có nhiễu
+\item Chỉ nhìn \textbf{4 góc ảnh} 64 $\times$ 64, gần như không có quả, HOG vẫn đạt 0.9679 trên dev: dữ liệu \textbf{thiên lệch theo nền}
 \end{itemize}
-\tailieu{\mbox{\href{https://webspace.science.uu.nl/~telea001/uploads/PAPERS/JGT04/paper.pdf\#page=3}{[11] Telea (2004), inpainting, mục 2}}}
 \end{frame}
 
 \begin{frame}{Kết luận}
@@ -117,7 +114,7 @@ VGG16 & 0.9933 & 0.6875 & \textbf{0.8971}\\
 \item \textbf{Hướng phát triển:} ảnh ở bối cảnh khác, chia theo quả, thêm lớp ``không thuộc 4 giống''
 \end{itemize}
 \vfill
-{\tiny Có dùng AI (Claude Code, Codex CLI) hỗ trợ; chi tiết ở mục 7.3 báo cáo. Mã nguồn: github.com/Rod-HD/banana-classification\par}
+{\tiny Có dùng AI (Claude Code, Codex CLI) hỗ trợ; chi tiết ở mục 7.3 báo cáo. Mã nguồn: github.com/Rod-HD/cs231-banana-classification\par}
 \end{frame}
 
 \begin{frame}{Demo chương trình}
@@ -135,6 +132,6 @@ VGG16 & 0.9933 & 0.6875 & \textbf{0.8971}\\
 \hinh{0.7}{../results/figures/demo_screenshot.png}
 \end{column}
 \end{columns}
-\tailieu{\mbox{\href{https://arxiv.org/abs/1906.02569}{[28] Abid và cộng sự (2019), Gradio}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1610.02391\#page=4}{[29] Selvaraju và cộng sự (2017), Grad-CAM, mục 3}}}
+\tailieu{\mbox{\href{https://arxiv.org/abs/1906.02569}{[26] Abid và cộng sự (2019), Gradio}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1610.02391\#page=4}{[27] Selvaraju và cộng sự (2017), Grad-CAM, mục 3}}}
 \end{frame}
 \end{document}

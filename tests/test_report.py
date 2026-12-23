@@ -7,7 +7,7 @@
 4. Mọi đường dẫn code và hình nêu trong bài có thật.
 5. Cú pháp phụ của build_report: mỗi {{T:...}} có dòng "Bảng: tên", {{IF?:...}} tự mất khi đủ file, {{C:...}} đếm đúng 26 mã.
 6. Ô "Mức độ hoàn thành" ở mục 1 không trống. Dòng nhắc CHO_XAC_NHAN chỉ cảnh báo (in mục và số dòng trong template).
-7. Không có tên phương pháp ngoài phạm vi đồ án (trừ dòng trích bài báo ViT + SVM có [14] và ViT, và danh mục tài liệu 7.1).
+7. Không có tên phương pháp ngoài phạm vi đồ án (trừ dòng trích bài báo ViT + SVM có [13] và ViT, và danh mục tài liệu 7.1).
 8. Các điểm "phải viết đúng" (SPEC bước 5, mục 3 và 6.1) có mặt; mục khai báo AI có mặt; không viết "chạy trên một máy".
 """
 import json
@@ -20,7 +20,7 @@ TPL = (ROOT / "report" / "report_template.md").read_text(encoding="utf-8")
 BODY_TPL = re.sub(r"^<!--.*?-->\s*", "", TPL, flags=re.S)        # như build_report.main
 MD = render(BODY_TPL)
 NUM4 = re.compile(r"(?<![\d.])[-+]?\d+\.\d{4}(?![\d.])")
-EXTERNAL = {"0.9965"}          # F1 của ViT + SVM công bố trong bài báo [14], không phải kết quả của nhóm
+EXTERNAL = {"0.9965"}          # F1 của ViT + SVM công bố trong bài báo [13], không phải kết quả của nhóm
 
 # 1
 assert (ROOT / "report" / "report.md").read_text(encoding="utf-8") == MD, "report/report.md chưa dựng lại: chạy python -m src.reporting.build_report"
@@ -29,6 +29,7 @@ assert "{{" not in MD and "}}" not in MD, "còn chỗ {{...}} chưa thay"
 
 # 2
 def nums_of(p) -> set:
+    """Trả tập các số 4 chữ số thập phân có trong một file kết quả."""
     out = set()
 
     def walk(v):
@@ -46,6 +47,7 @@ def nums_of(p) -> set:
 
 
 def pool_of(section: str) -> set:
+    """Gom các số từ mọi file kết quả được nhắc đường dẫn trong một mục báo cáo."""
     pool = set()
     for ref in set(re.findall(r"results/[\w./*-]+", section)):
         ref = ref.rstrip(".")
@@ -92,7 +94,7 @@ assert not missing, f"đường dẫn code hoặc hình không có thật: {miss
 # 5
 assert render("{{T:results/final/table.md}}").split("\n")[-1].startswith("Bảng: Đánh giá cuối trên tập test")
 assert render("{{IF?:results/final/table.md|x}}") == "" and render("{{IF?:results/final/table.md,results/khong_co.md|x}}") == "x"
-assert render(r"{{C:results/OWNERS.md#1|[DMCPNIS]\d}}") == "26", "D 2, M 6, C 5, P 6, N 4, I 1, S 2 = 26 thí nghiệm kiểm chứng"
+assert render(r"{{C:results/OWNERS.md#1|(ro_ri|phien_ban|mau|knn|hog|ghep|thoi|logreg|lech|tach|cnn_|so_|do_)\w*|canh_nhieu|thien_lech_nen}}") == "26", "D 2, M 6, C 5, P 6, N 4, I 1, S 2 = 26 thí nghiệm kiểm chứng"
 assert table("results/OWNERS.md#1").startswith("|")
 assert "{{T?:" not in BODY_TPL, "báo cáo không dùng bảng tùy chọn {{T?:...}}"
 n_cap = MD.count("\nBảng: ")
@@ -117,17 +119,17 @@ for no, line in enumerate(TPL.splitlines(), 1):
 OUT_OF_SCOPE = re.compile(r"svm|dropout|batchnorm|mobilenet|resnet|fine-?tune|class.weight|oversampl|minority", re.I)
 body = MD.replace(refs_part, "")
 hits = [l.strip()[:90] for l in body.splitlines()
-        if OUT_OF_SCOPE.search(l) and not ("[14]" in l and "ViT" in l)]   # câu trích bài báo ViT + SVM
+        if OUT_OF_SCOPE.search(l) and not ("[13]" in l and "ViT" in l)]   # câu trích bài báo ViT + SVM
 assert not hits, f"còn tên phương pháp ngoài phạm vi đồ án: {hits}"
 
 # 8
 MUST = [
-    "chọn theo val không bảo đảm test", "coi như ngang", "giả thuyết", "0.2043", "0.8681", "val (371 ảnh)",
+    "chọn theo val không bảo đảm test", "coi như ngang", "giả thuyết", "4 góc ảnh", "0.9679", "0.9395", "val (371 ảnh)",
     "run cơ sở", "không phải CCV", "hậu xử lý", "1729", "2100", "sát ngưỡng", "+0.0054", "0.0051",
     "trung bình 3 seed cao nhất", "07/12/2026", "04:35", "thử nghiệm sơ bộ", "được đặt sau khi đã xem kết quả lưới",
     "chỉ thay khi hơn quá 1 ĐLC CV", "WSL2", "Windows CPU", "a_lenet_s128_sgd1e-3_b16", "quá nặng",
-    "vùng ảnh ảnh hưởng lớn tới điểm của lớp dự đoán", "không dò", "BOOTSTRAP_N", "suy biến", "seed có test cao nhất",
-    "0.9879 ± 0.0038", "out-of-fold", "Hellinger", "Điểm bền", "Mask v2", "chưa giải thích được", "Telea",
+    "vùng ảnh ảnh hưởng lớn tới điểm của lớp dự đoán", "không dò", "seed có test cao nhất",
+    "0.9879 ± 0.0038", "out-of-fold", "Hellinger",
     "Khai báo sử dụng công cụ AI", "Claude Code", "Codex",
 ]
 lack = [k for k in MUST if k not in MD]

@@ -25,6 +25,7 @@ INLINE = re.compile(r"(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`|\[[^\]]+\]\([^)]+\)
 
 
 def add_inline(par, text, size=None):
+    """Thêm văn bản vào đoạn Word, giữ định dạng đậm, nghiêng, code và liên kết kiểu Markdown."""
     for part in INLINE.split(text):
         if not part:
             continue
@@ -44,6 +45,7 @@ def add_inline(par, text, size=None):
 
 
 def shade(cell, color="D9E2F3"):
+    """Tô màu nền một ô bảng Word."""
     tcPr = cell._tc.get_or_add_tcPr()
     shd = OxmlElement("w:shd"); shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), color)
     tcPr.append(shd)
@@ -132,6 +134,7 @@ def add_cover(doc, block):
 
 
 def convert(src: Path, dst: Path):
+    """Chuyển file báo cáo Markdown thành file Word."""
     doc = Document()
     st = doc.styles["Normal"]; st.font.name = "Times New Roman"; st.font.size = Pt(12)
     st.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
@@ -221,6 +224,7 @@ def convert(src: Path, dst: Path):
 
 
 def main():
+    """Đọc đường dẫn nguồn, đích từ dòng lệnh rồi chuyển sang Word."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("src", nargs="?", default="report/report.md")
     ap.add_argument("dst", nargs="?", default="report/report.docx")

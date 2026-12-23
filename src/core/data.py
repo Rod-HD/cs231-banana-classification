@@ -48,6 +48,7 @@ def load_all_images(size: int = 256) -> np.ndarray:
 
 
 def load_split(name: str) -> pd.DataFrame:
+    """Đọc danh sách ảnh của một tập (train, val hoặc test) từ file CSV."""
     return pd.read_csv(SPLIT_DIR / f"{name}.csv")
 
 

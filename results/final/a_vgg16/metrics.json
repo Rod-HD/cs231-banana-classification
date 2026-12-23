@@ -58,14 +58,6 @@
   "config": "a_vgg16 (biến thể: a_vgg16_lr1e-3_adam1e-3_b16)",
   "group": "CNN",
   "eval_set": "test (371 ảnh)",
-  "macro_f1_ci95": [
-    0.9825593844004528,
-    1.0
-  ],
-  "accuracy_ci95": [
-    0.9865229110512129,
-    1.0
-  ],
   "n_errors": 2,
   "dev_score": "0.9933",
   "dev_score_kind": "Macro-F1 lúc chọn (5-fold CV hoặc val)",

@@ -43,6 +43,7 @@ SHORT = [c.replace(" Kola", "") for c in CLASS_NAMES]
 
 
 def _save(fig, name: str):
+    """Lưu hình thành results/figures/idea_<tên>.png rồi đóng hình."""
     out = FIG_DIR / f"idea_{name}.png"
     fig.savefig(out, dpi=130, bbox_inches="tight"); plt.close(fig)
     print("đã ghi", out.relative_to(ROOT))
@@ -68,15 +69,18 @@ def _sample(label: int = 3) -> np.ndarray:
 
 
 def _box(ax, x, y, w, h, text, fc="#EAF0FA", ec=BLUE, fs=FS, bold=False, hatch=None):
+    """Vẽ một ô bo góc có chữ ở giữa."""
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.01", fc=fc, ec=ec, lw=1.6, hatch=hatch))
     ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, weight="bold" if bold else "normal", linespacing=1.3)
 
 
 def _arrow(ax, p, q, color=GRAY):
+    """Vẽ mũi tên từ điểm p đến điểm q."""
     ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=18, color=color, lw=1.8, shrinkA=0, shrinkB=0))
 
 
 def _canvas(w=11.5, h=3.4):
+    """Tạo khung vẽ sơ đồ không trục, tọa độ từ 0 đến 1."""
     fig, ax = plt.subplots(figsize=(w, h)); ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
     return fig, ax
 
@@ -89,6 +93,7 @@ def _image(ax, img, x0, x1, yc, w_in, h_in):
 
 
 def idea_color():
+    """Vẽ hình ý tưởng đặc trưng màu: ảnh xáo trộn, histogram H, S và 3 màu chủ đạo."""
     img = _sample()
     hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV)
     t = 64                                                         # xáo trộn 4×4 ô: cùng điểm ảnh nên cùng histogram
@@ -123,6 +128,7 @@ def idea_color():
 
 
 def _moments_train():
+    """Trả trung bình H và S (đã chuẩn hóa) cùng nhãn của các ảnh train."""
     idx, y = _train()
     imgs = load_all_images(256)
     X = np.array([color_moments(np.asarray(imgs[i]))[[0, 1]] for i in idx])   # trung bình H, trung bình S
@@ -130,10 +136,12 @@ def _moments_train():
 
 
 def _axes_hs(a):
+    """Đặt tên hai trục trung bình H và trung bình S."""
     a.set_xlabel("trung bình H (chuẩn hóa)", fontsize=FS); a.set_ylabel("trung bình S", fontsize=FS); a.tick_params(labelsize=TICK)
 
 
 def idea_knn():
+    """Vẽ hình ý tưởng KNN trên ảnh train thật với k và độ đo đã chốt."""
     # k và độ đo lấy từ KNN nhóm đã chốt (trad_edge: k = 1, Manhattan), không vẽ k = 5 mặc định của scikit-learn
     cp = json.loads((RESULTS_DIR / "select_traditional" / "selected.json").read_text(encoding="utf-8"))["trad_edge"]["cparams"]
     k, manhattan = cp["n_neighbors"], cp["metric"] == "manhattan"
@@ -180,6 +188,7 @@ def idea_knn():
 
 
 def idea_lenet():
+    """Vẽ sơ đồ các khối của LeNet."""
     W, H = 11.5, 3.4
     fig, ax = _canvas(W, H)
     top = _image(ax, cv2.resize(_sample(), (64, 64), interpolation=cv2.INTER_AREA), 0.0, 0.085, 0.5, W, H)
@@ -202,6 +211,7 @@ def idea_lenet():
 
 
 def idea_edge():
+    """Vẽ đáp ứng của 4 toán tử cạnh trên một ảnh."""
     gray = cv2.cvtColor(_sample(), cv2.COLOR_RGB2GRAY)
     fig, ax = plt.subplots(1, 5, figsize=(11.5, 2.9), layout="constrained")
     ax[0].imshow(gray, cmap="gray"); ax[0].set_title("Ảnh xám", fontsize=FS)
@@ -216,6 +226,7 @@ def idea_edge():
 
 
 def idea_hog():
+    """Vẽ các bước HOG: ảnh xám, độ lớn gradient và hướng cạnh từng ô."""
     img = _sample()
     w, h = HOG["size"]; cell, bins = HOG["cell"], HOG["bins"]
     x = _resize_batch([img], (w, h), color=False)
@@ -247,6 +258,7 @@ def idea_hog():
 
 
 def idea_linear(a: int = 0, b: int = 1):
+    """Vẽ biên quyết định và xác suất của Logistic Regression giữa hai lớp trên 2 đặc trưng màu."""
     from sklearn.linear_model import LogisticRegression
     X, y = _moments_train()
     m = np.isin(y, (a, b)); X, y = X[m], (y[m] == b).astype(int)
@@ -270,6 +282,7 @@ def idea_linear(a: int = 0, b: int = 1):
 
 
 def idea_transfer():
+    """Vẽ sơ đồ transfer learning: thân VGG16 đóng băng và phần đầu mới."""
     W, H = 11.5, 3.4
     fig, ax = _canvas(W, H)
     top = _image(ax, cv2.resize(_sample(), (112, 112), interpolation=cv2.INTER_AREA), 0.0, 0.085, 0.5, W, H)
@@ -340,6 +353,7 @@ IDEAS = [idea_color, idea_knn, idea_segment, idea_lenet, idea_edge, idea_hog, id
 
 
 def main(argv=None):
+    """Vẽ các hình ý tưởng (tất cả, hoặc theo --only)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only", nargs="+", choices=[f.__name__[5:] for f in IDEAS], help="chỉ vẽ các hình này")
     a = ap.parse_args(argv)

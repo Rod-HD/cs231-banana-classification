@@ -10,8 +10,7 @@
 7. Số 4 chữ số thập phân trong lời nói có trong file nguồn của slide (trường src) hoặc là hiệu của hai số có nguồn cùng câu; không số 3 chữ số thập phân.
 8. Phần cố định: mọi placeholder đã thế (không còn "{{"); hỏi đáp mỗi người ít nhất 8 câu; mọi chỗ `file:dòng` (`đoạn code`) trỏ tới dòng có thật
    chứa đoạn code; bảng thang giá trị đủ dòng; cả file không có tên phương pháp ngoài đồ án (trừ câu trích bài báo ViT + SVM)
-9. Bản rút: đúng các trang của CUT_KEYS; câu nói mỗi trang rút ngắn hơn bản thường, không quá số giây × 3.5 × 1.15 tiếng; tổng trong
-   script.CUT_RANGE; ba phần riêng lệch < 10%; bảng trong kịch bản in đúng số giây và câu nói đó.
+9. Mục "Nếu thầy cắt giờ": mỗi người một đoạn 60-90 giây; lời nói mọi trang và ba đoạn này không có đường dẫn code, mã thí nghiệm.
 """
 from __future__ import annotations
 
@@ -22,14 +21,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / "docs" / "kich-ban-thuyet-trinh.md"
 # câu khó: khóa slide → các cụm phải có trong mục "Nếu thầy hỏi" của trang đó
-F2 = {"td-color-apply": ["(8, 8, 8)", "H-S"], "td-edge-apply": ["Roberts"], "td-knn-apply": ["k nhỏ"], "td-segment-apply": ["Otsu", "hậu xử lý"],
-      "td-color-dev": ["k = 1", "Manhattan", "điểm gần"], "td-color-rule": ["CCV", "sát ngưỡng"], "td-background": ["Hist HSV"],
-      "qd-hog-apply": ["64 × 128", "tự cài"], "qd-fusion-apply": ["từng phần"], "qd-fusion-dev": ["C = 100", "HOG mà không"],
-      "qd-select-apply": ["trước khi chạy"], "qd-l3": ["theo test"],
-      "k-lenet-apply": ["ảnh màu"], "k-vgg16-apply": ["không chia 255"], "k-cnn-dev": ["ghi trước", "3 seed"], "k-lenet-opt": ["Test kém hơn"],
-      "chung-data": ["Version 2", "Augmented"], "chung-split": ["theo CV mà không theo"], "chung-compare": ["macro-F1", "1.0000"]}
-CUT_KEYS = ["chung-toc", "chung-scope", "chung-illustration", "chung-methods", "chung-demo", "td-color-idea", "td-edge-idea", "td-knn-idea",
-            "td-segment-idea", "qd-hog-idea", "qd-linear-idea", "qd-fusion-idea", "k-lenet-idea", "k-transfer-idea", "k-capacity"]
+F2 = {"td-color-apply": ["8 × 8 × 8", "kênh V"], "td-edge-apply": ["Roberts"], "td-knn-apply": ["k = 1", "z-score", "K-D Tree"],
+      "td-segment-apply": ["phép đóng", "Lab"], "td-color-dev": ["CCV", "một độ lệch chuẩn"], "td-background": ["HSV", "tách nền"],
+      "qd-hog-apply": ["64 × 128", "scikit-image"], "qd-fusion-apply": ["√d"], "qd-fusion-dev": ["C = 100", "cạnh và HOG"],
+      "qd-select-apply": ["trước khi chạy", "theo test"],
+      "k-lenet-apply": ["ảnh màu"], "k-vgg16-apply": ["không chia 255"], "k-cnn-dev": ["đặt trước khi chạy", "3 seed"],
+      "k-lenet-opt": ["Cấu hình này trên test"], "chung-data": ["Version 2", "rò rỉ"], "chung-split": ["70 / 15 / 15", "theo quả"],
+      "chung-metric": ["Macro-F1"], "chung-compare": ["1.0000"]}
 CHANGES = 8              # số chỗ đổi người nói trong phần chính (người nói đặt ở từng slide chung)
 REF = re.compile(r"`([\w./-]+\.py):(\d+)` \(`(.+?)`\)")
 NUM4 = re.compile(r"(?<![\d.])\d+\.\d{4}(?![\d])")
@@ -43,11 +41,12 @@ def blocks(md: str) -> dict:
 
 
 def main():
+    """Kiểm tra kịch bản thuyết trình khớp bộ slide, số liệu, thời lượng và từ ngữ."""
     from src import params as P
     from src.reporting import script
     from src.reporting.slides.build import N_MAIN_PAGES, all_slides
     from src.reporting.slides.helpers import PRESENTERS, WORDS_PER_SEC
-    from tests.test_slides import DROPPED_I, unsourced
+    from tests.test_slides import DROPPED_I, INTERNAL, REMOVED, unsourced
     main_s, extra = all_slides()
     pages = script.pages_of(main_s)
     own_keys = list(PRESENTERS)
@@ -148,25 +147,16 @@ def main():
     bad = DROPPED_I.findall(whole)
     assert not bad, ("tên phương pháp ngoài phạm vi đồ án trong kịch bản", bad)
     # 9
-    cs = script.cut_summary(main_s)
-    assert set(cs["pages"]) == set(CUT_KEYS), sorted(set(cs["pages"]) ^ set(CUT_KEYS))
-    for k, (sec_k, t) in cs["pages"].items():
-        assert script.n_tieng(t) <= sec_k * WORDS_PER_SEC * 1.15, (k, sec_k, script.n_tieng(t), t)
-        assert sec_k < next(x["sec"] for x in main_s if x["key"] == k), k
-    cut_total = sum(cs["sec"].values())
-    lo, hi = script.CUT_RANGE
-    assert lo <= cut_total <= hi, (cut_total, script.CUT_RANGE)
-    own = [cs["sec"][k] for k in own_keys]
-    cut_dev = (max(own) - min(own)) / (sum(own) / 3)
-    assert cut_dev < 0.10, (own, cut_dev)
-    cut_md = md.split("## 4. Nếu thiếu thời gian", 1)[1].split("\n## 5.", 1)[0]
-    rows = {r.split(" | ")[1]: r for r in cut_md.splitlines() if r.startswith("| ") and r[2].isdigit()}
-    for k, (sec_k, t) in cs["pages"].items():
-        r = rows[next(x["title"] for x in main_s if x["key"] == k)]
-        assert f"| {sec_k} s | " in r and f"\"{t}\" ({script.n_tieng(t)} tiếng)" in r, (k, r[:80])
-    assert f"Tổng {cut_total} s" in cut_md, "dòng tổng của bản rút"
+    assert not REMOVED.findall(md), ("nội dung đã bỏ còn trong kịch bản", REMOVED.findall(md))
+    cut_md = md.split("## 4. Nếu thầy cắt giờ", 1)[1].split("\n## 5.", 1)[0]
+    cut = dict(re.findall(r"^\*\*(.+?)\*\* \(mở trang \d+\):\n\n> (.+)$", cut_md, re.M))
+    assert set(cut) == set(PRESENTERS.values()), sorted(cut)
+    cut_sec = {k: script.n_tieng(v) / WORDS_PER_SEC for k, v in cut.items()}
+    assert all(60 <= s <= 90 for s in cut_sec.values()), cut_sec
+    for who, t in [(x["key"], script.spoken(x)) for x in main_s] + list(cut.items()):
+        assert not INTERNAL.findall(t), (who, "chữ nội bộ trong lời nói", INTERNAL.findall(t))
     print(f"ok ({len(B)} trang; giây {sec}, tổng {sum(sec.values())} s; tiếng ba phần riêng {own_tieng}; {n_num} số 4 chữ số trong lời nói khớp nguồn; "
-          f"hỏi đáp {count}; {len(refs)} chỗ file:dòng đúng dòng; bản rút {cut_total} s = {cut_total / 60:.1f} phút, ba phần riêng {own}, lệch {100 * cut_dev:.1f}%)")
+          f"hỏi đáp {count}; {len(refs)} chỗ file:dòng đúng dòng; đoạn cắt giờ {[round(s) for s in cut_sec.values()]} s)")
 
 
 if __name__ == "__main__":

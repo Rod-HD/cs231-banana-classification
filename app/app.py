@@ -49,6 +49,7 @@ METRIC_NOTE = """**Các metric cơ bản** (tính trên từng lớp c, coi c l�
 
 
 def key_of(label: str) -> str:
+    """Đổi tên mô hình hiển thị trên giao diện thành khóa mô hình trong REGISTRY."""
     return C.LABEL_TO_KEY[label]
 
 
@@ -63,6 +64,7 @@ def fmt(df: pd.DataFrame, cols, nd: int = 4) -> pd.DataFrame:
 # ---------------------------------------------------------------- tab 1: dự đoán
 
 def ui_predict(image, label):
+    """Tab 1: dự đoán giống chuối cho một ảnh, trả xác suất 4 lớp và đoạn mô tả kết quả."""
     if image is None:
         return None, "Hãy tải, chụp hoặc dán một ảnh rồi bấm **Dự đoán**."
     key = key_of(label)
@@ -85,6 +87,7 @@ def ui_predict(image, label):
 # ---------------------------------------------------------------- tab 2: so sánh mô hình
 
 def ui_compare(image):
+    """Tab 2: chạy một ảnh qua mọi mô hình, trả bảng kết quả, biểu đồ xác suất và nhận xét các mô hình có thống nhất không."""
     if image is None:
         return None, None, "Hãy tải một ảnh lên."
     img = C.to_rgb256(image)
@@ -105,6 +108,7 @@ def ui_compare(image):
 
 
 def compare_figure(probs: dict):
+    """Vẽ biểu đồ cột xác suất 4 lớp của từng mô hình."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -121,6 +125,7 @@ def compare_figure(probs: dict):
 # ---------------------------------------------------------------- tab 3: Grad-CAM
 
 def ui_gradcam(image, label, target, alpha):
+    """Tab 3: tạo bản đồ Grad-CAM của một mô hình CNN, trả ảnh mô hình nhìn thấy, ảnh phủ nhiệt, xác suất và ghi chú."""
     if image is None:
         return None, None, None, "Hãy tải một ảnh lên."
     key = key_of(label)
@@ -136,56 +141,48 @@ def ui_gradcam(image, label, target, alpha):
 
 # ---------------------------------------------------------------- tab 4: thử độ bền
 
-PRESETS = {  # tên: (V, nhiễu, góc, che, xám, lật, nền)
+PRESETS = {  # tên: (V, nhiễu, góc, che, xám, lật)
     "Tự chỉnh": None,
-    "Ảnh gốc": (1.0, 0, 0, 0.0, False, False, "Giữ nền gốc"),
-    "Nền hoán đổi": (1.0, 0, 0, 0.0, False, False, "Nền của một ảnh test"),
-    "V×0.6 (tối hơn)": (0.6, 0, 0, 0.0, False, False, "Giữ nền gốc"),
-    "V×1.4 (sáng hơn)": (1.4, 0, 0, 0.0, False, False, "Giữ nền gốc"),
-    "Nhiễu σ=10": (1.0, 10, 0, 0.0, False, False, "Giữ nền gốc"),
-    "Xoay +30°": (1.0, 0, 30, 0.0, False, False, "Giữ nền gốc"),
-    "Che 25%": (1.0, 0, 0, 0.25, False, False, "Giữ nền gốc"),
-    "Ảnh xám": (1.0, 0, 0, 0.0, True, False, "Giữ nền gốc"),
+    "Ảnh gốc": (1.0, 0, 0, 0.0, False, False),
+    "V×0.6 (tối hơn)": (0.6, 0, 0, 0.0, False, False),
+    "V×1.4 (sáng hơn)": (1.4, 0, 0, 0.0, False, False),
+    "Nhiễu σ=10": (1.0, 10, 0, 0.0, False, False),
+    "Xoay +30°": (1.0, 0, 30, 0.0, False, False),
+    "Che 25%": (1.0, 0, 0, 0.25, False, False),
+    "Ảnh xám": (1.0, 0, 0, 0.0, True, False),
 }
-BG_MODES = ["Giữ nền gốc", "Nền của một ảnh test", "Nền tự tải lên"]
-BG_DEFAULT = 278   # data/raw/sabri_kola/Sabri_Kola_480.jpg: nền xanh dương, khác hẳn nền trắng/xám của đa số ảnh
 
 
 def ui_preset(name):
+    """Đặt 6 thanh điều khiển của tab 4 theo mẫu biến đổi được chọn; "Tự chỉnh" thì giữ nguyên."""
     import gradio as gr
     v = PRESETS.get(name)
     if v is None:
-        return [gr.update()] * 7
+        return [gr.update()] * 6
     return [gr.update(value=x) for x in v]
 
 
-def ui_stress(image, label, v, noise, angle, occl, gray, flip, bg_mode, bg_idx, bg_img, seed):
+def ui_stress(image, label, v, noise, angle, occl, gray, flip, seed):
+    """Tab 4: biến đổi ảnh theo các thanh điều khiển rồi so dự đoán trước và sau biến đổi."""
     if image is None:
         return None, None, None, "Hãy tải một ảnh lên."
     img = C.to_rgb256(image)
-    bg, bg_note = None, ""
-    if bg_mode == "Nền của một ảnh test":
-        bg, src = C.test_background(int(bg_idx))
-        bg_note = f" Nền lấy từ ảnh test số {int(bg_idx)}: {src}."
-    elif bg_mode == "Nền tự tải lên":
-        if bg_img is None:
-            return None, None, None, "Chọn \"Nền tự tải lên\" thì cần tải ảnh nền."
-        bg = C.to_rgb256(bg_img)
-    out = C.transform(img, v, noise, angle, occl, gray, flip, bg, seed)
+    out = C.transform(img, v, noise, angle, occl, gray, flip, seed)
     key = key_of(label)
     p0, _ = C.predict_one(img, key)
     p1, _ = C.predict_one(out, key)
     a, b = CLASS_NAMES[int(p0.argmax())], CLASS_NAMES[int(p1.argmax())]
     note = (f"Trước biến đổi: **{a}** ({p0.max():.3f}). Sau biến đổi: **{b}** ({p1.max():.3f}). "
-            + ("Dự đoán **không đổi**." if a == b else "Dự đoán **đã thay đổi**.") + bg_note
-            + "\n\nBảng `results/G/table.md` (tab 7) ghi macro-F1 của từng mô hình đã chốt trên cả 371 ảnh test "
-              "với 6 phép thử này; tab 6 tính lại được trên toàn tập.")
+            + ("Dự đoán **không đổi**." if a == b else "Dự đoán **đã thay đổi**.")
+            + "\n\nBảng `results/kiem_tra_kho/table.md` (tab 7) ghi macro-F1 của từng mô hình đã chốt trên cả 371 ảnh test "
+              "với 5 phép thử của bộ; tab 6 tính lại được trên toàn tập.")
     return out, C.probs_dict(p0), C.probs_dict(p1), note
 
 
 # ---------------------------------------------------------------- tab 5: nhiều ảnh
 
 def ui_batch(files, label):
+    """Tab 5: dự đoán nhiều ảnh cùng lúc, trả bảng kết quả, đoạn tóm tắt và file CSV để tải."""
     import gradio as gr
     if not files:
         return None, "Hãy chọn một hoặc nhiều ảnh.", gr.update(visible=False)
@@ -229,6 +226,7 @@ def ui_batch(files, label):
 # ---------------------------------------------------------------- tab 6: đánh giá theo metric
 
 def ui_metrics(label, split, version):
+    """Tab 6: đánh giá một mô hình trên val hoặc test, trả các độ đo, ma trận nhầm lẫn và ảnh đoán sai."""
     key, stress = key_of(label), C.DATA_VERSIONS[version]
     r = C.evaluate(key, split, stress)
     per, avg, cm, s = C.metric_tables(r)
@@ -256,6 +254,7 @@ def ui_metrics(label, split, version):
 
 
 def ui_metrics_all(split, version):
+    """Tab 6: lập bảng so sánh độ đo của mọi mô hình trên cùng một tập và phiên bản ảnh."""
     stress = C.DATA_VERSIONS[version]
     rows = []
     for key, e in REGISTRY.items():
@@ -272,11 +271,13 @@ def ui_metrics_all(split, version):
 # ---------------------------------------------------------------- tab 7: kết quả thực nghiệm
 
 def ui_table(name):
+    """Tab 7: trả nội dung markdown của bảng kết quả được chọn."""
     f = C.result_tables().get(name)
     return f.read_text(encoding="utf-8") if f else ""
 
 
 def ui_figure(name):
+    """Tab 7: mở hình kết quả được chọn."""
     from PIL import Image
     f = C.result_figures().get(name)
     return Image.open(f) if f else None
@@ -285,6 +286,7 @@ def ui_figure(name):
 # ---------------------------------------------------------------- giao diện
 
 def build_ui():
+    """Dựng giao diện Gradio 7 tab và gắn các nút với hàm xử lý."""
     import gradio as gr
     labels = [e["label"] for e in REGISTRY.values()]
     cnn_labels = [REGISTRY[k]["label"] for k in C.CNN_KEYS]
@@ -292,7 +294,6 @@ def build_ui():
     tables, figures = C.result_tables(), C.result_figures()
     t0 = next((k for k in tables if k.startswith("results/final/table.md")), next(iter(tables), None))
     f0 = next((k for k in figures if k.endswith("final_test_macro_f1.png")), next(iter(figures), None))
-    n_test = len(C.load_split("test"))
 
     with gr.Blocks(title="Nhận diện giống chuối") as demo:
         gr.Markdown(INTRO)
@@ -351,7 +352,7 @@ def build_ui():
 
             with gr.Tab("4. Thử độ bền"):
                 gr.Markdown("Biến đổi ảnh bằng đúng các phép của **bộ kiểm tra khó** dùng trong thí nghiệm "
-                            "(độ sáng, nhiễu, xoay, che, thay nền) "
+                            "(độ sáng, nhiễu, xoay, che) "
                             "rồi xem dự đoán thay đổi thế nào. Chọn một mẫu có sẵn hoặc tự chỉnh từng thanh trượt.")
                 with gr.Row():
                     with gr.Column():
@@ -365,10 +366,6 @@ def build_ui():
                         with gr.Row():
                             s_gray = gr.Checkbox(label="Chuyển ảnh xám")
                             s_flip = gr.Checkbox(label="Lật ngang")
-                        s_bg = gr.Radio(BG_MODES, value=BG_MODES[0], label="Nền")
-                        s_bg_idx = gr.Slider(0, n_test - 1, value=BG_DEFAULT, step=1,
-                                             label="Lấy nền của ảnh test số (mặc định: ảnh Sabri Kola nền xanh)")
-                        s_bg_img = gr.Image(type="pil", label="Ảnh nền tự tải lên", height=160)
                         s_seed = gr.Slider(0, 99, value=0, step=1, label="Seed (vị trí ô che, mẫu nhiễu)")
                         with gr.Row():
                             s_btn = gr.Button("Áp dụng và dự đoán", variant="primary")
@@ -381,12 +378,11 @@ def build_ui():
                             s_before = gr.Label(num_top_classes=4, label="Trước biến đổi")
                             s_after = gr.Label(num_top_classes=4, label="Sau biến đổi")
                         s_note = gr.Markdown()
-                ctrls = [s_v, s_noise, s_angle, s_occl, s_gray, s_flip, s_bg]
+                ctrls = [s_v, s_noise, s_angle, s_occl, s_gray, s_flip]
                 s_preset.change(ui_preset, [s_preset], ctrls)
-                s_reset.click(lambda: ["Tự chỉnh", 1.0, 0, 0, 0.0, False, False, BG_MODES[0], BG_DEFAULT,
-                                       None, 0, None, None, None, ""], None,
-                              [s_preset] + ctrls + [s_bg_idx, s_bg_img, s_seed, s_out_img, s_before, s_after, s_note])
-                s_btn.click(ui_stress, [s_img, s_model] + ctrls + [s_bg_idx, s_bg_img, s_seed],
+                s_reset.click(lambda: ["Tự chỉnh", 1.0, 0, 0, 0.0, False, False, 0, None, None, None, ""], None,
+                              [s_preset] + ctrls + [s_seed, s_out_img, s_before, s_after, s_note])
+                s_btn.click(ui_stress, [s_img, s_model] + ctrls + [s_seed],
                             [s_out_img, s_before, s_after, s_note])
 
             with gr.Tab("5. Nhiều ảnh"):
@@ -440,6 +436,7 @@ def build_ui():
 
 
 def main():
+    """Đọc tham số dòng lệnh: dự đoán một ảnh (--image) hoặc mở giao diện web."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--image", help="dự đoán một ảnh trên dòng lệnh thay vì mở giao diện")
     ap.add_argument("--model", default=next(iter(REGISTRY)), choices=list(REGISTRY))

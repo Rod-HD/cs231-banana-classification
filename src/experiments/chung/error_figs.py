@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 import cv2
@@ -29,14 +28,17 @@ from ...core.data import dev_and_test, list_images, read_rgb
 from ...core.report_utils import plt, posix
 
 MAX_IMGS = 6
-# Ô ảnh cao CELL inch, cột rộng COL_W inch (rộng hơn ảnh để nhãn không chạm nhau); FS: cỡ chữ nhãn và tiêu đề;
-# FS_FILE: tên file (xám, in trên ảnh).
+# Ô ảnh cao CELL inch, cột rộng COL_W inch (rộng hơn ảnh để nhãn không chạm nhau); FS: cỡ chữ nhãn và tiêu đề.
 # Hình 3×2 cao 182–192 mm (tiêu đề 2–3 dòng): đặt cao 58 mm trên slide thì chữ còn 24 × 58 / 192 ≈ 7.2 pt trở lên
 # (đích ≥ 7 pt).
-CELL, COL_W, FS, FS_FILE = 2.4, 3.3, 24, 11
+CELL, COL_W, FS = 2.4, 3.3, 24
+# tên mô hình in trên hình
+NAMES = {"trad_color": "Màu", "trad_edge": "Cạnh", "trad_hog": "HOG", "trad_fusion": "Ghép", "a_lenet": "LeNet",
+         "a_vgg16": "VGG16"}
 
 
 def short(c: str) -> str:
+    """Rút gọn tên giống (bỏ chữ " Kola")."""
     return c.replace(" Kola", "")
 
 
@@ -99,9 +101,6 @@ def draw(name: str, items: list, title: str, prob: str | None = "prob_pred", col
         else:
             lab = f"{short(it['true'])} → {short(it['pred'])}" + (f"\n({it[prob]:.2f})" if prob else "")
         ax.set_title(lab, fontsize=FS, linespacing=1.1, pad=4)
-        # in trên mép dưới ảnh: không tốn thêm chiều cao
-        ax.text(0.5, 0.01, Path(it["path"]).stem, transform=ax.transAxes, ha="center", va="bottom",
-                fontsize=FS_FILE, color="0.35", bbox=dict(fc="white", ec="none", alpha=0.7, pad=1))
     fig.suptitle(title, fontsize=0.75 * FS, linespacing=1.15)
     fig.get_layout_engine().set(h_pad=0.06, w_pad=0.04)
     fig.savefig(out, dpi=200, bbox_inches="tight", pad_inches=0.04); plt.close(fig)
@@ -151,12 +150,13 @@ def draw_least_sure(m, P):
                   "pred": CLASS_NAMES[P[j].argmax()], "prob_pred": float(P[j].max()),
                   "prob_true": float(pt[j])} for j in np.argsort(pt)[:MAX_IMGS]]
     n = draw(f"errors_{m}", items,
-             f"{m}: không sai ảnh test nào;\n{len(items)} ảnh test có xác suất lớp đúng thấp nhất\n"
+             f"{NAMES[m]}: không sai ảnh test nào;\n{len(items)} ảnh test có xác suất lớp đúng thấp nhất\n"
              "nhãn thật: đúng (xác suất lớp đúng)")
     print(f"errors_{m}.png: {n} ảnh", flush=True)
 
 
 def main(argv=None):
+    """Vẽ hình phân tích lỗi của từng mô hình đã chốt (mô hình không sai ảnh test nào thì vẽ ảnh thay thế) vào results/figures/."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--no-infer", action="store_true", help="không chạy CV của trad_fusion (hình là chỗ trống)")
     a = ap.parse_args(argv)
@@ -171,10 +171,10 @@ def main(argv=None):
         oof = m == "trad_fusion" and not rs
         if oof:
             rs = [] if a.no_infer else fusion_oof()
-            fmt = f"{m}: không sai ảnh test nào; {{}} ảnh sai\nout-of-fold, 5-fold CV trên 2100 ảnh train+val{{}}"
+            fmt = f"{NAMES[m]}: không sai ảnh test nào; {{}} ảnh sai\nkhi chấm 5-fold trên 2100 ảnh dev{{}}"
         else:
             rs = sorted(rs, key=lambda r: -r["prob_pred"])
-            fmt = f"{m}: {{}} ảnh test bị đoán sai{{}}"
+            fmt = f"{NAMES[m]}: {{}} ảnh test bị đoán sai{{}}"
         of = "" if oof else " / 371"
         prob = None if m == "trad_edge" else "prob_pred"                  # KNN k=1: xác suất luôn 1.0
         legend = "\nnhãn thật → nhãn đoán" + (" (xác suất nhãn đoán)" if prob else " (KNN k = 1: không có xác suất)")

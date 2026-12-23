@@ -28,6 +28,7 @@ from src.features import color, edge, hog
 
 
 def d(fn, a):
+    """Trả giá trị mặc định của một tham số hàm."""
     return inspect.signature(fn).parameters[a].default
 
 
@@ -47,7 +48,7 @@ assert M.IMAGENET_MEAN_RGB == P.IMAGENET_MEAN_RGB
 assert set(T.OPTIMIZERS) == {o for o, _ in P.OPT_GRID} == {"adam", "sgd"}
 assert T.OPTIMIZERS["sgd"](1e-3).momentum == 0.9
 
-# 6. lưới L1 lấy từ params
+# 6. lưới chính lấy từ params
 from src.experiments.chung.grid import CS_LR, HOG, KS
 assert (KS, CS_LR) == (P.KNN_K, P.LOGREG_C)
 assert HOG == ["hog", {"size": [64, 128], "cell": 8, "bins": 9}]   # dạng này nằm trong khóa cache và trong cfg đã lưu
@@ -58,33 +59,31 @@ from src.features import FEATURES
 assert list(FEATURES) == [*COLOR, *SHAPE] and [f.part for f in FEATURES.values()] == [*COLOR.values(), *SHAPE.values()]
 assert {f.name for f in FEATURES.values() if f.nonneg} == set(NONNEG) and FEATURES["HOG"].dim == 3780
 
-# 8. độ đo × chuẩn hóa của KNN trong lưới L1 (ghi lại; nguồn là thân clf_grid)
+# 8. độ đo × chuẩn hóa của KNN trong lưới chính (ghi lại; nguồn là thân clf_grid)
 from src.experiments.chung.grid import clf_grid
 
 
 def sc(parts):
+    """Trả các cặp (độ đo, chuẩn hóa) KNN mà lưới sinh ra."""
     return list(dict.fromkeys((c["cparams"]["metric"], c["scale"]) for c in clf_grid(parts) if c["clf"] == "knn"))
 
 
 assert sc([["rgb_hist", {}]]) == list(P.KNN_SCALINGS) and sc([["moments", {}]]) == list(P.KNN_SCALINGS[:3])
 assert sc([["rgb_hist", {}], HOG]) == list(P.KNN_SCALINGS[:2])
 
-# 9. biến thể CNN chốt (ghi lại; nguồn là final_run trên results/L13, L14, L11, L12) và CNN của nhánh G
+# 9. biến thể CNN chốt (ghi lại; nguồn là final_run trên results/luoi_lenet_toi_uu, lưới bộ tối ưu và lô của VGG16, lưới ảnh vào và learning rate của LeNet, lưới learning rate của VGG16) và CNN của bộ kiểm tra khó
 from src.experiments.chung import pipeline
 from src.models.cnn.runs import A_RUNS, final_run, meta
 assert pipeline.CNN == A_RUNS == list(P.CNN_FINAL)
 got = {m: final_run(m) for m in P.CNN_FINAL}
 if all(meta(r) for r in got.values()):
     assert {m: (r, meta(r)["lr"]) for m, r in got.items()} == P.CNN_FINAL, got
-else:   # results/L11-L14 chưa chạy bằng code hiện tại
-    print("test_params: bỏ qua kiểm CNN_FINAL, results/L11-L14 chưa chạy bằng code hiện tại:", got)
+else:   # các lưới CNN 3 seed chưa chạy bằng code hiện tại
+    print("test_params: bỏ qua kiểm CNN_FINAL, các lưới CNN 3 seed chưa chạy bằng code hiện tại:", got)
 
-# 10. phân đoạn, bootstrap (chữ ký hàm)
+# 10. phân đoạn (chữ ký hàm)
 from src.core import segmentation as S
-from src.experiments.chung.final_eval import bootstrap_ci
 assert (d(S.global_threshold, "t"), d(S.adaptive, "block"), d(S.adaptive, "c"), d(S.kmeans_color, "k"),
-        d(S.otsu_color_distance, "ring"), d(S.background_surface, "order"), d(S.background_surface, "iters"),
-        d(S.background_surface, "small")) == (127, 51, 5, 2, 8, 2, 3, 128)
-assert d(bootstrap_ci, "n") == P.BOOTSTRAP_N == 2000
+        d(S.otsu_color_distance, "ring")) == (127, 51, 5, 2, 8)
 
 print("test_params: ok")

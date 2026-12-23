@@ -1,4 +1,4 @@
-"""Nhánh G: chấm 6 mô hình đã chốt của pipeline gốc trên test và bộ kiểm tra khó (core.stress), ghi results/G/.
+"""Bộ kiểm tra khó: chấm 6 mô hình đã chốt của pipeline gốc trên test và bộ kiểm tra khó (core.stress), ghi results/kiem_tra_kho/.
 
 4 cấu hình truyền thống (results/select_traditional/selected.json, học lại trên train+val) và 2 CNN đã chốt
 (final_run, nạp trọng số từ checkpoints/, không huấn luyện lại).
@@ -26,12 +26,13 @@ TRAD = ["trad_color", "trad_edge", "trad_hog", "trad_fusion"]
 CNN = ["a_lenet", "a_vgg16"]
 GROUP = {"trad_color": "Truyền thống (màu)", "trad_edge": "Truyền thống (cạnh)", "trad_hog": "Truyền thống (HOG)",
          "trad_fusion": "Truyền thống (ghép)", "a_lenet": "CNN", "a_vgg16": "CNN"}
-OUT = RESULTS_DIR / "G"
+OUT = RESULTS_DIR / "kiem_tra_kho"
 
 
 @dataclass
 class ArmData:
-    name: str                      # tên ngắn dùng cho cache, "G"
+    """Gói dữ liệu một lần chấm: train, val, test, ảnh test đã biến đổi và run CNN đã chốt."""
+    name: str                      # tên ngắn dùng cho cache, "kiem_tra_kho"
     out: Path                      # thư mục kết quả
     Xtr: np.ndarray; ytr: np.ndarray
     Xva: np.ndarray; yva: np.ndarray
@@ -43,6 +44,7 @@ class ArmData:
 
 
 def _feats(cfg, imgs, cache: Path | None = None):
+    """Rút và ghép đặc trưng của một cấu hình, dùng file cache nếu được chỉ định; trả ma trận và số chiều từng phần."""
     if cache is not None and cache.exists():
         z = np.load(cache)
         return z["X"], z["dims"].tolist()
@@ -54,11 +56,13 @@ def _feats(cfg, imgs, cache: Path | None = None):
 
 
 def _scores(y, p):
+    """Tính macro-F1 và accuracy."""
     return {"macro_f1": float(f1_score(y, p, average="macro", labels=range(4), zero_division=0)),
             "accuracy": float(accuracy_score(y, p))}
 
 
 def run_trad(arm: ArmData, key: str, cfg: dict):
+    """Chấm một mô hình truyền thống: dự đoán val (học trên train), rồi học trên train+val và dự đoán test cùng bộ kiểm tra khó."""
     def cache(part):
         return CACHE_DIR / f"arm_{arm.name}_{key}_{part}.npz"
     Ftr, dims = _feats(cfg, arm.Xtr, cache("tr"))
@@ -89,7 +93,6 @@ def run_arm(arm: ArmData, models=None) -> list[dict]:
     Mặc định tính lại mọi cấu hình. Đặt biến môi trường SKIP_DONE=1
     để bỏ qua cấu hình đã có results/<nhánh>/<mô hình>/metrics.json, dùng khi chạy tiếp một lần chạy bị ngắt."""
     skip_done = os.environ.get("SKIP_DONE", "0") == "1"
-    from .final_eval import bootstrap_ci
     sel = json.loads((RESULTS_DIR / "select_traditional" / "selected.json").read_text())
     arm.out.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -100,13 +103,11 @@ def run_arm(arm: ArmData, models=None) -> list[dict]:
         else:
             name = sel[key]["name"] if key in TRAD else key
             val_pred, preds = run_trad(arm, key, sel[key]) if key in TRAD else run_cnn(arm, key)
-            ci_f, _ = bootstrap_ci(arm.yte, preds["test"])
             st = {s: _scores(arm.yte, preds[s]) for s in arm.stress}
             extra = {"arm": arm.name, "config": name, "group": GROUP[key], "n_train": int(len(arm.ytr)),
-                     "n_test": int(len(arm.yte)), "val": _scores(arm.yva, val_pred), "macro_f1_ci95": ci_f,
-                     "n_errors": int((preds["test"] != arm.yte).sum()), "stress": st,
-                     "robust_score": float(np.mean([v["macro_f1"] for v in st.values()])) if st else None}
-            m = save_result(arm.out / key, arm.yte, preds["test"], extra=extra, title=f"{arm.name}: {name}, test")
+                     "n_test": int(len(arm.yte)), "val": _scores(arm.yva, val_pred),
+                     "n_errors": int((preds["test"] != arm.yte).sum()), "stress": st}
+            m = save_result(arm.out / key, arm.yte, preds["test"], extra=extra, title=f"Bộ kiểm tra khó: {name}, test")
             np.savez(arm.out / key / "predictions.npz", y=arm.yte, **preds)
         rows.append(arm_row(m))
         print(arm.name, rows[-1], flush=True)
@@ -121,17 +122,16 @@ def arm_row(m: dict) -> dict:
     """Một dòng của results/<nhánh>/table.md từ metrics.json của cấu hình."""
     row = {"Nhóm": m["group"], "Mô hình": m["config"], "Macro-F1 val": f"{m['val']['macro_f1']:.4f}",
            "Macro-F1 test": f"{m['macro_f1']:.4f}",
-           "KTC 95%": f"[{m['macro_f1_ci95'][0]:.4f}; {m['macro_f1_ci95'][1]:.4f}]",
            "Accuracy test": f"{m['accuracy']:.4f}", f"Số ảnh sai / {m['n_test']}": m["n_errors"]}
     if m["stress"]:
         row.update({STRESS_LABEL[s]: f"{m['stress'][s]['macro_f1']:.4f}" for s in STRESS if s in m["stress"]})
-        row["Điểm bền"] = f"{m['robust_score']:.4f}"
     return row
 
 
 def write_arm_table(out, summ: dict, rows: list[dict]):
+    """Ghi table.md của bộ kiểm tra khó."""
     from ...core.report_utils import md_table
-    title = (f"Nhánh {summ['arm']}: {len(TRAD + CNN)} mô hình chốt ({summ['note']}; "
+    title = (f"Bộ kiểm tra khó: {len(TRAD + CNN)} mô hình chốt ({summ['note']}; "
              f"CNN học trên {summ['n_train']} ảnh train, val {summ['n_val']} ảnh để dừng sớm; 4 mô hình truyền thống "
              f"học lại trên train+val = {summ['n_train'] + summ['n_val']} ảnh; chấm trên {summ['n_test']} ảnh test)")
     (out / "table.md").write_text(f"### {title}\n\n" + md_table(rows))
@@ -155,26 +155,27 @@ def base_split():
     return out
 
 
-def arm_g() -> ArmData:
-    """Nhánh G: pipeline gốc; CNN lấy từ các run đã chốt (final_run)."""
+def arm_kiem_tra_kho() -> ArmData:
+    """Bộ kiểm tra khó: pipeline gốc; CNN lấy từ các run đã chốt (final_run)."""
     from ...models.cnn.runs import final_run
     from ...core.stress import stress_sets
     b = base_split()
-    return ArmData("G", OUT, b["train"][0], b["train"][1], b["val"][0], b["val"][1], b["test"][0], b["test"][1],
+    return ArmData("kiem_tra_kho", OUT, b["train"][0], b["train"][1], b["val"][0], b["val"][1], b["test"][0], b["test"][1],
                    stress=stress_sets("test"), pretrained={m: final_run(m) for m in CNN},
                    note="ảnh gốc resize 256×256")
 
 
-@experiment("G", "Nhánh G: pipeline gốc trên test và bộ kiểm tra khó", outputs=("results/G/",))
+@experiment("kiem_tra_kho", "Bộ kiểm tra khó: pipeline gốc trên test", outputs=("results/kiem_tra_kho/",))
 def main():
+    """Sáu mô hình đã chốt còn bao nhiêu điểm trên bộ kiểm tra khó; ghi vào results/kiem_tra_kho/."""
     import argparse
-    ap = argparse.ArgumentParser(description="Chấm lại nhánh G (pipeline gốc) trên test và bộ kiểm tra khó: "
+    ap = argparse.ArgumentParser(description="Chấm lại bộ kiểm tra khó (pipeline gốc) trên test và bộ kiểm tra khó: "
                                              "python -m src.experiments.chung.pipeline")
     ap.add_argument("--tables", action="store_true",
-                    help="chỉ dựng lại results/G/table.md từ metrics.json đã lưu (không chấm lại)")
+                    help="chỉ dựng lại results/kiem_tra_kho/table.md từ metrics.json đã lưu (không chấm lại)")
     if ap.parse_args().tables:
         return arm_tables(OUT)
-    run_arm(arm_g())
+    run_arm(arm_kiem_tra_kho())
 
 
 if __name__ == "__main__":

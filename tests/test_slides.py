@@ -2,18 +2,19 @@
 
 1. Phần chính đúng N_MAIN_PAGES trang (slide + trang tiêu đề phần); khóa duy nhất; không tiêu đề nào chứa "vì sao".
 2. Mỗi phương pháp có slide ý tưởng (hình idea_*.png) và slide "cách nhóm áp dụng"; mỗi mô hình trong 6 mô hình cuối có đúng một slide phân tích lỗi.
-3. Mọi khóa slide ghi trong chú thích của src/params.py tồn tại; dòng "Code: ...; tham số: src/params.py (TÊN, ...)" trỏ tới file và hằng có thật.
+3. Mọi khóa slide ghi trong chú thích của src/params.py tồn tại (trang chính hoặc phụ lục).
 4. Số trên slide khớp nguồn: mỗi số 4 chữ số thập phân trong chữ hiện trên slide chính có trong các file nguồn của slide (trường src), hoặc là hiệu
    của hai số 4 chữ số in cùng dòng đó; không số nào có đúng 3 chữ số thập phân (chữ trên slide chính và lời nói).
-5. Người nói, giây theo phần khớp script.PLAN_SEC; ba phần riêng lệch ≤ 10%, tổng 1500-1680 s; mỗi người 12-14 slide, lệch ≤ 2;
+5. Người nói, giây theo phần khớp script.PLAN_SEC; ba phần riêng lệch ≤ 10%, tổng 900-1020 s; số slide riêng đúng N_OWN;
    đổi người nói thì slide trước có câu chuyển (handoff), không đổi thì không có.
-6. Trên slide chính, phụ lục, lời nói và why: không tên phương pháp ngoài phạm vi đồ án (trừ câu trích bài báo ViT + SVM ở chung-refs);
-   các câu chữ bắt buộc có mặt; các cách viết sai đã biết không còn.
+6. Chữ nhìn thấy trên slide chính: không đường dẫn code, không trỏ "PL k", không mã thí nghiệm hay tên mô hình trong code, tối đa 3 gạch đầu dòng, trung bình
+   không quá 80 chữ một trang. Cả slide chính, phụ lục, lời nói và why: không nội dung đã bỏ, không tên phương pháp ngoài phạm vi đồ án (trừ câu trích
+   bài báo ViT + SVM ở chung-refs), không cách viết sai đã biết; các câu phải có vẫn còn. Phụ lục: tiêu đề và bảng không có mã thí nghiệm.
 7. Nếu đã có slides/bao-cao-do-an.pdf: N trang chính đánh "k / N", phụ lục "PL k", không số 3 chữ số thập phân ở phần chính.
 8. Nếu đã có .tex và .pptx: số hình mỗi trang của pptx bằng số hình của frame tương ứng trong .tex (trang bìa pptx có logo như bản Beamer).
 9. Mô hình LeNet của demo là biến thể đã chốt.
 10. Nếu đã có slides/bao-cao-do-an-nop.pdf (bản nộp): đúng N_MAIN_PAGES trang, không trang phụ lục, không chỗ trỏ phụ lục (cả trong .tex).
-11. refs.py: mọi khóa slide, mã phụ lục có thật; slide nhắc tài liệu [k] thì có tài liệu đó ở góc.
+11. refs.py: mọi khóa phụ lục có thật; slide nhắc tài liệu [k] thì có tài liệu đó ở góc.
 """
 from __future__ import annotations
 
@@ -36,22 +37,22 @@ DROPPED_I = re.compile(r"svm|dropout|batchnorm|mobilenet|resnet|fine-?tune", re.
 DROPPED_OK = {"chung-refs"}                 # chỉ để trích bài báo tham khảo (ViT + SVM)
 # cách viết sai đã biết
 WRONG = ["test chỉ chấm một lần", "chạy lại các lưới", "Sutskever", "phân kỳ", "mạng nhìn vào", "chữ số thập phân thứ tư", "tô màu nền"]
-# câu chữ bắt buộc: khóa slide → cụm phải có trong chữ trên slide hoặc lời nói
-MUST = {"k-lenet-opt": ["chọn theo val không bảo đảm test", "momentum 0.9", "giá trị mặc định", "không học được"],
+# nội dung đã bỏ khỏi đồ án, và chữ không được hiện trên slide
+REMOVED = re.compile(r"bootstrap|KTC|khoảng tin cậy|Spearman|Telea|inpaint|hoán đổi|[Đđ]iểm bền|chỉ vùng nền", re.I)
+INTERNAL = re.compile(r"src/|app/|\.py\b|results/|Code:|PL ?~?\d|\{PL:|ngoài bài giảng|trad_\w+|a_lenet|a_vgg16", re.I)
+MAX_BULLETS, MAX_MEAN_WORDS = 3, 80
+N_OWN = {"thaiduy": 13, "quocduy": 12, "khoa": 12}
+# câu phải có: khóa slide → cụm trong chữ trên slide, lời nói hoặc lý giải
+MUST = {"k-lenet-opt": ["chọn theo val không bảo đảm test", "momentum 0.9", "không học được"],
         "k-vgg16-opt": ["coi như ngang", "NaN chỉ ở lô 16", "Giả thuyết"],
         "k-cnn-dev": ["sau khi đã xem kết quả lưới", "lạc quan hơn"],
-        "k-capacity": ["run cơ sở"],
-        "k-embedding": ["Hist HSV"],
-        "k-test": ["seed cao nhất"],
-        "k-gradcam-bg": ["dựa nhiều vào nền", "Chưa giải thích được", "inpainting Telea", "vùng ảnh ảnh hưởng lớn tới điểm của lớp dự đoán"],
-        "td-background": ["Hist HSV", "hậu xử lý", "inpainting Telea"],
-        "td-color-rule": ["sát ngưỡng", "trước khi chạy", "chữ số thập phân thứ ba"],
-        "qd-select-apply": ["không dùng để chọn", "L3 và test 3 seed của CNN chỉ để báo cáo"],
-        "qd-l3": ["L3 và test 3 seed chỉ để báo cáo", "Spearman"],
-        "qd-fusion-errors": ["out-of-fold", "suy biến"],
-        "chung-compare": ["học lại trên train + val", "seed cao nhất", "suy biến"],
-        "chung-robust": ["Điểm bền", "inpainting Telea"],
-        "chung-demo": ["a_vgg16 không đưa vào", "vùng ảnh ảnh hưởng lớn tới điểm của lớp dự đoán"]}
+        "k-test": ["seed cao nhất", "Test không dùng để chọn"],
+        "td-color-dev": ["Chênh này chỉ vừa vượt ngưỡng", "trước khi chạy"],
+        "td-background": ["Bốn góc", "2.5%"],
+        "qd-select-apply": ["không dùng để chọn", "trước khi chạy các lưới bổ sung"],
+        "qd-fusion-errors": ["không học ảnh đó", "không coi đây là hoàn hảo"],
+        "chung-compare": ["học lại trên train + val", "seed 42"],
+        "chung-conclusion": ["cùng một quả", "bốn góc"]}
 
 
 def lines(x) -> list:
@@ -65,7 +66,14 @@ def lines(x) -> list:
 
 
 def visible(x) -> str:
+    """Trả toàn bộ chữ người xem thấy trên một slide."""
     return "\n".join(lines(x))
+
+
+def n_words(x) -> int:
+    """Số chữ nhìn thấy (cụm có chữ hoặc số), bỏ lệnh LaTeX."""
+    t = re.sub(r"\\[a-zA-Z]+\*?", " ", visible(x))
+    return sum(bool(re.search(r"\w", w)) for w in t.split())
 
 
 def spoken_all(x) -> str:
@@ -115,9 +123,11 @@ def unsourced(text_lines, src) -> list:
 
 
 def main():
+    """Kiểm tra số trang, cấu trúc, số liệu và từ ngữ của bộ slide."""
     from src.reporting.slides.build import N_MAIN_PAGES, all_slides
     from src.reporting.slides.helpers import PRESENTERS
     from src.reporting.script import PLAN_SEC, spoken
+    from src.core.experiment import load_all
     main_s, extra = all_slides()
     keys = [x.get("key") for x in main_s]
     by_key = dict(zip(keys, main_s))
@@ -136,21 +146,10 @@ def main():
         assert [x for x in main_s if img(x) == f"idea_{idea}.png" and "ý tưởng" in x["title"]], idea
         assert "cách nhóm áp dụng" in by_key[apply]["title"], apply
     # 3
-    from src import params as P
     src = (ROOT / "src" / "params.py").read_text(encoding="utf-8")
     pkeys = {k for c in re.findall(r"#[^\n]*", src) for k in re.findall(r"\b(?:chung-[a-z0-9]+(?:-[a-z0-9]+)*|(?:qd|td|k)-[a-z0-9]+(?:-[a-z0-9]+)+)\b", c)}
-    assert pkeys and not pkeys - set(keys), f"khóa slide trong params không có trong slide: {sorted(pkeys - set(keys))}"
-    n_code = 0
-    for x in main_s:
-        for t in lines(x):
-            if t.startswith("Code: "):
-                files = re.findall(r"\b(?:src|app)/[\w/]+\.py\b", t)
-                assert files and all((ROOT / f).exists() for f in files), (x["key"], files)
-                for names in re.findall(r"src/params\.py \(([^)]*)\)", t):
-                    bad = [n for n in map(str.strip, names.split(",")) if not hasattr(P, n)]
-                    assert not bad, (x["key"], bad)
-                n_code += 1
-    assert all(any(t.startswith("Code: ") for t in lines(by_key[k])) for k in IDEA_APPLY.values()), "slide áp dụng thiếu dòng Code"
+    known = set(keys) | {x.get("key") for x in extra}
+    assert pkeys and not pkeys - known, f"khóa slide trong params không có trong slide: {sorted(pkeys - known)}"
     # 4
     n_num = 0
     for x in main_s:
@@ -174,29 +173,42 @@ def main():
     own = [sec[k] for k in PRESENTERS]
     dev = (max(own) - min(own)) / (sum(own) / len(own))
     assert dev <= 0.10, ("ba phần riêng lệch quá 10%", sec)
-    assert 1500 <= sum(sec.values()) <= 1680, sum(sec.values())
-    n_own = [cnt[k] for k in PRESENTERS]
-    assert all(12 <= n <= 14 for n in n_own) and max(n_own) - min(n_own) <= 2, cnt
+    assert 900 <= sum(sec.values()) <= 1020, sum(sec.values())
+    assert {k: cnt[k] for k in PRESENTERS} == N_OWN, cnt
     for a, b in zip(main_s, main_s[1:]):
         assert bool(a.get("handoff")) == (a["speaker"] != b["speaker"]), f"{a['key']} → {b['key']}: handoff phải có đúng khi đổi người nói"
     assert not main_s[-1].get("handoff")
     # 6
+    slug = re.compile(r"(?<![\w-])(?:" + "|".join(sorted((re.escape(c) for c in load_all() if "_" in c or c == "select"), key=len, reverse=True)) + r")(?![\w-])")
+    words = []
+    for x in main_s:
+        t = visible(x)
+        bad = INTERNAL.findall(t) + slug.findall(t)
+        assert not bad, (x["key"], "chữ nội bộ trên slide", bad)
+        assert x["key"] in ("chung-cover", "chung-toc", "chung-refs") or len(x.get("bullets", [])) <= MAX_BULLETS, (x["key"], "quá nhiều gạch đầu dòng")
+        words.append(n_words(x))
+    mean_words = sum(words) / n_pages
+    assert mean_words <= MAX_MEAN_WORDS, mean_words
+    for x in extra:
+        bad = slug.findall(visible(x)) + re.findall(r"trad_\w+|\ba_(?:lenet|vgg16)\w*", visible(x))
+        assert not bad, (x["title"], "mã thí nghiệm trên slide phụ lục", bad)
     for x in main_s + extra:
         t = visible(x) + "\n" + spoken_all(x)
+        assert not REMOVED.findall(t), (x.get("key", x["title"]), "nội dung đã bỏ", REMOVED.findall(t))
         bad = [] if x.get("key") in DROPPED_OK else DROPPED_I.findall(t)
         assert not bad, (x.get("key", x["title"]), "tên phương pháp ngoài phạm vi đồ án", bad)
     for x in main_s:
         t = visible(x) + "\n" + spoken_all(x)
         bad = [w for w in WRONG if w in t]
         assert not bad, (x["key"], "cách viết sai", bad)
-    for k, words in MUST.items():
+    for k, need in MUST.items():
         t = visible(by_key[k]) + "\n" + spoken_all(by_key[k])
-        miss = [w for w in words if w not in t]
+        miss = [w for w in need if w not in t]
         assert not miss, (k, "thiếu câu chữ bắt buộc", miss)
     # 11
-    from src.reporting.slides.refs import APPENDIX, MAIN
-    codes = {m.group(1) for x in extra if (m := re.match(r"Phụ lục\. (\w+):", x["title"]))}
-    assert not set(MAIN) - set(keys) and not set(APPENDIX) - codes, ("refs.py trỏ slide không có", set(MAIN) - set(keys), set(APPENDIX) - codes)
+    from src.reporting.slides.refs import APPENDIX
+    codes = {str(x.get("key", "")).split("-")[0] for x in extra}
+    assert not set(APPENDIX) - codes, ("refs.py trỏ slide không có", set(APPENDIX) - codes)
     n_ref = 0
     for x in main_s + extra:                             # tài liệu [k] nhắc trong chữ thì phải có ở góc slide
         labels = " ".join(t for t, _ in x.get("links", []))
@@ -251,7 +263,7 @@ def main():
         assert not pl.search((ROOT / "slides" / "bao-cao-do-an-nop.tex").read_text(encoding="utf-8")), "bao-cao-do-an-nop.tex còn chỗ trỏ phụ lục"
         msg += f"; bản nộp {len(d)} trang, không phụ lục"
     print(f"ok ({n_pages} trang chính, {len(extra)} slide phụ lục; slide riêng {cnt}; giây {sec}, tổng {sum(sec.values())} s, lệch {100 * dev:.1f}%; "
-          f"{n_num} số 4 chữ số thập phân khớp nguồn; {len(pkeys)} khóa params; {n_code} dòng Code; {n_ref} slide có tài liệu ở góc; {msg})")
+          f"{n_num} số 4 chữ số thập phân khớp nguồn; {len(pkeys)} khóa params; {mean_words:.1f} chữ mỗi trang (nhiều nhất {max(words)}); {n_ref} slide có tài liệu ở góc; {msg})")
 
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ from ...core.metrics import write_json
 
 
 def make_splits(df: pd.DataFrame, seed: int = SEED):
+    """Chia stratified 70/15/15 thành train, val, test và ghi file CSV."""
     tr, rest = train_test_split(df, test_size=0.30, stratify=df["label_id"], random_state=seed)
     va, te = train_test_split(rest, test_size=0.50, stratify=rest["label_id"], random_state=seed)
     SPLIT_DIR.mkdir(parents=True, exist_ok=True)
@@ -36,6 +37,7 @@ def make_splits(df: pd.DataFrame, seed: int = SEED):
 
 
 def phash_all(df):
+    """Tính perceptual hash 64 bit cho mọi ảnh."""
     hashes = []
     for p in df["path"]:
         with Image.open(ROOT / p) as im:
@@ -44,6 +46,7 @@ def phash_all(df):
 
 
 def pairwise_hamming(bits):
+    """Tính ma trận khoảng cách Hamming giữa mọi cặp hash."""
     b = bits.astype(np.int32)
     # khoảng cách Hamming = số bit khác nhau = a·(1-b) + (1-a)·b
     return b @ (1 - b).T + (1 - b) @ b.T
@@ -58,6 +61,7 @@ def phash_dist():
 
 
 def near_duplicates(df, split_of):
+    """Thống kê các cặp ảnh gần trùng theo ngưỡng Hamming và theo tập; trả báo cáo và ma trận khoảng cách."""
     t0 = time.time()
     bits = phash_all(df)
     D = pairwise_hamming(bits)
@@ -103,6 +107,7 @@ def near_dup_groups(D, th):
 
 
 def fig_pairs_by_distance(df, imgs, D, path, dists=(2, 4, 6, 8), n=8):
+    """Vẽ các cặp ảnh ví dụ ở từng mức khoảng cách Hamming."""
     iu = np.triu_indices(len(df), k=1)
     d = D[iu]
     rng = np.random.default_rng(SEED)
@@ -118,6 +123,7 @@ def fig_pairs_by_distance(df, imgs, D, path, dists=(2, 4, 6, 8), n=8):
 
 
 def fig_closest_pairs(rep, path):
+    """Vẽ 8 cặp ảnh có hash gần nhau nhất."""
     pairs = rep["closest_pairs"][:8]
     fig, axes = plt.subplots(2, 8, figsize=(16, 4.6))
     for j, pr in enumerate(pairs):
@@ -135,6 +141,7 @@ def fig_closest_pairs(rep, path):
 
 
 def data_stats(df, splits, imgs):
+    """Đếm ảnh theo lớp và tập, tính màu trung bình, vẽ biểu đồ phân bố và lưới ảnh mẫu."""
     counts = {s: splits[s]["label"].value_counts().reindex(CLASSES).astype(int).tolist() for s in splits}
     stats = {"class_names": CLASS_NAMES, "counts_per_split": counts,
              "total_per_class": df["label"].value_counts().reindex(CLASSES).astype(int).tolist()}
@@ -166,6 +173,7 @@ def data_stats(df, splits, imgs):
 
 
 def main():
+    """Chia dữ liệu, thống kê và kiểm tra ảnh gần trùng, ghi vào results/data/."""
     argparse.ArgumentParser(description=__doc__).parse_args()
     df = list_images()
     splits = make_splits(df)

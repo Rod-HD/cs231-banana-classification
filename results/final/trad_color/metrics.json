@@ -58,14 +58,6 @@
   "config": "CCV (8 mức, ngưỡng 0.5%) + LogReg C=10",
   "group": "Truyền thống (màu)",
   "eval_set": "test (371 ảnh)",
-  "macro_f1_ci95": [
-    0.9884408782217924,
-    1.0
-  ],
-  "accuracy_ci95": [
-    0.9919137466307277,
-    1.0
-  ],
   "n_errors": 1,
   "dev_score": "0.9967 ± 0.0020",
   "dev_score_kind": "Macro-F1 lúc chọn (5-fold CV hoặc val)",

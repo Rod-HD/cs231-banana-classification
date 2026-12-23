@@ -1,6 +1,6 @@
 """Sinh số liệu cho các ví dụ tính tay trong báo cáo (mục 9 của kế hoạch):
 (1) khoảng cách giữa hai vector moment màu, (2) Precision/Recall một lớp từ Confusion Matrix trên test,
-(3) số tham số một lớp CNN (lấy từ results/N1). Kết quả: results/hand_calc/.
+(3) số tham số một lớp CNN (lấy từ results/cnn_so_tham_so). Kết quả: results/hand_calc/.
 
     python -m src.experiments.chung.hand_calc
 """
@@ -18,6 +18,7 @@ from ...core.report_utils import exp_dir, posix, save_json, save_table
 
 
 def main():
+    """Sinh số liệu cho các ví dụ tính tay (khoảng cách vector, Precision/Recall, số tham số) vào results/hand_calc/."""
     argparse.ArgumentParser(description=__doc__).parse_args()
     out = exp_dir("hand_calc"); df = list_images(); imgs = load_all_images(256)
     dev, _ = dev_and_test()
@@ -55,8 +56,8 @@ def main():
     cm_rows = [dict({"Thực tế \\ Dự đoán": CLASS_NAMES[i]}, **{CLASS_NAMES[j]: int(cm[i, j]) for j in range(4)})
                for i in range(4)]
     save_table("hand_calc", cm_rows, "table_cm_a_vgg16", title="Ví dụ 2: Confusion Matrix của a_vgg16 trên test")
-    n1 = json.loads((RESULTS_DIR / "N1" / "metrics.json").read_text())
-    res["param_example"] = [r for r in n1["a_lenet"] if r["Lớp"] == "conv2"][0]
+    cnn_so_tham_so = json.loads((RESULTS_DIR / "cnn_so_tham_so" / "metrics.json").read_text())
+    res["param_example"] = [r for r in cnn_so_tham_so["a_lenet"] if r["Lớp"] == "conv2"][0]
     save_json(out / "metrics.json", res)
     print(json.dumps({k: v for k, v in res.items()
                       if k not in ("x", "y", "confusion_matrix_a_vgg16_test", "reported_per_class")},

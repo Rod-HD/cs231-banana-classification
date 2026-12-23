@@ -58,14 +58,6 @@
   "config": "Cạnh Roberts + KNN k=1, Manhattan, ưu tiên điểm gần",
   "group": "Truyền thống (cạnh)",
   "eval_set": "test (371 ảnh)",
-  "macro_f1_ci95": [
-    0.9437097788017657,
-    0.9824303504198355
-  ],
-  "accuracy_ci95": [
-    0.9487870619946092,
-    0.9838274932614556
-  ],
   "n_errors": 12,
   "dev_score": "0.9550 ± 0.0147",
   "dev_score_kind": "Macro-F1 lúc chọn (5-fold CV hoặc val)",

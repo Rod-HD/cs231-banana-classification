@@ -1,4 +1,4 @@
-"""Các phép biến đổi ảnh dùng để kiểm chứng giả thuyết (M1, M2, M6, C1, C4, N8).
+"""Các phép biến đổi ảnh dùng để kiểm chứng giả thuyết (xáo trộn ô ảnh, đổi độ sáng, ảnh xám (bỏ màu), toán tử cạnh và nhiễu, che 25% ảnh, độ bền khi ảnh bị biến đổi (val)).
 Mọi hàm nhận ảnh RGB uint8 và trả về ảnh RGB uint8 cùng kích thước. Phép nào có yếu tố
 ngẫu nhiên thì nhận `rng` để kết quả lặp lại được."""
 from __future__ import annotations
@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 from ..config import SEED
-from ..params import L5_CROP_MARGIN, L5_LEVELS
+from ..params import VUNG_ANH_CROP_MARGIN, VUNG_ANH_LEVELS
 
 
 def shuffle_grid(img, rng, n: int = 4):
@@ -31,11 +31,13 @@ def scale_v(img, rng=None, factor: float = 1.0):
 
 
 def to_gray(img, rng=None):
+    """Chuyển ảnh sang xám, vẫn giữ 3 kênh."""
     g = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
     return np.repeat(g[..., None], 3, axis=2)
 
 
 def gauss_noise(img, rng, sigma: float = 10.0):
+    """Cộng nhiễu Gauss độ lệch chuẩn sigma vào ảnh."""
     noise = rng.normal(0.0, sigma, img.shape)
     return np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
 
@@ -51,29 +53,32 @@ def occlude(img, rng, frac: float = 0.25):
 
 
 def rotate(img, rng=None, angle: float = 15.0):
+    """Xoay ảnh quanh tâm một góc (độ), phần trống lấp bằng điểm ảnh ở biên."""
     h, w = img.shape[:2]
     M = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
     return cv2.warpAffine(img, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 def hflip(img, rng=None):
+    """Lật ảnh theo chiều ngang."""
     return img[:, ::-1].copy()
 
 
 def vflip(img, rng=None):
+    """Lật ảnh theo chiều dọc."""
     return img[::-1].copy()
 
 
 def region(img, rng=None, level: str = "bg"):
-    """L5: vùng ảnh đưa vào rút đặc trưng, theo mask của S1
+    """Lưới vùng ảnh: vùng ảnh đưa vào rút đặc trưng, theo mask của so các cách tách nền
     (segmentation.banana_mask: Otsu trên khoảng cách màu tới nền).
-    bg: nền phẳng (preprocess.flatten_background); crop: cắt theo khung bao của mask, lề L5_CROP_MARGIN, giữ nền
+    bg: nền phẳng (preprocess.flatten_background); crop: cắt theo khung bao của mask, lề VUNG_ANH_CROP_MARGIN, giữ nền
     (preprocess.crop_to_object); bg+crop: nền phẳng rồi cắt."""
     from .preprocess import crop_to_object, flatten_background
     from .segmentation import banana_mask
     m = banana_mask(img)
     out = flatten_background(img, m) if level.startswith("bg") else img
-    return crop_to_object(out, m, L5_CROP_MARGIN) if level.endswith("crop") else out
+    return crop_to_object(out, m, VUNG_ANH_CROP_MARGIN) if level.endswith("crop") else out
 
 
 TRANSFORMS = {
@@ -92,8 +97,8 @@ TRANSFORMS = {
     "rot30": (rotate, {"angle": 30.0}),
     "hflip": (hflip, {}),
     "vflip": (vflip, {}),
-    # L5: bộ ảnh mới (tag all256_l5_<mức>) nên khóa cache mới
-    **{f"l5_{lv}": (region, {"level": lv}) for lv in L5_LEVELS},
+    # Lưới vùng ảnh: bộ ảnh mới (tag all256_vung_anh_<mức>) nên khóa cache mới
+    **{f"vung_anh_{lv}": (region, {"level": lv}) for lv in VUNG_ANH_LEVELS},
 }
 
 

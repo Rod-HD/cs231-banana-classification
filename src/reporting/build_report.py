@@ -34,7 +34,7 @@ def table(path: str) -> str:
 
 
 def value(spec: str) -> str:
-    """{{V:file.json:khóa.khóa}}: một số trong JSON, 4 chữ số thập phân (chỉ số danh sách viết bằng số, ví dụ macro_f1_ci95.0)."""
+    """{{V:file.json:khóa.khóa}}: một số trong JSON, 4 chữ số thập phân (chỉ số danh sách viết bằng số, ví dụ test_macro_f1_seeds.0)."""
     spec, _, fmt = spec.partition("!")       # {{V:...!.1f}}: định dạng khác (khóa có thể chứa "|")
     path, key = spec.rsplit(":", 1)
     v = json.loads((ROOT / path).read_text(encoding="utf-8"))
@@ -80,6 +80,7 @@ def refresh_readme(path="README.md"):
 
 
 def main():
+    """Dựng report.md và report.docx từ file mẫu, rồi cập nhật bảng trong README.md."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--template", default="report/report_template.md")
     ap.add_argument("--out", default="report/report.md")

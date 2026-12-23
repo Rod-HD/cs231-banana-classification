@@ -2,6 +2,7 @@
 
 Mỗi slide: {"title": str, "bullets": [str | (str, cấp)], "image": đường_dẫn, "table": đường_dẫn_md hoặc list hàng,
             "notes": str (ghi chú thuyết trình), "layout": "title" | "content", "section": tên phần (thêm trang tiêu đề phần trước slide),
+            "blocks": [(tiêu đề, [ý])] (khối bo góc xếp dọc, "blocks_side": đặt cạnh nhau),
             "pl": số phụ lục (đánh "PL k")}.
 """
 from __future__ import annotations
@@ -12,15 +13,18 @@ from pathlib import Path
 from PIL import Image
 from pptx import Presentation
 from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Emu, Inches, Pt
 
 AUTHOR = "Nhóm đồ án CS231"
 W, H = Inches(13.333), Inches(7.5)
 ACCENT = RGBColor(0x1F, 0x4E, 0x79)
+BLOCK_BG = RGBColor(0xF4, 0xF7, 0xFB)              # nền khối, như uitbg của theme Beamer
 
 
 def md_rows(path_or_rows, max_rows=None):
+    """Trả các hàng của bảng từ file markdown hoặc từ list có sẵn, có thể giới hạn số hàng."""
     if isinstance(path_or_rows, (list, tuple)):
         rows = path_or_rows
     else:
@@ -30,6 +34,7 @@ def md_rows(path_or_rows, max_rows=None):
 
 
 def _text(tf, items, size):
+    """Ghi các gạch đầu dòng (có cấp, có chữ đậm) vào khung chữ."""
     tf.clear(); tf.word_wrap = True
     first = True
     for it in items:
@@ -55,13 +60,17 @@ def _picture(sl, path, left, top, w_max, h_max):
 
 
 def _table(sl, s, left, top, w, h_max):
+    """Thêm bảng vào slide, chia bề rộng cột và chọn cỡ chữ theo nội dung."""
     rows = md_rows(s["table"], s.get("max_rows"))
     if s.get("cols"):
         idx = [rows[0].index(c) for c in s["cols"]]; rows = [[r[i] for i in idx] for r in rows]
     nr, nc = len(rows), len(rows[0])
     rh = min(Inches(0.45), Emu(int(h_max / nr)))
     t = sl.shapes.add_table(nr, nc, left, top, w, Emu(rh * nr)).table
-    fs = s.get("table_size", 14 if nc <= 4 and nr <= 8 else 11 if nc <= 7 else 9)
+    size = [max(8, *(len(row[j]) for row in rows)) for j in range(nc)]            # bề rộng cột theo ô dài nhất
+    for j, n in enumerate(size):
+        t.columns[j].width = Emu(int(w * n / sum(size)))
+    fs = s.get("table_size", 16 if nc <= 5 and nr <= 8 and w > Inches(10) else 14 if nc <= 4 and nr <= 8 else 11 if nc <= 7 else 9)
     for i, r in enumerate(rows):
         for j, v in enumerate(r):
             c = t.cell(i, j); c.text = v
@@ -86,7 +95,25 @@ def _links(sl, links):
         r.font.size = Pt(10)
 
 
+def _blocks(sl, groups, side, left, top, w, h):
+    """Khối bo góc như block của bản Beamer: khung nền nhạt chứa các ý, dải tiêu đề màu đậm ở trên."""
+    gap, n = Inches(0.3), len(groups)
+    bw, bh = ((w - gap * (n - 1)) // n, min(h, Inches(3.6))) if side else (w, min(Inches(2.5), (h - gap * (n - 1)) // n))
+    for i, (title, items) in enumerate(groups):
+        x, y = (left + i * (bw + gap), top) if side else (left, top + i * (bh + gap))
+        for text, fill, height, size, color in ((None, BLOCK_BG, bh, 20, None), (title, ACCENT, Inches(0.55), 20, RGBColor(255, 255, 255))):
+            box = sl.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, x, y, bw, height)
+            box.adjustments[0] = Inches(0.12) / min(bw, height)       # cùng bán kính bo góc cho khung và dải tiêu đề
+            box.fill.solid(); box.fill.fore_color.rgb = fill; box.line.color.rgb = ACCENT
+            if text:
+                _text(box.text_frame, [f"**{text}**"], size)
+                box.text_frame.paragraphs[0].runs[0].font.color.rgb = color
+        body = sl.shapes.add_textbox(x + Inches(0.15), y + Inches(0.65), bw - Inches(0.3), bh - Inches(0.7))
+        _text(body.text_frame, ["• " + t for t in items], 20)
+
+
 def build(slides: list[dict], out: Path, title: str, logo: Path | None = None):
+    """Dựng file .pptx từ danh sách slide."""
     prs = Presentation(); prs.slide_width, prs.slide_height = W, H
     blank = prs.slide_layouts[6]
     pages = []                                           # trang tiêu đề phần như \AtBeginSection của bản Beamer, để số trang khớp PDF
@@ -113,8 +140,14 @@ def build(slides: list[dict], out: Path, title: str, logo: Path | None = None):
             top = Inches(1.2); left = Inches(0.5); avail_w = Inches(12.3); avail_h = H - top - Inches(0.5)
             if s.get("links"):
                 _links(sl, s["links"]); avail_h -= Inches(0.15)
+            if s.get("blocks"):
+                _blocks(sl, s["blocks"], s.get("blocks_side"), left, top, avail_w, avail_h)
             has_side = s.get("bullets") and (s.get("image") or s.get("table"))
-            if s.get("bullets"):
+            if has_side and s.get("stack"):              # như bản Beamer: bảng, hình ở trên hết bề ngang, chữ ở dưới
+                th = Emu(sum(Inches(0.1) + Inches(0.32) * -(-len(b if isinstance(b, str) else b[0]) // 115) for b in s["bullets"]))
+                bb = sl.shapes.add_textbox(left, top + avail_h - th - Inches(0.1), avail_w, th); _text(bb.text_frame, s["bullets"], s.get("size", 18))
+                avail_h -= th + Inches(0.2); has_side = False
+            elif s.get("bullets"):
                 bw = Inches(4.6) if has_side else avail_w
                 bb = sl.shapes.add_textbox(left, top, bw, avail_h); _text(bb.text_frame, s["bullets"], s.get("size", 18 if has_side else 20))
                 if has_side:

@@ -15,6 +15,7 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 
 
 def folds(y, groups=None, n_splits: int = N_FOLDS, seed: int = SEED):
+    """Trả danh sách 5-fold stratified (chỉ số train, chỉ số chấm); có groups thì giữ ảnh cùng nhóm trong một fold."""
     if groups is None:
         return list(StratifiedKFold(n_splits, shuffle=True, random_state=seed).split(np.zeros(len(y)), y))
     from sklearn.model_selection import StratifiedGroupKFold
@@ -65,4 +66,5 @@ def strip(res: dict) -> dict:
 
 
 def fmt(m, s=None, d=4):
+    """Định dạng một số, kèm "± độ lệch chuẩn" nếu có."""
     return f"{m:.{d}f}" if s is None else f"{m:.{d}f} ± {s:.{d}f}"

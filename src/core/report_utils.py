@@ -15,6 +15,7 @@ plt.rcParams.update({"figure.dpi": 110, "axes.grid": True, "grid.alpha": 0.3, "f
 
 
 def md_table(rows: list[dict], cols: list[str] | None = None) -> str:
+    """Đổi danh sách các dòng (dict) thành bảng markdown."""
     cols = cols or list(rows[0].keys())
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     for r in rows:
@@ -23,12 +24,14 @@ def md_table(rows: list[dict], cols: list[str] | None = None) -> str:
 
 
 def exp_dir(name: str) -> Path:
+    """Trả thư mục results/<tên>/, tạo nếu chưa có."""
     d = RESULTS_DIR / name
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
 def save_json(path, obj):
+    """Ghi đối tượng ra file JSON."""
     Path(path).write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=float))
 
 
@@ -45,6 +48,7 @@ def posix(path) -> str:
 
 
 def pm(mean, std, d=4):
+    """Định dạng "trung bình ± độ lệch chuẩn"."""
     return f"{mean:.{d}f} ± {std:.{d}f}"
 
 

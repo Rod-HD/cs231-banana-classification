@@ -1,7 +1,7 @@
 """Kiểm tra code lưới bổ sung không huấn luyện, không đọc kết quả thật để chọn (assert thuần):
 python -m tests.test_new_grids
 
-1. Số cấu hình / ô: L4a 142, L4b 1512, L4c 495, L5 2175, L6 270, L10 1020, L9 35, L1 1925; L11 9 ô, L12 4 ô,
+1. Số cấu hình / ô: lưới C mở rộng 142, lưới ghép ba phần 1512, lưới tham số HOG 495, lưới vùng ảnh 2175, lưới số bin 270, lưới màu chủ đạo và CCV 1020, lưới embedding VGG16 35, lưới chính 1925; lưới ảnh vào và learning rate của LeNet 9 ô, lưới learning rate của VGG16 4 ô,
    opt_cells 12 ô.
 2. Tên run sinh ra khớp run_name của src.models.cnn.train (cả seed 43/44, ô bộ tối ưu); tham số mới tạo khóa cache mới.
 3. Quy tắc chọn (keep_or_replace, pick_cell) trên số giả, kể cả ca biên: đúng ngưỡng, sát ngưỡng do sai số số thực,
@@ -21,24 +21,25 @@ import src.core.report_utils as RU
 from src.config import RESULTS_DIR
 from src.experiments.chung import grid as G
 from src.experiments.khoa import grid_cnn as K
-from src.experiments.quocduy import grid_l4 as Q
+from src.experiments.quocduy import grid_extra as Q
 from src.experiments.thaiduy import grid as T
 
 
 def n(tasks):
+    """Đếm tổng số cấu hình của danh sách việc."""
     return sum(len(t["cfgs"]) for t in tasks)
 
 
 # 1. số cấu hình / ô
-assert (n(Q.l4a_tasks()), n(Q.l4b_tasks()), n(Q.l4c_tasks())) == (142, 1512, 495)
-assert (n(T.l5_tasks()), n(T.l6_tasks()), n(T.l10_tasks()), n(K.l9_tasks())) == (2175, 270, 1020, 35)
-assert sum(len(G.clf_grid(p)) for _, _, p in G.feature_sets()) == 1925                   # L1: 1925 cấu hình
-l11, l12 = K.l11_grids(), K.l12_grids()
-assert list(l11) == ["a_lenet"] and len(l11["a_lenet"]) == 9
-assert list(l12) == ["a_vgg16"] and len(l12["a_vgg16"]) == 4
+assert (n(Q.luoi_c_mo_rong_tasks()), n(Q.luoi_ghep_ba_tasks()), n(Q.luoi_hog_tasks())) == (142, 1512, 495)
+assert (n(T.luoi_vung_anh_tasks()), n(T.luoi_so_bin_tasks()), n(T.luoi_ccv_tasks()), n(K.luoi_embedding_tasks())) == (2175, 270, 1020, 35)
+assert sum(len(G.clf_grid(p)) for _, _, p in G.feature_sets()) == 1925                   # lưới chính: 1925 cấu hình
+luoi_lenet_anh_lr, luoi_vgg16_lr = K.luoi_lenet_anh_lr_grids(), K.luoi_vgg16_lr_grids()
+assert list(luoi_lenet_anh_lr) == ["a_lenet"] and len(luoi_lenet_anh_lr["a_lenet"]) == 9
+assert list(luoi_vgg16_lr) == ["a_vgg16"] and len(luoi_vgg16_lr["a_vgg16"]) == 4
 base_runs = {r for m in G.CNN_RUNS for r, _ in G.CNN_RUNS[m]["cells"].values()}
-assert sum(r in base_runs for r, _ in l11["a_lenet"].values()) == 3                # ô lr 1e-3 = lưới cơ sở, giữ tên run
-assert {r for r, _ in l12["a_vgg16"].values()} == {r for r, _ in G.CNN_RUNS["a_vgg16"]["cells"].values()}
+assert sum(r in base_runs for r, _ in luoi_lenet_anh_lr["a_lenet"].values()) == 3                # ô lr 1e-3 = lưới cơ sở, giữ tên run
+assert {r for r, _ in luoi_vgg16_lr["a_vgg16"].values()} == {r for r, _ in G.CNN_RUNS["a_vgg16"]["cells"].values()}
 opt = G.opt_cells("a_lenet_s128", ["--size", "128", "--tag", "s128"], 1e-3)
 # Adam × 3 lô, SGD × 3 lr × 3 lô
 assert len(opt) == 12 and sum(lab.startswith("Bộ tối ưu: adam") for lab in opt) == 3
@@ -62,7 +63,7 @@ def run_name(model, args):
     return name + (f"_{args[args.index('--tag') + 1]}" if "--tag" in args else "")
 
 
-all_cells = [(m, r, a) for g in (l11, l12, {"a_lenet": opt}) for m, c in g.items() for r, a in c.values()]
+all_cells = [(m, r, a) for g in (luoi_lenet_anh_lr, luoi_vgg16_lr, {"a_lenet": opt}) for m, c in g.items() for r, a in c.values()]
 for m, r, a in all_cells:
     assert run_name(m, a) == r, (m, r, a)
     for s in (43, 44):
@@ -74,12 +75,12 @@ assert G.seeded("a_lenet_s128", ["--size", "128", "--tag", "s128"], 43) == (
 from src.experiments.khoa.__main__ import STEPS as KSTEPS
 for kind, r, a in (s for s in KSTEPS if isinstance(s, tuple)):
     assert kind == "train" and run_name(a.split()[1], a.split()[2:]) == r, (r, a)
-l1_parts = {json.dumps(p, sort_keys=True) for _, _, ps in G.feature_sets() for p in ps}
-new_parts = [p for t in Q.l4c_tasks() + T.l6_tasks() for p in t["parts"]]
+luoi_chinh_parts = {json.dumps(p, sort_keys=True) for _, _, ps in G.feature_sets() for p in ps}
+new_parts = [p for t in Q.luoi_hog_tasks() + T.luoi_so_bin_tasks() for p in t["parts"]]
 # khóa cache mới
-assert len(new_parts) == 17 and not any(json.dumps(p, sort_keys=True) in l1_parts for p in new_parts)
+assert len(new_parts) == 17 and not any(json.dumps(p, sort_keys=True) in luoi_chinh_parts for p in new_parts)
 assert all(set(p[1]) == {"size", "cell", "bins"} for p in new_parts if p[0] == "hog")
-assert {t["variant"] for t in T.l5_tasks()} == {"l5_bg", "l5_crop", "l5_bg+crop"}
+assert {t["variant"] for t in T.luoi_vung_anh_tasks()} == {"vung_anh_bg", "vung_anh_crop", "vung_anh_bg+crop"}
 from src.features.hog import hog_dim
 from src.models.traditional import _params, features_of_images
 fake2 = np.random.default_rng(2).integers(0, 256, (2, 256, 256, 3), dtype=np.uint8)

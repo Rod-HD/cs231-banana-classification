@@ -26,6 +26,7 @@ env = dict(os.environ, PYTHONUTF8="1", TF_CPP_MIN_LOG_LEVEL="2")
 
 
 def help_(m):
+    """Chạy một module với --help và trả kết quả tiến trình."""
     return subprocess.run([sys.executable, "-m", m, "--help"], cwd=ROOT, env=env, capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
 

@@ -58,14 +58,6 @@
   "config": "a_lenet (biến thể: a_lenet_s128_sgd1e-3_b16)",
   "group": "CNN",
   "eval_set": "test (371 ảnh)",
-  "macro_f1_ci95": [
-    0.9357202997637717,
-    0.9779646243614796
-  ],
-  "accuracy_ci95": [
-    0.9433288409703504,
-    0.9811320754716981
-  ],
   "n_errors": 14,
   "dev_score": "0.9695",
   "dev_score_kind": "Macro-F1 lúc chọn (5-fold CV hoặc val)",

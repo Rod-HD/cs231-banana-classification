@@ -8,7 +8,7 @@ Phần cố định docs/kich-ban-phan-co-dinh.md (demo, cắt giờ, hỏi đá
   {{p:<TÊN trong src/params.py>#khóa}}     giá trị tham số, cùng cách định dạng
   {{code:<file>#<đoạn code>}}             `file:dòng` (`đoạn code`): dòng đầu tiên chứa đoạn code, tìm lúc dựng nên không lệch khi code đổi
   {{trang:<khóa slide>}}, {{PL:<khóa>}}   số trang chính, số trang phụ lục
-  {{BANG_CAT_GIO}}, {{BANG_THANG_GIA_TRI}} bảng sinh ở file này (cut_plan, SCALE_CODE)
+  {{BANG_THANG_GIA_TRI}}                  bảng sinh ở file này (SCALE_CODE)
 """
 from __future__ import annotations
 
@@ -16,64 +16,15 @@ import re
 
 from .. import params as P
 from ..config import ROOT
-from .slides.helpers import PRESENTERS, WORDS_PER_SEC, dicts, f4, fin, j, n_test, num
+from .slides.helpers import PRESENTERS, WORDS_PER_SEC, dicts, f4, j, num
 
 TOL = 1.15               # lời nói một trang không quá số giây × WORDS_PER_SEC × TOL tiếng
 # tổng giây theo phần (khóa who), mỗi trang = số tiếng ÷ WORDS_PER_SEC (build.main_slides); ba phần riêng lệch nhau ≤ 10%
-# ((max - min) / trung bình), tổng phần chính 1500-1680 s. Phần chung không tính vào khối lượng của ai.
+# ((max - min) / trung bình), tổng phần chính 900-1020 s (15-17 phút). Phần chung không tính vào khối lượng của ai.
 # Sửa lời nói thì dựng lại rồi cập nhật bảng này theo bảng đầu kịch bản (tests/test_slides, tests/test_script kiểm).
-PLAN_SEC = {"chung": 510, "quocduy": 374, "thaiduy": 395, "khoa": 382}
+PLAN_SEC = {"chung": 328, "quocduy": 220, "thaiduy": 229, "khoa": 237}
 ORDER = ["chung", "thaiduy", "quocduy", "khoa"]
-CUT_RANGE = (1390, 1460)  # bản rút: tổng giây (khoảng 23-24 phút), giây tính theo số tiếng
-DEMO_CUT_SEC = 45         # demo của bản rút: chỉ bước 1 và bước 3, gồm thời gian thao tác
 
-
-def cut_plan() -> dict:
-    """Bản rút: khóa slide → cách nói. Cách nói: chuỗi = nói nguyên văn; k = k câu đầu của lời nói; -k = bỏ k câu cuối;
-    ("tab", a, b) = demo chỉ làm các tab đó. Chỉ rút trang tổng quan, trang ý tưởng (phương pháp đã học) và vài trang phụ của phần thực nghiệm;
-    không rút trang chọn cấu hình, trang phân tích lỗi, trang phiếu chấm (xem docs/kich-ban-phan-co-dinh.md mục 4).
-    Số giây của trang rút = số tiếng của câu nói ÷ WORDS_PER_SEC (cut_summary), riêng demo DEMO_CUT_SEC."""
-    return {"chung-toc": "Bài trình bày gồm năm phần như trên slide.",
-            "chung-illustration": "Hình này minh họa phát biểu vừa nêu.",
-            "chung-scope": 1, "chung-methods": -1,
-            "chung-demo": ("tab", 1, 3),
-            "td-color-idea": "Đặc trưng màu đếm tỉ lệ điểm ảnh theo từng khoảng màu, bỏ vị trí và gồm cả màu nền.",
-            "td-edge-idea": "Toán tử cạnh cho độ lớn gradient trên ảnh xám: chỉ có hình dạng, không có màu.",
-            "td-knn-idea": "KNN không học tham số: ảnh mới lấy nhãn của các ảnh train gần nhất.",
-            "td-segment-idea": "Phân đoạn bằng ngưỡng; trên ảnh xám, ngưỡng cắt mất một phần quả vì vỏ vàng sáng gần bằng nền.",
-            "qd-hog-idea": "Phần của em gồm HOG, Logistic Regression, ghép đặc trưng và cách chọn mô hình; HOG đếm hướng gradient theo từng ô.",
-            "qd-linear-idea": 1,
-            "qd-fusion-idea": "Ghép đặc trưng thì phải chuẩn hóa trước khi nối, nếu không HOG nhiều chiều lấn át phần màu.",
-            "k-lenet-idea": 1,
-            "k-transfer-idea": "Transfer learning: dùng thân VGG16 đã học trên ImageNet, đóng băng, chỉ học phần đầu mới.",
-            "k-capacity": 2}
-
-
-def cut_text(x, how) -> str:
-    """Lời nói của một trang trong bản rút (chỉ dẫn thao tác [ ] của demo được giữ)."""
-    t = x["notes"]
-    if isinstance(how, str):
-        return how
-    if isinstance(how, tuple):                           # demo: câu mở đầu + các tab được giữ
-        head, *tabs = re.split(r"(?=\[Tab \d)|(?=\[Nếu còn thời gian)", t)
-        return " ".join([head.strip()] + [b.strip() for b in tabs if re.match(r"\[Tab (\d)", b) and int(re.match(r"\[Tab (\d)", b).group(1)) in how[1:]])
-    sents = re.split(r"(?<=[.!?])\s+", t.strip())          # số thập phân không có dấu cách sau dấu chấm
-    return " ".join(sents[:how])
-
-
-def cut_summary(main) -> dict:
-    """Tổng giây của bản rút theo phần (chung, thaiduy, quocduy, khoa) và từng trang rút: {khóa: (giây, lời nói)}."""
-    plan = cut_plan()
-    part = lambda x: "chung" if x["who"] == "chung" else x["speaker"]
-    pages = {}
-    for x in main:
-        if x["key"] in plan:
-            t = cut_text(x, plan[x["key"]])
-            pages[x["key"]] = (DEMO_CUT_SEC if x["key"] == "chung-demo" else max(3, round(n_tieng(t) / WORDS_PER_SEC)), t)
-    sec = dict.fromkeys(ORDER, 0)
-    for x in main:
-        sec[part(x)] += pages[x["key"]][0] if x["key"] in pages else x["sec"]
-    return {"sec": sec, "pages": pages}
 # Thang giá trị đầu vào (params.INPUT_SCALE) → dòng code thật làm việc đó: [(file, đoạn code)]
 SCALE_CODE = {
     "Ảnh đọc vào, mọi mô hình": [("src/core/data.py", "cv2.COLOR_BGR2RGB"), ("src/core/data.py", "interpolation=cv2.INTER_AREA")],
@@ -100,6 +51,7 @@ def spoken(x) -> str:
 
 
 def limit(x) -> int:
+    """Số tiếng tối đa được nói trên một trang, tính theo số giây của trang."""
     return int(x.get("sec", 0) * WORDS_PER_SEC * TOL)
 
 
@@ -147,29 +99,15 @@ def value(spec: str, src: str = "v") -> str:
 
 
 def fill(text: str, pages: dict, pl: dict) -> str:
+    """Thay các chỗ {{...}} trong văn bản bằng giá trị, vị trí trong code, số trang và số trang phụ lục."""
     text = re.sub(r"\{\{([vp]):(.+?)\}\}", lambda m: value(m.group(2), m.group(1)), text)
     text = re.sub(r"\{\{code:([^#}]+)#(.+?)\}\}", lambda m: code_ref(m.group(1), m.group(2)), text)
     text = re.sub(r"\{\{trang:([^}]+)\}\}", lambda m: str(pages[m.group(1)]), text)
     return re.sub(r"\{\{PL:([^}]+)\}\}", lambda m: f"PL {pl[m.group(1)]}", text)
 
 
-def cut_table(main, pages) -> list:
-    """Bảng "Nếu thiếu thời gian" (bản rút, cut_plan)."""
-    L = ["| Trang | Nội dung | Người nói | Bình thường | Bản rút | Câu nói trong bản rút (số tiếng) |", "|---|---|---|---|---|---|"]
-    cs = cut_summary(main)
-    for p, x in zip(pages, main):
-        if x["key"] in cs["pages"]:
-            keep, t = cs["pages"][x["key"]]
-            say = f"demo chỉ làm bước 1 (dự đoán) và bước 3 (Grad-CAM): \"{t}\"" if x["key"] == "chung-demo" else f"\"{t}\""
-            L.append(f"| {p} | {x['title']} | {PRESENTERS[x['speaker']]} | {x['sec']} s | {keep} s | {say} ({n_tieng(t)} tiếng) |")
-    sec = cs["sec"]; total = sum(sec.values()); full = sum(x["sec"] for x in main)
-    own = [sec[k] for k in ORDER[1:]]
-    L += ["", "Còn lại theo phần: " + "; ".join(f"{'phần chung' if k == 'chung' else PRESENTERS[k]} {sec[k]} s" for k in ORDER)
-          + f". Tổng {total} s (khoảng {total / 60:.1f} phút) so với {full} s; ba phần riêng lệch {100 * (max(own) - min(own)) / (sum(own) / 3):.1f}%."]
-    return L
-
-
 def scale_table() -> list:
+    """Lập bảng markdown về thang giá trị đầu vào của từng thành phần và nơi trong code."""
     L = ["| Thành phần | Thang giá trị | Nơi trong code |", "|---|---|---|"]
     for k, (desc, _) in P.INPUT_SCALE.items():
         L.append(f"| {k} | {desc} | " + "; ".join(code_ref(f, n) for f, n in SCALE_CODE[k]) + " |")
@@ -231,6 +169,6 @@ def write_script(main, out, extra=()):
     if over:
         print(f"CẢNH BÁO kịch bản: lời nói vượt giới hạn ở trang {over}")
     fixed = (ROOT / "docs" / "kich-ban-phan-co-dinh.md").read_text(encoding="utf-8").strip()
-    fixed = fixed.replace("{{BANG_CAT_GIO}}", "\n".join(cut_table(main, pages))).replace("{{BANG_THANG_GIA_TRI}}", "\n".join(scale_table()))
+    fixed = fixed.replace("{{BANG_THANG_GIA_TRI}}", "\n".join(scale_table()))
     L += [fill(fixed, {x["key"]: p for p, x in zip(pages, main)}, pl), ""]
     out.write_text("\n".join(L), encoding="utf-8")

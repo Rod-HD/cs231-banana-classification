@@ -58,14 +58,6 @@
   "config": "Hist H-S + HOG + LogReg C=100, chuẩn hóa từng phần",
   "group": "Truyền thống (ghép)",
   "eval_set": "test (371 ảnh)",
-  "macro_f1_ci95": [
-    1.0,
-    1.0
-  ],
-  "accuracy_ci95": [
-    1.0,
-    1.0
-  ],
   "n_errors": 0,
   "dev_score": "0.9964 ± 0.0031",
   "dev_score_kind": "Macro-F1 lúc chọn (5-fold CV hoặc val)",

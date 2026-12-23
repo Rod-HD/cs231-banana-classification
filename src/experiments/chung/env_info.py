@@ -31,6 +31,7 @@ def gpu_name() -> str:
 
 
 def main():
+    """Ghi phiên bản Python, thư viện và cấu hình máy vào results/environment*.txt."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--who", choices=["quocduy", "thaiduy", "khoa"], help="ghi results/environment_<người>.txt")
     who = ap.parse_args().who

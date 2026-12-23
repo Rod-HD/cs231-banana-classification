@@ -2,16 +2,16 @@
 File này giữ phần dùng chung của lưới và các bước tổng hợp; phần chạy lưới của từng người nằm trong thư mục của
 người đó.
 
-L1: mọi đặc trưng đơn và mọi cặp ghép (màu × hình dạng), với mọi cấu hình KNN và Logistic Regression; 5-fold CV trên
-    train+val. Mỗi họ ghi results/L1/records/<họ>.json: họ màu do src.experiments.thaiduy.color_grid (L1-mau), họ
-    cạnh do src.experiments.thaiduy.edge_grid (L1-canh), họ HOG/ghép do src.experiments.quocduy.grid (L1-hinh). Mã L1
-    ở đây gộp records/ thành results/L1/metrics.json rồi dựng bảng. Lưới có 1925 cấu hình.
-L3: (src.experiments.quocduy.grid) mỗi cấu hình của L1 được chấm thêm trên test, để đo mức lạc quan nếu chọn theo test.
+Lưới chính: mọi đặc trưng đơn và mọi cặp ghép (màu × hình dạng), với mọi cấu hình KNN và Logistic Regression; 5-fold CV trên
+    train+val. Mỗi họ ghi results/luoi_chinh/records/<họ>.json: họ màu do src.experiments.thaiduy.color_grid (lưới chính, họ màu), họ
+    cạnh do src.experiments.thaiduy.edge_grid (lưới chính, họ cạnh), họ HOG/ghép do src.experiments.quocduy.grid (lưới chính, họ HOG và ghép). Mã lưới chính
+    ở đây gộp records/ thành results/luoi_chinh/metrics.json rồi dựng bảng. Lưới có 1925 cấu hình.
+Chọn theo CV hay theo test: (src.experiments.quocduy.grid) mỗi cấu hình của lưới chính được chấm thêm trên test, để đo mức lạc quan nếu chọn theo test.
 cnn (--only RUNS): bảng mọi lần huấn luyện trong results/cnn/.
 Phần cuối file: quy tắc chọn, lưới truyền thống chạy tiếp được (run_sets) và lưới CNN 3 seed (cnn_grid).
 
-    python -m src.experiments.chung.grid --only L1            # gộp records/ rồi dựng bảng L1
-    python -m src.experiments.chung.grid --only L1 --tables   # chỉ dựng lại bảng (từ records/, thiếu thì metrics.json)
+    python -m src.experiments.chung.grid --only luoi_chinh            # gộp records/ rồi dựng bảng luoi_chinh
+    python -m src.experiments.chung.grid --only luoi_chinh --tables   # chỉ dựng lại bảng (từ records/, thiếu thì metrics.json)
     python -m src.experiments.chung.grid --only RUNS
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ from ...models.cnn.runs import meta, srow
 from ...config import FIG_DIR, RESULTS_DIR
 from ...core.cv import cv_eval
 from ...core.data import dev_and_test
-from ...core.experiment import all_features, experiment, register
+from ...core.experiment import REGISTRY, all_features, experiment, register
 from ...core.metrics import compute_metrics
 from ...core.report_utils import exp_dir, plt, pm, save_json, save_table
 from ...models.traditional import _params, build_clf, features_all
@@ -50,6 +50,7 @@ SELECTED = "Hist H-S + HOG"
 
 
 def feature_sets():
+    """Liệt kê các bộ đặc trưng của lưới chính: màu đơn, hình dạng đơn và mọi cặp màu + hình dạng."""
     sets = [(n, "màu", [p]) for n, p in COLOR.items()]
     sets += [(n, "HOG" if n == "HOG" else "cạnh", [p]) for n, p in SHAPE.items()]
     sets += [(f"{c} + {s}", "ghép", [pc, ps]) for c, pc in COLOR.items() for s, ps in SHAPE.items()]
@@ -57,7 +58,7 @@ def feature_sets():
 
 
 def clf_grid(parts, cs_lr=CS_LR, knn=True):
-    """Lưới bộ phân lớp của L1 trên một bộ đặc trưng. L4a, L4b truyền lưới C mở rộng và knn=False."""
+    """Lưới bộ phân lớp của lưới chính trên một bộ đặc trưng. Lưới C mở rộng, lưới ghép ba phần truyền lưới C mở rộng và knn=False."""
     multi = len(parts) > 1
     out = []
     for fu in (["plain", "balanced"] if multi else [None]):
@@ -74,6 +75,7 @@ def clf_grid(parts, cs_lr=CS_LR, knn=True):
 
 
 def describe(cfg):
+    """Mô tả ngắn một cấu hình KNN hoặc Logistic Regression bằng chữ."""
     cp = cfg["cparams"]
     if cfg["clf"] == "knn":
         m = {"hellinger": "Hellinger", "unit": "Euclidean trên vector đơn vị"}.get(cfg["scale"],
@@ -89,8 +91,8 @@ def describe(cfg):
 
 def eval_set(name, family, parts, ids, y, ids_te, y_te, cfgs=None, variant="clean", X=None, groups=None):
     """Mọi cấu hình bộ phân lớp trên một bộ đặc trưng: 5-fold CV trên train+val, rồi học trên train+val và chấm test.
-    Mặc định (L1): lưới clf_grid(parts) trên ảnh sạch. cfgs: lưới khác (L4); variant: bộ ảnh của core.transforms (L5);
-    X: (đặc trưng của toàn bộ 2471 ảnh, số chiều từng phần) tính sẵn (L9); groups: khối của từng ảnh train+val (nếu có)."""
+    Mặc định (lưới chính): lưới clf_grid(parts) trên ảnh sạch. cfgs: lưới khác (lưới bổ sung của phần 2); variant: bộ ảnh của core.transforms (lưới vùng ảnh);
+    X: (đặc trưng của toàn bộ 2471 ảnh, số chiều từng phần) tính sẵn (lưới embedding VGG16); groups: khối của từng ảnh train+val (nếu có)."""
     warnings.filterwarnings("ignore")
     Xall, dims = X if X is not None else features_all({"parts": parts}, variant)
     X, Xte = Xall[ids], Xall[ids_te]
@@ -107,6 +109,7 @@ def eval_set(name, family, parts, ids, y, ids_te, y_te, cfgs=None, variant="clea
 
 
 def best(recs, key="macro_f1"):
+    """Trả bản ghi có điểm cao nhất; hòa thì lấy bản đứng trước."""
     return max(recs, key=lambda r: r[key])      # hòa thì lấy cấu hình đứng trước (k nhỏ hơn, C nhỏ hơn)
 
 
@@ -149,8 +152,8 @@ def fusion_tables(recs):
                          "Chuẩn hóa từng phần": f"{ba.mean():.4f}",
                          "Chênh (từng phần - chung)": f"{(ba - pl).mean():+.4f}",
                          f"Số cặp đặc trưng (trên {len(pl)}) mà chuẩn hóa từng phần tốt hơn": int((ba > pl).sum())})
-    print(save_table("L1", rows, "table_fusion_by_c",
-                     title=("L1: hai cách ghép theo từng mức C, macro-F1 5-fold CV trung bình trên 30 cặp đặc trưng "
+    print(save_table("luoi_chinh", rows, "table_fusion_by_c",
+                     title=("Lưới chính: hai cách ghép theo từng mức C, macro-F1 5-fold CV trung bình trên 30 cặp đặc trưng "
                             "màu × hình dạng")))
     rows = []
     for c, cn in CLF_NAME.items():
@@ -171,8 +174,8 @@ def fusion_tables(recs):
                      "Kém quá một độ lệch chuẩn": int((-d > sd).sum()),
                      "C hoặc k hay gặp nhất, z-score chung": mode([b for _, b in pairs]),
                      "C hoặc k hay gặp nhất, từng phần": mode([a for a, _ in pairs])})
-    print(save_table("L1", rows, "table_fusion_best",
-                     title=("L1: hai cách ghép, mỗi cách lấy cấu hình tốt nhất của nó trên từng cặp đặc trưng "
+    print(save_table("luoi_chinh", rows, "table_fusion_best",
+                     title=("Lưới chính: hai cách ghép, mỗi cách lấy cấu hình tốt nhất của nó trên từng cặp đặc trưng "
                             "(macro-F1 5-fold CV trung bình trên 30 cặp; các cột sau đếm số cặp)")))
     # ghép với HOG: điểm của cặp ghép so với từng phần dùng riêng, để thấy phần nào quyết định kết quả
     def alone(feat, c):
@@ -183,19 +186,19 @@ def fusion_tables(recs):
                      ("ghép, z-score chung", best(fus[c, f"{col} + HOG"]["plain"])["macro_f1"]),
                      ("ghép, chuẩn hóa từng phần", best(fus[c, f"{col} + HOG"]["balanced"])["macro_f1"]))})
             for col in COLOR]
-    print(save_table("L1", rows, "table_fusion_hog",
-                     title=("L1: ghép từng đặc trưng màu với HOG so với dùng riêng từng phần, "
+    print(save_table("luoi_chinh", rows, "table_fusion_hog",
+                     title=("Lưới chính: ghép từng đặc trưng màu với HOG so với dùng riêng từng phần, "
                             "macro-F1 5-fold CV của cấu hình tốt nhất")))
 
 
-# results/L1/records/<tệp>.json: bản ghi L1 của từng họ, mỗi họ một chủ; nối theo đúng thứ tự này
-# (= thứ tự feature_sets) cho results/L1/metrics.json
+# results/luoi_chinh/records/<tệp>.json: bản ghi lưới chính của từng họ, mỗi họ một chủ; nối theo đúng thứ tự này
+# (= thứ tự feature_sets) cho results/luoi_chinh/metrics.json
 FAMILY_FILE = {"màu": "mau", "cạnh": "canh", "HOG": "hog", "ghép": "ghep"}
-L1_FAMILIES = {"L1-mau": ("màu",), "L1-canh": ("cạnh",), "L1-hinh": ("HOG", "ghép")}
+LUOI_CHINH_FAMILIES = {"luoi_chinh_mau": ("màu",), "luoi_chinh_canh": ("cạnh",), "luoi_chinh_hog_ghep": ("HOG", "ghép")}
 
 
-def l1(n_jobs: int, families=tuple(FAMILY_FILE)):
-    """Lưới L1 trên các họ đặc trưng `families`; mỗi họ ghi một file results/L1/records/<họ>.json."""
+def luoi_chinh(n_jobs: int, families=tuple(FAMILY_FILE)):
+    """Lưới chính trên các họ đặc trưng `families`; mỗi họ ghi một file results/luoi_chinh/records/<họ>.json."""
     dev, te = dev_and_test()
     ids, y, ids_te, y_te = dev["idx"].values, dev["label_id"].values, te["idx"].values, te["label_id"].values
     sets = [s for s in feature_sets() if s[1] in families]
@@ -204,38 +207,40 @@ def l1(n_jobs: int, families=tuple(FAMILY_FILE)):
         print(p[0], all_features(p[0], **_params(p[1])).shape, flush=True)
     out = Parallel(n_jobs=n_jobs, verbose=5)(delayed(eval_set)(n, f, p, ids, y, ids_te, y_te) for n, f, p in sets)
     recs = [r for rs in out for r in rs]
-    (exp_dir("L1") / "records").mkdir(exist_ok=True)
+    (exp_dir("luoi_chinh") / "records").mkdir(exist_ok=True)
     for fam in families:
-        save_json(exp_dir("L1") / "records" / f"{FAMILY_FILE[fam]}.json", [r for r in recs if r["family"] == fam])
+        save_json(exp_dir("luoi_chinh") / "records" / f"{FAMILY_FILE[fam]}.json", [r for r in recs if r["family"] == fam])
     return recs
 
 
-def l1_records():
-    """Nối results/L1/records/<họ>.json theo thứ tự FAMILY_FILE (cho đúng nội dung của metrics.json)."""
-    d = RESULTS_DIR / "L1" / "records"
+def luoi_chinh_records():
+    """Nối results/luoi_chinh/records/<họ>.json theo thứ tự FAMILY_FILE (cho đúng nội dung của metrics.json)."""
+    d = RESULTS_DIR / "luoi_chinh" / "records"
     return [r for fam in FAMILY_FILE.values() for r in json.loads((d / f"{fam}.json").read_text(encoding="utf-8"))]
 
 
-def merge_l1():
-    """Nối results/L1/records/*.json thành results/L1/metrics.json (bước chung, sau khi mọi họ đã chạy)."""
-    recs = l1_records()
-    save_json(exp_dir("L1") / "metrics.json", recs)
+def merge_luoi_chinh():
+    """Nối results/luoi_chinh/records/*.json thành results/luoi_chinh/metrics.json (bước chung, sau khi mọi họ đã chạy)."""
+    recs = luoi_chinh_records()
+    save_json(exp_dir("luoi_chinh") / "metrics.json", recs)
     return recs
 
 
-@experiment("L1", "L1: gộp bản ghi các họ và dựng bảng", outputs=("results/L1/", "results/figures/L1_*"))
-def l1_merge(tables_only: bool = False):
-    l1_tables(load_l1() if tables_only else merge_l1())
+@experiment("luoi_chinh", "Lưới chính: gộp bản ghi các họ và dựng bảng", outputs=("results/luoi_chinh/", "results/figures/luoi_chinh_*"))
+def luoi_chinh_merge(tables_only: bool = False):
+    """Cấu hình nào tốt nhất trên toàn lưới chính: gộp bản ghi các họ (hoặc đọc bản đã gộp) và dựng bảng vào results/luoi_chinh/."""
+    luoi_chinh_tables(load_luoi_chinh() if tables_only else merge_luoi_chinh())
 
 
-def load_l1():
-    """Bản ghi L1: đủ 4 file records/ thì nối chúng (L3 không phải đợi bước gộp chung), thiếu thì đọc metrics.json."""
-    if all((RESULTS_DIR / "L1" / "records" / f"{fam}.json").exists() for fam in FAMILY_FILE.values()):
-        return l1_records()
-    return json.loads((RESULTS_DIR / "L1" / "metrics.json").read_text(encoding="utf-8"))
+def load_luoi_chinh():
+    """Bản ghi lưới chính: đủ 4 file records/ thì nối chúng (chọn theo CV hay theo test không phải đợi bước gộp chung), thiếu thì đọc metrics.json."""
+    if all((RESULTS_DIR / "luoi_chinh" / "records" / f"{fam}.json").exists() for fam in FAMILY_FILE.values()):
+        return luoi_chinh_records()
+    return json.loads((RESULTS_DIR / "luoi_chinh" / "metrics.json").read_text(encoding="utf-8"))
 
 
-def l1_tables(recs):
+def luoi_chinh_tables(recs):
+    """Dựng các bảng, hình ma trận ghép và summary.json của lưới chính từ danh sách bản ghi."""
     def f4(r):
         return pm(r["macro_f1"], r["macro_f1_std"])
     by_feat = defaultdict(list)
@@ -252,14 +257,14 @@ def l1_tables(recs):
         row["Tốt nhất"] = f"{best(rs)['macro_f1']:.4f}"
         rows.append(row)
     rows.sort(key=lambda r: -float(r["Tốt nhất"]))
-    print(save_table("L1", rows, "table_matrix",
-                     title=f"L1: mọi bộ đặc trưng × mọi bộ phân lớp, macro-F1 5-fold CV của cấu hình tốt nhất "
+    print(save_table("luoi_chinh", rows, "table_matrix",
+                     title=f"Lưới chính: mọi bộ đặc trưng × mọi bộ phân lớp, macro-F1 5-fold CV của cấu hình tốt nhất "
                            f"({len(recs)} cấu hình, {len(by_feat)} bộ đặc trưng)"))
     cols = ["Họ", "Đặc trưng", "Số chiều", "Số cấu hình", "KNN", "LogReg"]
-    save_table("L1", [r for r in rows if r["Họ"] != "ghép"], "table_single", cols,
-               title="L1: đặc trưng đơn × bộ phân lớp (macro-F1, 5-fold CV)")
-    save_table("L1", rows[:12], "table_top_features", cols,
-               title="L1: 12 bộ đặc trưng có macro-F1 cao nhất (5-fold CV)")
+    save_table("luoi_chinh", [r for r in rows if r["Họ"] != "ghép"], "table_single", cols,
+               title="Lưới chính: đặc trưng đơn × bộ phân lớp (macro-F1, 5-fold CV)")
+    save_table("luoi_chinh", rows[:12], "table_top_features", cols,
+               title="Lưới chính: 12 bộ đặc trưng có macro-F1 cao nhất (5-fold CV)")
     # Bảng 2: ma trận ghép màu × hình dạng (macro-F1 tốt nhất trên mọi bộ phân lớp)
     M = np.zeros((len(COLOR) + 1, len(SHAPE) + 1))
     for i, c in enumerate([None, *COLOR]):
@@ -269,8 +274,8 @@ def l1_tables(recs):
     rows = [dict({"Màu \\ Hình dạng": c or "(không dùng màu)"},
                  **{s or "(không dùng hình dạng)": (f"{M[i, j]:.4f}" if (c or s) else "")
                     for j, s in enumerate([None, *SHAPE])}) for i, c in enumerate([None, *COLOR])]
-    print(save_table("L1", rows, "table_fusion",
-                     title="L1: ghép đặc trưng màu × hình dạng, macro-F1 5-fold CV tốt nhất trên mọi bộ phân lớp"))
+    print(save_table("luoi_chinh", rows, "table_fusion",
+                     title="Lưới chính: ghép đặc trưng màu × hình dạng, macro-F1 5-fold CV tốt nhất trên mọi bộ phân lớp"))
     fig, ax = plt.subplots(figsize=(8.2, 4.6))
     Mm = np.ma.masked_equal(M, 0)
     im = ax.imshow(Mm, cmap="YlGn", vmin=max(0.9, Mm.min()), vmax=1.0)
@@ -279,8 +284,8 @@ def l1_tables(recs):
     for (i, j), v in np.ndenumerate(M):
         if v:
             ax.text(j, i, f"{v:.4f}", ha="center", va="center", fontsize=9, weight="bold" if v == M.max() else None)
-    ax.grid(False); fig.colorbar(im, label="Macro-F1 (5-fold CV)"); ax.set_title("L1: ghép đặc trưng màu × hình dạng")
-    fig.tight_layout(); fig.savefig(FIG_DIR / "L1_fusion_matrix.png", dpi=150); plt.close(fig)
+    ax.grid(False); fig.colorbar(im, label="Macro-F1 (5-fold CV)"); ax.set_title("Lưới chính: ghép đặc trưng màu × hình dạng")
+    fig.tight_layout(); fig.savefig(FIG_DIR / "luoi_chinh_fusion_matrix.png", dpi=150); plt.close(fig)
     # Bảng 3: KNN theo k trên từng đặc trưng đơn
     rows = []
     for feat, rs in by_feat.items():
@@ -292,8 +297,8 @@ def l1_tables(recs):
                 **{f"k={k}": f"{best([r for r in kn if r['cfg']['cparams']['n_neighbors'] == k])['macro_f1']:.4f}"
                    for k in KS},
                 **{"Cấu hình tốt nhất": b["config"], "Accuracy": f"{b['accuracy']:.4f}", "Macro-F1": f4(b)}))
-    print(save_table("L1", rows, "table_knn",
-                     title=("L1: KNN trên từng đặc trưng đơn, macro-F1 5-fold CV tốt nhất theo k "
+    print(save_table("luoi_chinh", rows, "table_knn",
+                     title=("Lưới chính: KNN trên từng đặc trưng đơn, macro-F1 5-fold CV tốt nhất theo k "
                             "(mỗi đặc trưng 30 hoặc 40 cấu hình KNN)")))
     # Bảng 3b: KNN theo cách chuẩn hóa và độ đo trên từng đặc trưng đơn (tốt nhất trên mọi k và cách bình chọn)
     combos = {"z-score, Euclidean": ("standard", "euclidean"), "z-score, Manhattan": ("standard", "manhattan"),
@@ -306,8 +311,8 @@ def l1_tables(recs):
                    for n, sm in combos.items()}
             rows.append(dict({"Đặc trưng": feat},
                              **{n: f"{best(s)['macro_f1']:.4f}" if s else "-" for n, s in sub.items()}))
-    save_table("L1", rows, "table_knn_scale",
-               title=("L1: KNN theo cách chuẩn hóa và độ đo trên từng đặc trưng đơn, macro-F1 5-fold CV tốt nhất "
+    save_table("luoi_chinh", rows, "table_knn_scale",
+               title=("Lưới chính: KNN theo cách chuẩn hóa và độ đo trên từng đặc trưng đơn, macro-F1 5-fold CV tốt nhất "
                       "trên mọi k và cách bình chọn"))
     # Bảng 4: so từng cặp phương án của một yếu tố, các yếu tố khác giữ nguyên
     tests = [("Cách bình chọn KNN", "weights", "distance", "uniform", "ưu tiên điểm gần", "bình chọn số đông",
@@ -333,8 +338,8 @@ def l1_tables(recs):
                          "Chênh macro-F1 trung bình (A - B)": f"{p['mean']:+.4f}",
                          "A tốt hơn": f"{100 * p['win_a']:.1f}%", "Bằng nhau": f"{100 * p['tie']:.1f}%",
                          "B tốt hơn": f"{100 * p['win_b']:.1f}%"})
-    print(save_table("L1", rows, "table_factors",
-                     title="L1: so từng cặp phương án của một yếu tố, mọi yếu tố khác giữ nguyên (macro-F1 5-fold CV)"))
+    print(save_table("luoi_chinh", rows, "table_factors",
+                     title="Lưới chính: so từng cặp phương án của một yếu tố, mọi yếu tố khác giữ nguyên (macro-F1 5-fold CV)"))
     fusion_tables(recs)
     # Bảng 5: bộ phân lớp nào thắng trên từng bộ đặc trưng
     wins = defaultdict(int)
@@ -344,7 +349,7 @@ def l1_tables(recs):
              "Macro-F1 trung bình của cấu hình tốt nhất trên 41 bộ đặc trưng":
              f"{np.mean([best([r for r in rs if r['clf'] == c])['macro_f1'] for rs in by_feat.values()]):.4f}"}
             for c, cn in CLF_NAME.items()]
-    print(save_table("L1", rows, "table_clf", title="L1: so hai bộ phân lớp trên 41 bộ đặc trưng"))
+    print(save_table("luoi_chinh", rows, "table_clf", title="Lưới chính: so hai bộ phân lớp trên 41 bộ đặc trưng"))
     # Bảng 6: 15 cấu hình cao nhất và vị trí của cấu hình đã chốt
     order = sorted(recs, key=lambda r: -r["macro_f1"])
     sel = next(r for r in recs if r["feature"] == SELECTED and r["clf"] == "logreg"
@@ -355,17 +360,17 @@ def l1_tables(recs):
              "Macro-F1 (5-fold CV)": f4(r), "Accuracy (CV)": f"{r['accuracy']:.4f}",
              "Ghi chú": "cấu hình đã chốt (select_traditional)" if r is sel else ""} for r in top]
     n_within = sum(r["macro_f1"] >= order[0]["macro_f1"] - order[0]["macro_f1_std"] for r in recs)
-    print(save_table("L1", rows, "table_top",
-                     title=f"L1: 15 cấu hình có macro-F1 5-fold CV cao nhất trong {len(recs)} cấu hình "
+    print(save_table("luoi_chinh", rows, "table_top",
+                     title=f"Lưới chính: 15 cấu hình có macro-F1 5-fold CV cao nhất trong {len(recs)} cấu hình "
                            f"({n_within} cấu hình nằm trong một độ lệch chuẩn của cấu hình đứng đầu)"))
-    save_json(exp_dir("L1") / "summary.json",
+    save_json(exp_dir("luoi_chinh") / "summary.json",
               {"n_configs": len(recs), "n_feature_sets": len(by_feat),
                "best": {k: v for k, v in order[0].items() if k != "cfg"},
                "selected": {k: v for k, v in sel.items() if k != "cfg"}, "selected_rank": order.index(sel) + 1,
                "n_within_one_std_of_best": n_within})
 
 
-# Lưới cơ sở của CNN: (tên run, tham số của src.models.cnn.train); L11, L12 nhân thêm lr. Tên run khớp với results/cnn/ và --resume.
+# Lưới cơ sở của CNN: (tên run, tham số của src.models.cnn.train); lưới ảnh vào và learning rate của LeNet, lưới learning rate của VGG16 nhân thêm lr. Tên run khớp với results/cnn/ và --resume.
 CNN_RUNS = {
     "a_lenet": {"factors": ("Ảnh vào",), "cells": {
         ("32×32",): ("a_lenet_s32", ["--size", "32", "--tag", "s32"]),
@@ -410,13 +415,13 @@ def test_metrics(run):
     return compute_metrics(te["label_id"].values, CNNModel(run)(X).argmax(1))
 
 
-# ================================================================ lưới bổ sung (L4-L6, L9-L14)
-# Hàm dùng chung của quocduy.grid_l4, thaiduy.grid, khoa.grid_cnn. Tham số ở src/params.py.
+# ================================================================ lưới bổ sung (các lưới bổ sung)
+# Hàm dùng chung của quocduy.grid_extra, thaiduy.grid, khoa.grid_cnn. Tham số ở src/params.py.
 
 # ---------------------------------------------------------------- quy tắc chọn, viết trước khi chạy
 # (tests/test_new_grids.py kiểm bằng số giả)
 def keep_or_replace(sel_f1: float, sel_std: float, new_f1: float) -> bool:
-    """Truyền thống (L4, L5, L6, L9, L10): True = thay cấu hình đã chốt, chỉ khi cấu hình mới hơn nó QUÁ một độ lệch
+    """Truyền thống (lưới bổ sung của phần 2, lưới vùng ảnh, lưới số bin, lưới embedding VGG16, lưới màu chủ đạo và CCV): True = thay cấu hình đã chốt, chỉ khi cấu hình mới hơn nó QUÁ một độ lệch
     chuẩn CV của cấu hình đã chốt (0.0031 với cấu hình ghép). False = "chưa đủ cơ sở phân biệt", giữ cấu hình
     đã chốt."""
     return new_f1 - sel_f1 > sel_std + 1e-12            # dung sai số thực: đúng bằng một ĐLC là "giữ"
@@ -436,6 +441,11 @@ def pick_cell(stats: dict) -> str:
 FAMILY_MODEL = {"màu": "trad_color", "cạnh": "trad_edge", "HOG": "trad_hog", "ghép": "trad_fusion"}
 
 
+def ten(code: str) -> str:
+    """Tên hiển thị: phần trước dấu ":" của tiêu đề đăng ký."""
+    return REGISTRY[code].title.split(":")[0] if code in REGISTRY else code
+
+
 def rule_table(code: str, cands: list) -> list:
     """keep_or_replace cho từng cặp (cấu hình đã chốt: khóa của results/select_traditional/selected.json,
     bản ghi tốt nhất mới). Ghi results/<code>/table_rule.md."""
@@ -444,7 +454,7 @@ def rule_table(code: str, cands: list) -> list:
     for m, r in cands:
         s = sel[m]
         rep = keep_or_replace(s["cv_macro_f1"], s["cv_macro_f1_std"], r["macro_f1"])
-        lv = f" [{r['level']}]" if "level" in r else ""          # L5: mức vùng ảnh
+        lv = f" [{r['level']}]" if "level" in r else ""          # lưới vùng ảnh: mức vùng ảnh
         rows.append({"Mô hình": m, "Cấu hình đã chốt": s["name"],
                      "CV đã chốt": pm(s["cv_macro_f1"], s["cv_macro_f1_std"], 4),
                      "Cấu hình mới tốt nhất": f"{r['feature']}{lv} + {CLF_NAME[r['clf']]} {r['config']}",
@@ -452,7 +462,7 @@ def rule_table(code: str, cands: list) -> list:
                      "Chênh (mới - đã chốt)": f"{r['macro_f1'] - s['cv_macro_f1']:+.4f}",
                      "Quyết định": "thay" if rep else "giữ (kém hơn quá 1 ĐLC)" if s["cv_macro_f1"] - r["macro_f1"] > s["cv_macro_f1_std"] else "giữ (chưa đủ cơ sở phân biệt)"})
     print(save_table(code, rows, "table_rule",
-                     title=f"{code}: quy tắc ghi trước khi chạy: chỉ thay cấu hình đã chốt khi cấu hình mới hơn nó "
+                     title=f"{ten(code)}: quy tắc ghi trước khi chạy: chỉ thay cấu hình đã chốt khi cấu hình mới hơn nó "
                            f"quá một độ lệch chuẩn CV"))
     return rows
 
@@ -488,7 +498,7 @@ def best_by_clf(rs) -> dict:
 
 
 # ---------------------------------------------------------------- lưới truyền thống chạy tiếp được
-# (L4a-c, L5, L6, L9, L10)
+# (các lưới bổ sung của phần 2, lưới vùng ảnh, lưới số bin, lưới embedding VGG16, lưới màu chủ đạo và CCV)
 def grid_desc(cfgs) -> str:
     """Tóm tắt một lưới bộ phân lớp cho --dry-run: số cấu hình KNN, các mức C, cách ghép."""
     n = sum(c["clf"] == "knn" for c in cfgs)
@@ -502,6 +512,7 @@ def grid_desc(cfgs) -> str:
 
 
 def _cfg_key(cfg) -> str:
+    """Đổi cấu hình thành chuỗi JSON ổn định để làm khóa so sánh."""
     return json.dumps(cfg, sort_keys=True)
 
 
@@ -511,6 +522,7 @@ def set_task(name: str, family: str, parts: list, cfgs: list, **kw) -> dict:
 
 
 def _eval_task(t, ids, y, ids_te, y_te):
+    """Chạy mọi cấu hình của một bộ đặc trưng và gắn khóa nhiệm vụ vào từng bản ghi."""
     return [dict(r, key=t["key"], **t.get("extra", {}))
             for r in eval_set(t["name"], t["family"], t["parts"], ids, y, ids_te, y_te, t["cfgs"],
                               t.get("variant", "clean"), t.get("X"), t.get("groups"))]
@@ -572,14 +584,14 @@ def run_sets(code: str, tasks: list, n_jobs: int = -2, dry: bool = False):
     return recs
 
 
-# ---------------------------------------------------------------- lưới CNN 3 seed (L11-L14)
+# ---------------------------------------------------------------- lưới CNN 3 seed (các lưới CNN 3 seed)
 def picked(code: str, model: str) -> str:
     """Ô được chọn của `model` trong results/<code>/metrics.json."""
     return json.loads((RESULTS_DIR / code / "metrics.json").read_text(encoding="utf-8"))[model]["pick"]
 
 
 def opt_cells(run: str, args: list, lr: float) -> dict:
-    """L13, L14: bộ tối ưu × lô quanh ô đang chốt (run, args); ô Adam, lô 32 chính là ô đó."""
+    """Lưới bộ tối ưu và lô của LeNet, lưới bộ tối ưu và lô của VGG16: bộ tối ưu × lô quanh ô đang chốt (run, args); ô Adam, lô 32 chính là ô đó."""
     cells = {}
     for opt, k in OPT_GRID:
         for b in BATCH_GRID:
@@ -619,11 +631,13 @@ def seeded(run: str, args: list, seed: int) -> tuple:
 
 
 def _train(model: str, args: list):
+    """Huấn luyện một run CNN trong tiến trình riêng (có --resume)."""
     print(f">>> train --model {model} {' '.join(args)}", flush=True)       # mỗi run một tiến trình riêng
     subprocess.run([sys.executable, "-m", "src.models.cnn.train", "--model", model, *args, "--resume"], check=True)
 
 
 def _cnn_row(lab, run, note=""):
+    """Tạo một dòng bảng CNN từ kết quả đã lưu của một run."""
     m = meta(run)
     return {"Cấu hình": lab, "Run": run, "Macro-F1 val": f"{m['macro_f1']:.4f}", "Loss val": f"{m['val_loss']:.4f}",
             "Accuracy train": f"{m['train_accuracy_inference_mode']:.4f}",
@@ -672,7 +686,7 @@ def cnn_grid(code: str, grids: dict, train: bool = True, dry: bool = False) -> d
                             "Macro-F1 test TB ± ĐLC (3 seed, chỉ báo cáo)": pm(np.mean(tf1), np.std(tf1), 4)})
             rows.append(row)
         print(save_table(code, rows, f"table_{model}", list(dict.fromkeys(c for r in rows for c in r)),
-                         title=f"{code}: {model}, seed {', '.join(map(str, CNN_SEEDS))}; "
+                         title=f"{ten(code)}: {model}, seed {', '.join(map(str, CNN_SEEDS))}; "
                                "chọn theo trung bình macro-F1 val 3 seed"))
         summary[model] = {"n_cells": len(cells), "pick": pick, "seed_runs": seeds_of[pick], "test_macro_f1_seeds": tf1,
                           "val_macro_f1_mean": float(np.mean(stats[pick][0])),
@@ -683,13 +697,14 @@ def cnn_grid(code: str, grids: dict, train: bool = True, dry: bool = False) -> d
 
 
 def main():
+    """Chạy từ dòng lệnh: dựng bảng lưới chính và bảng các run CNN."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", nargs="+", default=["L1", "RUNS"], choices=["L1", "RUNS"])
+    ap.add_argument("--only", nargs="+", default=["luoi_chinh", "RUNS"], choices=["luoi_chinh", "RUNS"])
     ap.add_argument("--tables", action="store_true",
-                    help="L1: chỉ dựng lại bảng từ results/L1/metrics.json, không gộp records/")
+                    help="Lưới chính: chỉ dựng lại bảng từ results/luoi_chinh/metrics.json, không gộp records/")
     a = ap.parse_args()
-    if "L1" in a.only:
-        l1_merge(a.tables)
+    if "luoi_chinh" in a.only:
+        luoi_chinh_merge(a.tables)
     if "RUNS" in a.only:
         runs()
 

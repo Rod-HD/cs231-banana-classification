@@ -58,14 +58,6 @@
   "config": "HOG 64×128 + LogReg C=0.1",
   "group": "Truyền thống (HOG)",
   "eval_set": "test (371 ảnh)",
-  "macro_f1_ci95": [
-    0.976522723169267,
-    1.0
-  ],
-  "accuracy_ci95": [
-    0.9811320754716981,
-    1.0
-  ],
   "n_errors": 3,
   "dev_score": "0.9861 ± 0.0069",
   "dev_score_kind": "Macro-F1 lúc chọn (5-fold CV hoặc val)",
