@@ -2,19 +2,19 @@
 
 File này do `python -m src.reporting.slides.build` sinh ra, cùng danh sách slide với `slides/bao-cao-do-an.pdf` (không sửa tay). Lời nói ở trường `notes`, lý giải ở `why`, câu chuyển người ở `handoff` trong `src/reporting/slides/`; demo, cắt giờ, hỏi đáp ở `docs/kich-ban-phan-co-dinh.md`. Mọi số trong lời nói đọc từ `results/` và `src/params.py` lúc dựng.
 
-Phần chính có 61 trang, tổng 1014 giây (khoảng 16.9 phút). Lời nói mỗi trang khoảng 3.5 tiếng mỗi giây, không quá số giây × 3.5 × 1.15 tiếng. Lời nói đi theo thứ tự trên slide; chữ trong ngoặc vuông [ ] là chỉ dẫn (chỉ vào đâu, bấm gì), không đọc.
+Phần chính có 61 trang, tổng 1020 giây (khoảng 17.0 phút). Lời nói mỗi trang khoảng 3.5 tiếng mỗi giây, không quá số giây × 3.5 × 1.15 tiếng. Lời nói đi theo thứ tự trên slide; chữ trong ngoặc vuông [ ] là chỉ dẫn (chỉ vào đâu, bấm gì), không đọc. Trên các trang "cách nhóm áp dụng", chữ in đậm là chỗ nhóm làm khác bài giảng: khi nói tới thì chỉ vào chỗ in đậm; slide không ghi chữ "khác bài giảng".
 
 ## 1. Phân công và thời lượng
 
 | Phần | Người nói | Trang | Số trang | Giây | Phút |
 |---|---|---|---|---|---|
-| Phần chung | Hoàng Quốc Duy, Nguyễn Thái Duy, Nguyễn Anh Khoa | 1, 2, 4, 6, 7, 8, 10, 31, 33, 34, 35, 53, 54, 55, 56, 58, 59, 60, 61 | 19 | 328 | 5.5 |
-| Phần riêng | Nguyễn Thái Duy | 11, 12, 13, 14, 15, 16, 17, 18, 36, 37, 38, 39, 40 | 13 | 229 | 3.8 |
+| Phần chung | Hoàng Quốc Duy, Nguyễn Thái Duy, Nguyễn Anh Khoa | 1, 2, 4, 6, 7, 8, 10, 31, 33, 34, 35, 53, 54, 55, 56, 58, 59, 60, 61 | 19 | 329 | 5.5 |
+| Phần riêng | Nguyễn Thái Duy | 11, 12, 13, 14, 15, 16, 17, 18, 36, 37, 38, 39, 40 | 13 | 231 | 3.9 |
 | Phần riêng | Hoàng Quốc Duy | 19, 20, 21, 22, 23, 24, 25, 41, 42, 43, 44, 45 | 12 | 220 | 3.7 |
-| Phần riêng | Nguyễn Anh Khoa | 26, 27, 28, 29, 30, 46, 47, 48, 49, 50, 51, 52 | 12 | 237 | 4.0 |
+| Phần riêng | Nguyễn Anh Khoa | 26, 27, 28, 29, 30, 46, 47, 48, 49, 50, 51, 52 | 12 | 240 | 4.0 |
 
-Lệch giữa ba phần riêng: 7.4% theo giây, 6.9% theo số tiếng (799, 774, 829 tiếng; giới hạn 10%).
-Tổng thời gian mỗi người nói: Hoàng Quốc Duy 312 s; Nguyễn Thái Duy 321 s; Nguyễn Anh Khoa 381 s.
+Lệch giữa ba phần riêng: 8.7% theo giây, 8.1% theo số tiếng (807, 774, 839 tiếng; giới hạn 10%).
+Tổng thời gian mỗi người nói: Hoàng Quốc Duy 315 s; Nguyễn Thái Duy 321 s; Nguyễn Anh Khoa 384 s.
 
 ## Mục lục theo người (mỗi người đọc riêng phần của mình)
 
@@ -46,9 +46,9 @@ Bài có năm phần. Phần nào thầy đã dạy thì nhóm em nói nhanh, đ
 <a id="trang-4"></a>
 ### Trang 4. Lý do chọn đề tài
 
-*Người nói: Hoàng Quốc Duy (phần chung). 14 giây; lời nói 48 tiếng (giới hạn 56).*
+*Người nói: Hoàng Quốc Duy (phần chung). 17 giây; lời nói 61 tiếng (giới hạn 68).*
 
-Ở chợ, người bán nhận giống chuối bằng mắt, còn người không quen thì khó phân biệt. Bài toán này cũng hợp với môn học: bốn giống khác nhau cả màu lẫn hình dạng, nên nhóm em so được đặc trưng màu, đặc trưng hình dạng và CNN.
+Mỗi giống chuối có thành phần dinh dưỡng khác nhau, nên muốn chọn chuối đúng nhu cầu ăn uống hay chế biến thì trước hết phải xác định được giống. Bài toán này cũng hợp với môn học: bốn giống khác nhau cả màu lẫn hình dạng, nên nhóm em so được đặc trưng màu, đặc trưng hình dạng và CNN.
 
 <a id="trang-5"></a>
 ### Trang 5. Tiêu đề phần: Phát biểu và minh họa bài toán
@@ -100,9 +100,9 @@ Phần của em gồm màu, cạnh, KNN và phân đoạn. Đầu tiên là màu
 <a id="trang-12"></a>
 ### Trang 12. Đặc trưng màu: cách nhóm áp dụng
 
-*Người nói: Nguyễn Thái Duy (phần riêng). 19 giây; lời nói 66 tiếng (giới hạn 76).*
+*Người nói: Nguyễn Thái Duy (phần riêng). 21 giây; lời nói 74 tiếng (giới hạn 84).*
 
-Nhóm em thử hết các đặc trưng màu trong bảng và cuối cùng chọn CCV. Mức chia màu thì nhóm em không lấy sẵn trong bài giảng mà dò lại trên dev. Chia mịn hơn, thành 512 màu, thì kết quả tốt hơn. Nhóm em cũng thêm histogram chỉ có H và S, vì kênh V đổi nhiều khi ảnh sáng tối khác nhau.
+Sơ đồ là các bước tính CCV, đặc trưng màu nhóm em chọn; các đặc trưng bên dưới nhóm em cũng đã thử. Mức chia màu thì nhóm em không lấy sẵn trong bài giảng mà dò lại trên dev. Chia mịn hơn, thành 512 màu, thì kết quả tốt hơn. Nhóm em cũng thêm histogram chỉ có H và S, vì kênh V đổi nhiều khi ảnh sáng tối khác nhau.
 
 **Nếu thầy hỏi** (không có trên slide; trả lời khi bị hỏi, hoặc nói thêm nếu còn thời gian):
 
@@ -259,9 +259,9 @@ Với mô hình truyền thống, nhóm em gộp train và val thành dev, chia 
 <a id="trang-26"></a>
 ### Trang 26. LeNet: ý tưởng
 
-*Người nói: Nguyễn Anh Khoa (phần riêng). 16 giây; lời nói 55 tiếng (giới hạn 64).*
+*Người nói: Nguyễn Anh Khoa (phần riêng). 18 giây; lời nói 63 tiếng (giới hạn 72).*
 
-Em trình bày hai mạng CNN. LeNet thầy đã dạy nên em chỉ nhắc một ý: ở phần màu và HOG, nhóm em tự chọn cách tính đặc trưng, còn ở đây mạng tự học bộ lọc từ ảnh train. Nhóm em huấn luyện LeNet từ đầu, để làm mốc so với VGG16.
+Em trình bày hai mạng CNN. LeNet thầy đã dạy nên em chỉ nhắc một ý: ở phần màu và HOG, nhóm em tự chọn cách tính đặc trưng, còn ở đây mạng tự học bộ lọc từ ảnh train. [Chỉ hình] Hình là LeNet gốc cho ảnh chữ số. Nhóm em huấn luyện LeNet từ đầu, để làm mốc so với VGG16.
 
 <a id="trang-27"></a>
 ### Trang 27. LeNet: cách nhóm áp dụng
@@ -297,11 +297,11 @@ Phần phân lớp nhóm em lấy đúng ví dụ trong bài giảng. Ảnh vào
 - *Nếu thầy hỏi: Code ở đâu?* Trả lời: Code: src/models/cnn/models.py, hàm vgg16_features và a_vgg16_head; lưu đặc trưng: src/models/cnn/train.py, hàm backbone_features.
 
 <a id="trang-30"></a>
-### Trang 30. Huấn luyện CNN: cách nhóm áp dụng
+### Trang 30. Huấn luyện CNN: cấu hình khảo sát và cấu hình chọn
 
-*Người nói: Nguyễn Anh Khoa (phần riêng). 22 giây; lời nói 78 tiếng (giới hạn 88).*
+*Người nói: Nguyễn Anh Khoa (phần riêng). 23 giây; lời nói 80 tiếng (giới hạn 92).*
 
-Bộ tối ưu, learning rate và kích thước lô ở đây đều được chọn bằng thực nghiệm, em trình bày ở phần sau. Dừng sớm thầy đã dạy với loss trên val. Nhóm em đổi sang độ đo dùng để chọn mô hình, cho hai bước thống nhất. SGD có thêm momentum 0.9, là giá trị thường dùng, nhóm em không dò.
+Cột giữa là các giá trị nhóm em đã thử, hai cột bên phải là giá trị được chọn, em trình bày ở phần sau. Dừng sớm thầy đã dạy với loss trên val, nhóm em đổi sang macro-F1 cho thống nhất với cách chọn mô hình. Nhóm em không tăng cường dữ liệu. SGD dùng momentum 0.9, nhóm em không dò.
 
 **Nếu thầy hỏi** (không có trên slide; trả lời khi bị hỏi, hoặc nói thêm nếu còn thời gian):
 
@@ -326,19 +326,20 @@ Các phương pháp khác nhau nhất ở chỗ đặc trưng từ đâu ra. Mà
 *Người nói: Nguyễn Thái Duy. Lướt qua, 0 giây.*
 
 <a id="trang-33"></a>
-### Trang 33. Dataset: nguồn và phiên bản
+### Trang 33. Bộ dữ liệu: nguồn ảnh
 
-*Người nói: Nguyễn Thái Duy (phần chung). 18 giây; lời nói 62 tiếng (giới hạn 72).*
+*Người nói: Nguyễn Thái Duy (phần chung). 17 giây; lời nói 58 tiếng (giới hạn 68).*
 
-Nhóm em dùng bộ BananaImageBD có sẵn, bản hai. Tác giả có kèm một bản đã tăng cường, nhưng nếu lấy bản đó rồi mới chia thì bản biến đổi của ảnh test lọt vào train. Nhóm em đã thử với histogram HSV và KNN, accuracy cao hơn nhưng là điểm ảo. Vì vậy nhóm em luôn chia trên ảnh gốc trước.
+Nhóm em dùng bộ BananaImageBD, bản hai, mỗi ảnh là một quả chuối đặt trên giấy trắng. Tác giả có kèm một bản đã tăng cường, nhưng nếu lấy bản đó rồi mới chia thì bản biến đổi của ảnh test lọt vào train, điểm cao nhưng là điểm ảo. Vì vậy nhóm em chỉ dùng ảnh gốc.
 
 **Nếu thầy hỏi** (không có trên slide; trả lời khi bị hỏi, hoặc nói thêm nếu còn thời gian):
 
 - *Nếu thầy hỏi: Vì sao dùng Version 2 mà không Version 1?* Trả lời: Nhóm thêm 41 ảnh chỉ có ở Version 1 (đều là Champa) vào phần huấn luyện của 4 cấu hình truyền thống đã chốt. Macro-F1 5-fold không tăng ở cấu hình nào, mức giảm nhỏ hơn độ lệch chuẩn giữa các fold. Version 2 là bản tác giả cập nhật sau. Bảng: PL 17.
+- *Nếu thầy hỏi: Vì sao không tăng cường dữ liệu?* Trả lời: Bản tăng cường sẵn của tác giả trộn ảnh gốc với bản biến đổi của nó; chia sau khi tăng cường thì bản biến đổi của ảnh test lọt vào train. Nhóm cũng không tự tăng cường khi huấn luyện, để mọi mô hình học trên cùng một tập ảnh và giữ đúng cách huấn luyện trong bài giảng.
 - *Nếu thầy hỏi: Đo rò rỉ dữ liệu như thế nào?* Trả lời: Cùng histogram HSV + KNN, chia 80/20 năm lần. Tăng cường rồi mới chia: accuracy 0.9992; chia rồi mới tăng cường train: 0.9776. Với HOG thì hai cách gần như bằng nhau. Code: src/experiments/chung/data_leakage.py. Bảng: PL 31.
 
 <a id="trang-34"></a>
-### Trang 34. Dataset: chia train / val / test
+### Trang 34. Bộ dữ liệu: chia train / val / test
 
 *Người nói: Nguyễn Thái Duy (phần chung). 12 giây; lời nói 43 tiếng (giới hạn 48).*
 
@@ -656,9 +657,9 @@ Nhóm em đã so sáu mô hình trong cùng điều kiện. Hạn chế lớn nh
 <a id="trang-61"></a>
 ### Trang 61. Cảm ơn thầy và các bạn đã lắng nghe
 
-*Người nói: Nguyễn Thái Duy (phần chung). 5 giây; lời nói 16 tiếng (giới hạn 20).*
+*Người nói: Nguyễn Thái Duy (phần chung). 4 giây; lời nói 13 tiếng (giới hạn 16).*
 
-Nhóm em xin hết. Cảm ơn thầy và các bạn, nhóm em xin nhận câu hỏi.
+Nhóm em xin hết. Cảm ơn thầy và các bạn đã lắng nghe.
 
 ## 3. Kịch bản demo (80 giây, trang 56)
 

@@ -57,7 +57,7 @@ MUST = {"k-lenet-opt": ["chọn theo val không bảo đảm test", "momentum 0.
 
 def lines(x) -> list:
     """Các dòng chữ hiện trên slide (không gồm notes, why, handoff: chỉ in ở trang ghi chú); mỗi hàng bảng là một dòng."""
-    out = [x.get("title", ""), x.get("lead", ""), x.get("tex", "")] + [b if isinstance(b, str) else b[0] for b in x.get("bullets", [])]
+    out = [x.get("title", ""), x.get("lead", ""), x.get("tex", ""), *x.get("flow", []), x.get("sub", "")] + [b if isinstance(b, str) else b[0] for b in x.get("bullets", [])]
     if isinstance(x.get("table"), list):
         out += [" | ".join(map(str, r)) for r in x["table"]]
     elif x.get("table"):
@@ -143,7 +143,8 @@ def main():
         assert len(hits) == 1 and "phân tích lỗi" in by_key[hits[0]]["title"], (m, hits)
     assert len([x for x in main_s if img(x).startswith("errors_")]) == len(MODELS)
     for idea, apply in IDEA_APPLY.items():
-        assert [x for x in main_s if img(x) == f"idea_{idea}.png" and "ý tưởng" in x["title"]], idea
+        want = "lenet5_d2l.png" if idea == "lenet" else f"idea_{idea}.png"      # LeNet: hình kiến trúc gốc từ Dive into Deep Learning (CC BY-SA 4.0)
+        assert [x for x in main_s if img(x) == want and "ý tưởng" in x["title"]], idea
         assert "cách nhóm áp dụng" in by_key[apply]["title"], apply
     # 3
     src = (ROOT / "src" / "params.py").read_text(encoding="utf-8")

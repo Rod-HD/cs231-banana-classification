@@ -76,7 +76,7 @@ Bảng: Các thành phần của đồ án
 
 ### 2.1 Bối cảnh
 
-Chuối có nhiều giống, mỗi giống khác nhau về hình dáng, màu vỏ, giá bán và cách dùng. Ở chợ đầu mối và cửa hàng trái cây, việc nhận ra giống chuối hiện vẫn dựa vào mắt và kinh nghiệm của người bán. Người không quen thì khó phân biệt, nhất là khi các giống có kích thước gần nhau hoặc khi quả đã chín và vỏ ngả cùng một màu vàng.
+Chuối có nhiều giống, và các giống khác nhau không chỉ ở hình dáng, màu vỏ mà cả ở thành phần dinh dưỡng. Một khảo sát trên bốn giống chuối địa phương ở Bangladesh, trong đó có Sagor và Champa, cho thấy hàm lượng đạm, chất béo, carbohydrate, tro và hoạt tính chống oxy hóa của thịt quả khác nhau giữa các giống [46]. Vì vậy, muốn chọn chuối cho một nhu cầu ăn uống hay chế biến cụ thể thì trước hết phải xác định được quả thuộc giống nào. Ở chợ đầu mối và cửa hàng trái cây, việc xác định giống hiện vẫn dựa vào mắt và kinh nghiệm của người bán.
 
 Bộ dữ liệu BananaImageBD do nhóm tác giả của East West University (Bangladesh) thu thập từ chính các chợ đầu mối và cửa hàng bán lẻ ở Dhaka và Rangpur. Theo mô tả của tác giả, bốn giống trong bộ dữ liệu là bốn giống chuối phổ biến nhất ở Bangladesh, và bộ dữ liệu nhắm tới các ứng dụng nông nghiệp chính xác, chế biến thực phẩm và quản lý chuỗi cung ứng [1], [12]. Một chương trình nhận ra giống chuối từ ảnh chụp có thể dùng ở khâu phân loại hàng, kiểm tra hàng nhập, hoặc giúp người mua tra cứu.
 
@@ -274,7 +274,7 @@ Mọi CNN nhận ảnh RGB 0 đến 255 và tự chuẩn hóa bên trong mô hì
 
 #### 4.3.1 LeNet
 
-**Ý tưởng.** LeNet xếp xen kẽ lớp tích chập và lớp gộp để mạng tự học đặc trưng từ điểm ảnh, rồi phân lớp bằng các lớp kết nối đầy đủ [2], [9].
+**Ý tưởng.** LeNet xếp xen kẽ lớp tích chập và lớp gộp để mạng tự học đặc trưng từ điểm ảnh, rồi phân lớp bằng các lớp kết nối đầy đủ [2], [9]. Hình vẽ kiến trúc LeNet-5 gốc mà nhóm dùng trên slide lấy từ [47].
 
 **Cách nhóm áp dụng.** Mô hình `a_lenet` giữ kiến trúc LeNet (bảng dưới), học từ đầu. Khác LeNet gốc [9]: hàm kích hoạt ReLU thay cho tanh, max pooling thay cho lớp lấy mẫu con có hệ số học được, ảnh vào là ảnh màu và lớp ra softmax có 4 lớp. Ảnh 0 đến 255 qua lớp `Rescaling(1/255)` trong mô hình thành 0 đến 1. Kích thước ảnh vào không chọn trước mà chọn trong ba mức 32, 64, 128 bằng lưới ảnh vào và learning rate của LeNet (mặc định của code là 64, `CNN_INPUT_SIZE["a_lenet"] = 64`). Biến thể dùng cho bảng kết quả cuối (`CNN_FINAL["a_lenet"]`, run `a_lenet_s128_sgd1e-3_b16`) có ảnh vào 128 × 128, SGD lr 1e-3, lô 16, được chọn qua lưới ảnh vào và learning rate của LeNet và lưới bộ tối ưu và lô của LeNet (mục 5.7.3, 5.7.4); với ảnh 128 × 128 mô hình có 1628216 tham số.
 
@@ -1968,11 +1968,13 @@ Nhóm đã cố gắng làm đầy đủ và kiểm tra kỹ từng kết quả,
 43. Bentley, J. L. (1975). Multidimensional Binary Search Trees Used for Associative Searching. *Communications of the ACM*, 18(9), 509-517. DOI: 10.1145/361002.361007. https://doi.org/10.1145/361002.361007
 44. Omohundro, S. M. (1989). *Five Balltree Construction Algorithms*. Technical Report TR-89-063, International Computer Science Institute, Berkeley. https://www1.icsi.berkeley.edu/ftp/pub/techreports/1989/tr-89-063.pdf. Mô tả Ball Tree đọc được trong tài liệu scikit-learn: https://scikit-learn.org/1.9/modules/neighbors.html#ball-tree
 45. Opitz, J., Burst, S. (2019). *Macro F1 and Macro F1*. arXiv:1911.03347. https://arxiv.org/abs/1911.03347
+46. Sad, A. A., Hoque, M. M., Zzaman, W. (2018). Physicochemical and antioxidant properties of banana varieties and sensorial evaluation of jelly prepared from those varieties available in Sylhet region. *International Journal of Food Studies*, 7(2), 89-97. DOI: 10.7455/ijfs/7.2.2018.a8. https://doi.org/10.7455/ijfs/7.2.2018.a8
+47. Zhang, A., Lipton, Z. C., Li, M., Smola, A. J. (2023). *Dive into Deep Learning*. Cambridge University Press. https://d2l.ai. Hình kiến trúc LeNet-5, bản trên Wikimedia Commons, giấy phép CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:LeNet-5_architecture.svg
 
 ### 7.2 Nguồn của dữ liệu, hình ảnh và những phần nhóm sử dụng lại
 
 - **Dữ liệu:** toàn bộ ảnh chuối trong báo cáo, slide và chương trình demo lấy từ bộ BananaImageBD [1], giấy phép CC BY 4.0. Thông tin về cách thu thập dữ liệu lấy từ bài báo [12].
-- **Hình và bảng:** các biểu đồ, sơ đồ và bảng số liệu trong báo cáo do code của nhóm sinh ra từ dữ liệu [1] (file gốc nằm trong `results/`). Ảnh chụp màn hình là giao diện chương trình demo của nhóm.
+- **Hình và bảng:** các biểu đồ, sơ đồ và bảng số liệu trong báo cáo do code của nhóm sinh ra từ dữ liệu [1] (file gốc nằm trong `results/`). Ảnh chụp màn hình là giao diện chương trình demo của nhóm. Riêng hình kiến trúc LeNet-5 trên slide lấy từ [47] (giấy phép CC BY-SA 4.0, chỉ cắt lề).
 - **Mô hình huấn luyện sẵn:** VGG16 dùng trọng số ImageNet do Keras cung cấp [20]. Nhóm không tự thiết kế kiến trúc này, chỉ sử dụng lại theo cách mô tả ở mục 4.3.2.
 - **Thư viện:** KNN, Logistic Regression, cross-validation dùng cài đặt của scikit-learn [11]. k-means (`cv2.kmeans`), các phép xử lý ảnh cơ bản dùng OpenCV [24]. Giao diện demo dùng Gradio [26]. HOG, CCV, moment màu, vector cạnh, Grad-CAM, bộ kiểm tra khó và các thí nghiệm do nhóm tự cài đặt dựa trên mô tả trong bài giảng [2] và các bài báo gốc [4], [5], [6], [27].
 - **Mẫu slide:** màu sắc và logo theo nhận diện của Trường Đại học Công nghệ Thông tin.

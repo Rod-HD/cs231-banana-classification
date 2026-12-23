@@ -3,6 +3,7 @@
 Mỗi slide: {"title": str, "bullets": [str | (str, cấp)], "image": đường_dẫn, "table": đường_dẫn_md hoặc list hàng,
             "notes": str (ghi chú thuyết trình), "layout": "title" | "content", "section": tên phần (thêm trang tiêu đề phần trước slide),
             "blocks": [(tiêu đề, [ý])] (khối bo góc xếp dọc, "blocks_side": đặt cạnh nhau),
+            "flow": [chữ từng hộp] (sơ đồ bước nối bằng mũi tên, đặt đầu trang), "sub": dòng tiêu đề đậm trên các gạch đầu dòng,
             "pl": số phụ lục (đánh "PL k")}.
 """
 from __future__ import annotations
@@ -112,6 +113,25 @@ def _blocks(sl, groups, side, left, top, w, h):
         _text(body.text_frame, ["• " + t for t in items], 20)
 
 
+def _flow(sl, boxes, left, top, w):
+    """Sơ đồ bước như bản Beamer: các hộp bo góc nối bằng mũi tên. Trả chiều cao đã dùng."""
+    gap, h, n = Inches(0.4), Inches(1.0), len(boxes)
+    bw = (w - gap * (n - 1)) // n
+    for i, b in enumerate(boxes):
+        x = left + i * (bw + gap)
+        box = sl.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, x, top, bw, h)
+        box.fill.solid(); box.fill.fore_color.rgb = RGBColor(255, 255, 255); box.line.color.rgb = ACCENT
+        _text(box.text_frame, b.split("\n"), 14 if n <= 4 else 12)
+        for p in box.text_frame.paragraphs:
+            p.alignment = PP_ALIGN.CENTER; p.space_after = Pt(0)
+            for r in p.runs:
+                r.font.color.rgb = RGBColor(0, 0, 0)
+        if i:
+            arrow = sl.shapes.add_textbox(x - gap, top + Inches(0.25), gap, Inches(0.5))
+            _text(arrow.text_frame, ["→"], 18); arrow.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
+    return h + Inches(0.2)
+
+
 def build(slides: list[dict], out: Path, title: str, logo: Path | None = None):
     """Dựng file .pptx từ danh sách slide."""
     prs = Presentation(); prs.slide_width, prs.slide_height = W, H
@@ -142,6 +162,11 @@ def build(slides: list[dict], out: Path, title: str, logo: Path | None = None):
                 _links(sl, s["links"]); avail_h -= Inches(0.15)
             if s.get("blocks"):
                 _blocks(sl, s["blocks"], s.get("blocks_side"), left, top, avail_w, avail_h)
+            if s.get("flow"):
+                fh = _flow(sl, s["flow"], left, top, avail_w); top += fh; avail_h -= fh
+            if s.get("sub"):
+                sb = sl.shapes.add_textbox(left, top, avail_w, Inches(0.45)); _text(sb.text_frame, [f"**{s['sub']}**"], 18)
+                top += Inches(0.5); avail_h -= Inches(0.5)
             has_side = s.get("bullets") and (s.get("image") or s.get("table"))
             if has_side and s.get("stack"):              # như bản Beamer: bảng, hình ở trên hết bề ngang, chữ ở dưới
                 th = Emu(sum(Inches(0.1) + Inches(0.32) * -(-len(b if isinstance(b, str) else b[0]) // 115) for b in s["bullets"]))

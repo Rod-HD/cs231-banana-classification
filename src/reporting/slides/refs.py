@@ -8,12 +8,14 @@ from __future__ import annotations
 from .helpers import ref
 
 # khóa: (chữ để tìm mục trong 7.1, nhãn trên slide, link).
-# Link kiểm bằng trình duyệt ngày 23/12/2026: mọi link mở đúng tài liệu, trừ marr, kdtree (trang xác minh bảo mật), roberts (máy chủ quá tải); slide chính không dùng 3 khóa này.
+# Link kiểm bằng trình duyệt ngày 23/12/2026 (nutrition, d2l: kiểm cùng ngày, đợt sau): mọi link mở đúng tài liệu, trừ marr, kdtree (trang xác minh bảo mật), roberts (máy chủ quá tải); slide chính không dùng 3 khóa này.
 # Link trỏ thẳng tới trang của bản đọc được miễn phí khi bản chính thức bị khóa; mục 7.1 của báo cáo ghi cả DOI chính thức.
 REFS = {
     "data": ("ptfscwtnyz.2", "Ferdaus và cộng sự (2024), BananaImageBD V2", "https://data.mendeley.com/datasets/ptfscwtnyz/2"),
     "data-v1": ("ptfscwtnyz.1", "BananaImageBD V1", "https://data.mendeley.com/datasets/ptfscwtnyz/1"),
     "data-paper": ("Data in Brief", "Ferdaus và cộng sự (2025), Data in Brief", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11742353/"),
+    "nutrition": ("Sad, A. A.", "Sad và cộng sự (2018), thành phần dinh dưỡng của các giống chuối", "https://doi.org/10.7455/ijfs/7.2.2018.a8"),
+    "d2l": ("Zhang, A.", "hình: Zhang và cộng sự (2023), Dive into Deep Learning, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:LeNet-5_architecture.svg"),
     "ergun": ("Ergün", "Ergün (2025), Scientific Reports", "https://www.nature.com/articles/s41598-025-95466-0"),
     "swain": ("Swain", "Swain, Ballard (1991), histogram màu", "https://doi.org/10.1007/BF00130487"),
     "stricker": ("Stricker", "Stricker, Orengo (1995), moment màu", "https://doi.org/10.1117/12.205308"),

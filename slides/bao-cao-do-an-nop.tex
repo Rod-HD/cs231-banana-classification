@@ -5,6 +5,8 @@
 \usepackage{lmodern}
 \usepackage{array,booktabs,adjustbox,colortbl}
 \usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
 \usetheme{UIT}
 \AtBeginSection[]{\begin{frame}\vfill\centering{\usebeamerfont{title}\usebeamercolor[fg]{structure}\insertsectionhead}\vfill\end{frame}}
 \ifdefined\shownotes\setbeameroption{show notes}\else\setbeameroption{hide notes}\fi
@@ -29,8 +31,8 @@
 \begin{column}{0.46\textwidth}
 {\large\bfseries\color{uitblue}\strut Nhu cầu thực tế\par}\vspace{2mm}{\color{uitorange}\hrule}\vspace{3mm}
 \begin{itemize}\setlength{\itemsep}{4pt}
-\item Mỗi giống chuối có giá bán và cách dùng khác nhau.
-\item Ở chợ, việc nhận ra giống vẫn dựa vào mắt người bán.
+\item Mỗi giống chuối có \textbf{thành phần dinh dưỡng khác nhau}: đạm, carbohydrate, khoáng, chất chống oxy hóa.
+\item Muốn chọn chuối đúng nhu cầu ăn uống, chế biến thì trước hết phải xác định được giống.
 \end{itemize}
 \end{column}
 \begin{column}{0.46\textwidth}
@@ -41,7 +43,7 @@
 \end{itemize}
 \end{column}
 \end{columns}
-\vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/2}{\color{uitlightblue}[1] Ferdaus và cộng sự (2024), BananaImageBD V2}} \textbullet{} \mbox{\href{https://www.nature.com/articles/s41598-025-95466-0}{\color{uitlightblue}[13] Ergün (2025), Scientific Reports}}\par}
+\vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://doi.org/10.7455/ijfs/7.2.2018.a8}{\color{uitlightblue}[46] Sad và cộng sự (2018), thành phần dinh dưỡng của các giống chuối}} \textbullet{} \mbox{\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11742353/}{\color{uitlightblue}[12] Ferdaus và cộng sự (2025), Data in Brief}}\par}
 \end{frame}
 
 \section{Phát biểu và minh họa bài toán}
@@ -100,19 +102,24 @@ và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=
 
 \begin{frame}{Đặc trưng màu: cách nhóm áp dụng}\relax
 \vspace*{\stretch{2}}
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.48\textheight}
-\rowcolors{2}{uitbg}{white}
-\begin{tabular}{l l}\toprule
-\textbf{Thành phần} & \textbf{Nhóm chọn} \\ \midrule
-Ảnh vào & RGB, kích thước 256 $\times$ 256, giá trị 0-255 \\
-Histogram & RGB 32 bin mỗi kênh; HSV 8 $\times$ 8 $\times$ 8; H-S 8 $\times$ 8 \\
-Tóm tắt màu & moment màu trên HSV; 3 màu chủ đạo (k-means) \\
-CCV & 512 màu, ngưỡng vùng liền 0.5\% ảnh \\
-\bottomrule\end{tabular}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[flowbox/.style={draw=uitblue, rounded corners=2pt, align=center, inner sep=5pt}, flowarrow/.style={->, >=stealth, uitblue, thick}]
+\node[flowbox] (f0) {Ảnh RGB \\ 256 $\times$ 256};
+\node[flowbox, right=5mm of f0] (f1) {Lượng tử 8 mức mỗi kênh \\ \textbf{512 màu}};
+\draw[flowarrow] (f0) -- (f1);
+\node[flowbox, right=5mm of f1] (f2) {Tìm các vùng liền \\ cùng màu};
+\draw[flowarrow] (f1) -- (f2);
+\node[flowbox, right=5mm of f2] (f3) {Mỗi màu: tỉ lệ điểm ảnh \\ trong vùng lớn, ngoài vùng lớn};
+\draw[flowarrow] (f2) -- (f3);
+\node[flowbox, right=5mm of f3] (f4) {Vector CCV \\ 1024 chiều};
+\draw[flowarrow] (f3) -- (f4);
+\end{tikzpicture}
 \end{adjustbox}\end{center}
-\begin{itemize}\small
-\item Khác bài giảng: CCV chia mịn hơn, \textbf{512 màu} thay cho 64, chọn bằng kết quả trên dev
-\item Thêm histogram H-S, bỏ kênh V để ít phụ thuộc độ sáng
+{\bfseries Các đặc trưng màu nhóm đã thử\par}
+\begin{itemize}
+\item Histogram: RGB 32 bin mỗi kênh; HSV 8 $\times$ 8 $\times$ 8; \textbf{H-S 8 $\times$ 8}, bỏ kênh V để ít phụ thuộc độ sáng
+\item Tóm tắt màu: moment màu trên HSV; 3 màu chủ đạo (k-means)
+\item CCV: \textbf{512 màu}, vùng lớn là vùng liền từ \textbf{0.5\%} ảnh trở lên; mức chia chọn bằng kết quả trên dev
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://github.com/opencv/opencv/blob/4.x/modules/imgproc/doc/colors.markdown}{\color{uitlightblue}[24] OpenCV: đổi RGB sang HSV}} \textbullet{} \mbox{\href{https://www.cs.cornell.edu/~rdz/Papers/PZM-MM96.pdf\#page=2}{\color{uitlightblue}[5] Pass và cộng sự (1996), CCV, tr. 2-3}}\par}
 \end{frame}
@@ -129,18 +136,23 @@ CCV & 512 màu, ngưỡng vùng liền 0.5\% ảnh \\
 
 \begin{frame}{Đặc trưng cạnh: cách nhóm áp dụng}\relax
 \vspace*{\stretch{2}}
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.48\textheight}
-\rowcolors{2}{uitbg}{white}
-\begin{tabular}{l l}\toprule
-\textbf{Thành phần} & \textbf{Nhóm chọn} \\ \midrule
-Ảnh vào & ảnh xám, kích thước 256 $\times$ 256, giá trị 0-255 \\
-Toán tử & Roberts, Prewitt, Sobel, Laplacian \\
-Feature vector & tổng độ lớn gradient theo từng hàng và từng cột: 512 chiều \\
-Chuẩn hóa & z-score từng chiều \\
-\bottomrule\end{tabular}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[flowbox/.style={draw=uitblue, rounded corners=2pt, align=center, inner sep=5pt}, flowarrow/.style={->, >=stealth, uitblue, thick}]
+\node[flowbox] (f0) {Ảnh xám \\ 256 $\times$ 256};
+\node[flowbox, right=5mm of f0] (f1) {Lọc bằng mặt nạ \\ Roberts, Prewitt, \\ Sobel, Laplacian};
+\draw[flowarrow] (f0) -- (f1);
+\node[flowbox, right=5mm of f1] (f2) {Độ lớn gradient \\ tại từng điểm ảnh};
+\draw[flowarrow] (f1) -- (f2);
+\node[flowbox, right=5mm of f2] (f3) {Cộng theo hàng và theo cột \\ 256 + 256 = 512 chiều};
+\draw[flowarrow] (f2) -- (f3);
+\node[flowbox, right=5mm of f3] (f4) {Chuẩn hóa \\ z-score từng chiều};
+\draw[flowarrow] (f3) -- (f4);
+\end{tikzpicture}
 \end{adjustbox}\end{center}
-\begin{itemize}\small
-\item Khác bài giảng: \textbf{so cả bốn toán tử trên dev}, không mặc định dùng Sobel
+{\bfseries Vector đưa vào KNN / Logistic Regression\par}
+\begin{itemize}
+\item \textbf{So cả bốn toán tử trên dev} rồi mới chọn, không mặc định dùng Sobel
+\item Mỗi toán tử cho một vector cạnh riêng, chạy với cả hai bộ phân lớp
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/roberts.htm}{\color{uitlightblue}[29] mặt nạ Roberts, theo HIPR2}} \textbullet{} \mbox{\href{https://homepages.inf.ed.ac.uk/rbf/HIPR2/sobel.htm}{\color{uitlightblue}[31] Sobel, Feldman (1968), theo HIPR2}}\par}
 \end{frame}
@@ -161,16 +173,16 @@ Chuẩn hóa & z-score từng chiều \\
 \rowcolors{2}{uitbg}{white}
 \begin{tabular}{l l}\toprule
 \textbf{Thành phần} & \textbf{Nhóm chọn (đặc trưng cạnh)} \\ \midrule
-Số láng giềng & k = 1 (đã thử 1, 3, 5, 7, 9) \\
+Số láng giềng & \textbf{k = 1} (đã thử 1, 3, 5, 7, 9) \\
 Khoảng cách & Manhattan \\
-Chuẩn hóa & z-score từng chiều \\
+Chuẩn hóa & \textbf{z-score từng chiều} \\
 Bình chọn & ưu tiên điểm gần \\
 Tìm láng giềng & so với mọi ảnh train \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \begin{itemize}\small
-\item Khác bài giảng: \textbf{k = 1} đạt 0.9550 trên dev; k = số lớp + 1 = 5 chỉ đạt 0.9464
-\item z-score đạt 0.9116; vector đơn vị chỉ đạt 0.8498 (Euclidean)
+\item \textbf{k = 1} đạt 0.9550 trên dev; k = số lớp + 1 = 5 chỉ đạt 0.9464
+\item \textbf{z-score} đạt 0.9116; vector đơn vị chỉ đạt 0.8498 (Euclidean)
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://scikit-learn.org/1.9/modules/generated/sklearn.neighbors.KNeighborsClassifier.html}{\color{uitlightblue}[11] scikit-learn: KNeighborsClassifier}}\par}
 \end{frame}
@@ -187,18 +199,20 @@ Tìm láng giềng & so với mọi ảnh train \\
 
 \begin{frame}{Phân đoạn: cách nhóm áp dụng}\relax
 \vspace*{\stretch{2}}
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.48\textheight}
-\rowcolors{2}{uitbg}{white}
-\begin{tabular}{l l}\toprule
-\textbf{Bước} & \textbf{Nhóm chọn} \\ \midrule
-Màu nền & trung vị màu Lab ở viền ảnh, rộng 8 điểm ảnh \\
-Khoảng cách màu & từ từng điểm ảnh tới màu nền \\
-Ngưỡng & Otsu trên ảnh khoảng cách \\
-Hậu xử lý & phép đóng, phép mở, giữ vùng lớn nhất, lấp lỗ \\
-\bottomrule\end{tabular}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[flowbox/.style={draw=uitblue, rounded corners=2pt, align=center, inner sep=5pt}, flowarrow/.style={->, >=stealth, uitblue, thick}]
+\node[flowbox] (f0) {Màu nền: trung vị màu Lab \\ ở viền ảnh, rộng 8 điểm ảnh};
+\node[flowbox, right=5mm of f0] (f1) {Khoảng cách màu từ \\ mỗi điểm ảnh tới màu nền};
+\draw[flowarrow] (f0) -- (f1);
+\node[flowbox, right=5mm of f1] (f2) {Ngưỡng Otsu trên \\ \textbf{ảnh khoảng cách}};
+\draw[flowarrow] (f1) -- (f2);
+\node[flowbox, right=5mm of f2] (f3) {Hậu xử lý: phép đóng, phép mở, \\ giữ vùng lớn nhất, lấp lỗ};
+\draw[flowarrow] (f2) -- (f3);
+\end{tikzpicture}
 \end{adjustbox}\end{center}
-\begin{itemize}\small
-\item Khác bài giảng: Otsu chạy trên \textbf{khoảng cách màu tới nền} thay cho mức xám
+\begin{itemize}
+\item Otsu chạy trên \textbf{khoảng cách màu tới nền} thay cho mức xám
+\item Mask dùng để kiểm tra mô hình nhìn quả hay nhìn nền; mô hình chốt vẫn học trên toàn ảnh
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://engineering.purdue.edu/kak/computervision/ECE661.08/OTSU_paper.pdf\#page=2}{\color{uitlightblue}[7] Otsu (1979), mục II}} \textbullet{} \mbox{\href{https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_imgproc/py_morphological_ops/py_morphological_ops.markdown}{\color{uitlightblue}[24] OpenCV: phép mở, đóng}}\par}
 \end{frame}
@@ -215,19 +229,22 @@ Hậu xử lý & phép đóng, phép mở, giữ vùng lớn nhất, lấp lỗ 
 
 \begin{frame}{HOG: cách nhóm áp dụng}\relax
 \vspace*{\stretch{2}}
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.46\textheight}
-\rowcolors{2}{uitbg}{white}
-\begin{tabular}{ll}\toprule
-\textbf{Thành phần} & \textbf{Nhóm chọn} \\ \midrule
-Ảnh vào & ảnh xám, 64 $\times$ 128 \\
-Cell, block & cell 8 $\times$ 8, block 2 $\times$ 2 cell \\
-Histogram & 9 hướng không dấu, từ 0$^\circ$ đến 180$^\circ$ \\
-Chuẩn hóa & L2 trên từng block \\
-Số chiều & 7 $\times$ 15 $\times$ 36 = 3780 \\
-\bottomrule\end{tabular}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[flowbox/.style={draw=uitblue, rounded corners=2pt, align=center, inner sep=5pt}, flowarrow/.style={->, >=stealth, uitblue, thick}]
+\node[flowbox] (f0) {Ảnh xám \\ 64 $\times$ 128};
+\node[flowbox, right=5mm of f0] (f1) {Cell 8 $\times$ 8 điểm ảnh \\ 9 hướng trên 0$^\circ$-180$^\circ$};
+\draw[flowarrow] (f0) -- (f1);
+\node[flowbox, right=5mm of f1] (f2) {Block 2 $\times$ 2 cell \\ chuẩn hóa L2};
+\draw[flowarrow] (f1) -- (f2);
+\node[flowbox, right=5mm of f2] (f3) {Nối các block \\ 7 $\times$ 15 $\times$ 36 = 3780 chiều};
+\draw[flowarrow] (f2) -- (f3);
+\end{tikzpicture}
 \end{adjustbox}\end{center}
-\begin{itemize}\small
-\item Khác bài giảng: tự cài HOG, thử 12 bộ tham số, \textbf{không bộ nào tốt hơn rõ rệt}
+{\bfseries Vector đưa vào KNN / Logistic Regression\par}
+\begin{itemize}
+\item HOG: vector HOG, chuẩn hóa z-score từng chiều
+\item Màu + HOG: chuẩn hóa riêng từng phần rồi mới nối (trang ghép đặc trưng)
+\item \textbf{Nhóm tự cài HOG}, thử 12 bộ tham số: không bộ nào tốt hơn rõ rệt bộ của bài giảng
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://lear.inrialpes.fr/people/triggs/pubs/Dalal-cvpr05.pdf\#page=6}{\color{uitlightblue}[6] Dalal, Triggs (2005), HOG, mục 6.4}} \textbullet{} \mbox{\href{https://scikit-image.org/docs/stable/api/skimage.feature.html\#skimage.feature.hog}{\color{uitlightblue}[21] scikit-image: skimage.feature.hog}}\par}
 \end{frame}
@@ -248,14 +265,14 @@ Số chiều & 7 $\times$ 15 $\times$ 36 = 3780 \\
 \rowcolors{2}{uitbg}{white}
 \begin{tabular}{ll}\toprule
 \textbf{Thành phần} & \textbf{Nhóm chọn} \\ \midrule
-Đầu ra & softmax trên 4 lớp \\
+Đầu ra & \textbf{softmax} trên 4 lớp \\
 Chuẩn hóa & z-score từng chiều, tính trên phần train của mỗi fold \\
 Hệ số C & thử 0.01, 0.1, 1, 10, 100 \\
 Đặc trưng & cả 41 bộ, song song với KNN \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \begin{itemize}\small
-\item Khác bài giảng: bài giảng có 2 lớp nên dùng sigmoid, nhóm có 4 lớp nên dùng \textbf{softmax}
+\item Bài giảng có 2 lớp nên dùng sigmoid, nhóm có 4 lớp nên dùng \textbf{softmax}
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://scikit-learn.org/1.9/modules/generated/sklearn.linear_model.LogisticRegression.html}{\color{uitlightblue}[11] scikit-learn: LogisticRegression}} \textbullet{} \mbox{\href{https://scikit-learn.org/1.9/modules/generated/sklearn.preprocessing.StandardScaler.html}{\color{uitlightblue}[11] scikit-learn: StandardScaler}}\par}
 \end{frame}
@@ -269,18 +286,23 @@ Hệ số C & thử 0.01, 0.1, 1, 10, 100 \\
 \end{frame}
 
 \begin{frame}{Ghép đặc trưng: cách nhóm áp dụng}\relax
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.46\textheight}
-\rowcolors{2}{uitbg}{white}
-\begin{tabular}{ll}\toprule
-\textbf{Thành phần} & \textbf{Nhóm chọn} \\ \midrule
-Chuẩn hóa từng phần & z-score mỗi phần, chia cho $\surd$d (d là số chiều), rồi nối \\
-Cách để so sánh & nối thẳng, rồi z-score cả vector \\
-Cặp ghép & 6 đặc trưng màu $\times$ 5 đặc trưng hình dạng = 30 cặp \\
-Tổng số cấu hình & 1925, tính cả đặc trưng đơn \\
-\bottomrule\end{tabular}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[flowbox/.style={draw=uitblue, rounded corners=2pt, align=center, inner sep=5pt}, flowarrow/.style={->, >=stealth, uitblue, thick}]
+\node[flowbox] (f0) {Hai vector \\ histogram H-S: 64 chiều \\ HOG: 3780 chiều};
+\node[flowbox, right=5mm of f0] (f1) {Chuẩn hóa z-score \\ riêng từng phần};
+\draw[flowarrow] (f0) -- (f1);
+\node[flowbox, right=5mm of f1] (f2) {Chia mỗi phần cho $\surd$d \\ (d là số chiều của phần đó)};
+\draw[flowarrow] (f1) -- (f2);
+\node[flowbox, right=5mm of f2] (f3) {Nối hai phần \\ 3844 chiều};
+\draw[flowarrow] (f2) -- (f3);
+\node[flowbox, right=5mm of f3] (f4) {KNN / \\ Logistic Regression};
+\draw[flowarrow] (f3) -- (f4);
+\end{tikzpicture}
 \end{adjustbox}\end{center}
-\begin{itemize}\small
+\begin{itemize}
 \item Chia cho $\surd$d để màu và HOG \textbf{góp ngang nhau}, dù số chiều chênh nhau nhiều
+\item Thử 6 đặc trưng màu $\times$ 5 đặc trưng hình dạng = 30 cặp; so với cách nối thẳng rồi z-score cả vector
+\item Tính cả đặc trưng đơn: 1925 cấu hình
 \end{itemize}
 \end{frame}
 
@@ -304,12 +326,13 @@ Tập test & \textbf{không dùng để chọn}, chỉ để báo cáo \\
 
 \begin{frame}{LeNet: ý tưởng}\relax
 \vspace*{\stretch{2}}
-\begin{center}\includegraphics[width=\linewidth,height=0.52\textheight,keepaspectratio]{../results/figures/idea_lenet.png}\end{center}
+\begin{center}\includegraphics[width=\linewidth,height=0.46\textheight,keepaspectratio]{figures/lenet5_d2l.png}\end{center}
 \begin{itemize}\small
-\item Hai lần tích chập và pooling để rút đặc trưng, sau đó là các lớp Dense để phân lớp
-\item \textbf{Bộ lọc do mạng tự học} từ ảnh train, trọng số ban đầu là ngẫu nhiên
+\item Ảnh vào là ma trận điểm ảnh, không cần rút đặc trưng bằng tay
+\item Tích chập và pooling rút đặc trưng; \textbf{bộ lọc do mạng tự học} từ ảnh train
+\item Các lớp Dense kết hợp đặc trưng rồi cho xác suất của từng lớp
 \end{itemize}
-\vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{\color{uitlightblue}[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}}\par}
+\vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{\color{uitlightblue}[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}} \textbullet{} \mbox{\href{https://commons.wikimedia.org/wiki/File:LeNet-5_architecture.svg}{\color{uitlightblue}[47] hình: Zhang và cộng sự (2023), Dive into Deep Learning, CC BY-SA 4.0}}\par}
 \end{frame}
 
 \begin{frame}{LeNet: cách nhóm áp dụng}\relax
@@ -317,16 +340,18 @@ Tập test & \textbf{không dùng để chọn}, chỉ để báo cáo \\
 \begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.50\textheight}
 \rowcolors{2}{uitbg}{white}
 \begin{tabular}{lll}\toprule
-\textbf{Thành phần} & \textbf{Bài giảng} & \textbf{Nhóm chọn} \\ \midrule
-Ảnh vào & 28 $\times$ 28, ảnh xám & 128 $\times$ 128, ảnh màu \\
-Hai lớp Conv & 6 và 16 bộ lọc 5 $\times$ 5 & giữ nguyên \\
-Đệm ở Conv đầu & có & không \\
-Các lớp Dense & 120, 84, softmax 10 & 120, 84, softmax 4 \\
+\textbf{Đầu ra sau mỗi lớp} & \textbf{Bài giảng} & \textbf{Nhóm chọn} \\ \midrule
+Ảnh vào & 28 $\times$ 28 $\times$ 1 & \textbf{128 $\times$ 128 $\times$ 3} \\
+Conv, 6 bộ lọc 5 $\times$ 5 & 28 $\times$ 28 $\times$ 6 (có đệm) & 124 $\times$ 124 $\times$ 6 (\textbf{không đệm}) \\
+Pooling 2 $\times$ 2 & 14 $\times$ 14 $\times$ 6 & 62 $\times$ 62 $\times$ 6 \\
+Conv, 16 bộ lọc 5 $\times$ 5 & 10 $\times$ 10 $\times$ 16 & 58 $\times$ 58 $\times$ 16 \\
+Pooling 2 $\times$ 2 & 5 $\times$ 5 $\times$ 16 & 29 $\times$ 29 $\times$ 16 \\
+Các lớp Dense & 120, 84, softmax 10 & 120, 84, \textbf{softmax 4} \\
 Số tham số & 61 706 & 1 628 216 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \begin{itemize}\small
-\item \textbf{Khác bài giảng:} ảnh màu vì màu vỏ giúp phân biệt giống, cỡ ảnh chọn bằng thực nghiệm
+\item Ảnh màu vì màu vỏ giúp phân biệt giống; cỡ ảnh chọn bằng thực nghiệm
 \item Ảnh lớn nên lớp Dense đầu chiếm gần hết số tham số
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://leon.bottou.org/publications/pdf/ieee-1998.pdf\#page=7}{\color{uitlightblue}[9] LeCun và cộng sự (1998), LeNet-5, mục II.B}}\par}
@@ -344,39 +369,49 @@ Số tham số & 61 706 & 1 628 216 \\
 
 \begin{frame}{VGG16: cách nhóm áp dụng}\relax
 \vspace*{\stretch{2}}
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.50\textheight}
-\rowcolors{2}{uitbg}{white}
-\begin{tabular}{ll}\toprule
-\textbf{Thành phần} & \textbf{Nhóm chọn} \\ \midrule
-Ảnh vào & 224 $\times$ 224, ảnh màu, thang 0-255 \\
-Tiền xử lý & trừ trung bình ImageNet từng kênh, không chia 255 \\
-Phần tích chập & đóng băng, đầu ra 7 $\times$ 7 $\times$ 512 \\
-Phần phân lớp & Flatten, Dense 1024, Dense 256, softmax 4 \\
-Số tham số & 40 669 252, được học 25 954 564 \\
-\bottomrule\end{tabular}
+\begin{center}\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}[flowbox/.style={draw=uitblue, rounded corners=2pt, align=center, inner sep=5pt}, flowarrow/.style={->, >=stealth, uitblue, thick}]
+\node[flowbox] (f0) {Ảnh màu \\ 224 $\times$ 224 $\times$ 3};
+\node[flowbox, right=5mm of f0] (f1) {Trừ trung bình ImageNet \\ từng kênh, không chia 255};
+\draw[flowarrow] (f0) -- (f1);
+\node[flowbox, right=5mm of f1] (f2) {13 lớp Conv của VGG16 \\ \textbf{đóng băng}};
+\draw[flowarrow] (f1) -- (f2);
+\node[flowbox, right=5mm of f2] (f3) {Đặc trưng \\ 7 $\times$ 7 $\times$ 512};
+\draw[flowarrow] (f2) -- (f3);
+\node[flowbox, right=5mm of f3] (f4) {Flatten \\ 25 088};
+\draw[flowarrow] (f3) -- (f4);
+\node[flowbox, right=5mm of f4] (f5) {Dense 1024 \\ Dense 256};
+\draw[flowarrow] (f4) -- (f5);
+\node[flowbox, right=5mm of f5] (f6) {Softmax \\ 4 lớp};
+\draw[flowarrow] (f5) -- (f6);
+\end{tikzpicture}
 \end{adjustbox}\end{center}
 \begin{itemize}\small
-\item \textbf{Khác bài giảng:} đặc trưng của phần đóng băng chỉ tính một lần rồi lưu lại, nên huấn luyện nhanh
+\item Cả mạng có 40 669 252 tham số, nhóm chỉ học 25 954 564 tham số của phần phân lớp
+\item Phần phân lớp lấy đúng ví dụ trong bài giảng
+\item \textbf{Đặc trưng của phần đóng băng chỉ tính một lần rồi lưu lại}, nên huấn luyện nhanh
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1409.1556\#page=3}{\color{uitlightblue}[10] Simonyan, Zisserman (2015), VGG, bảng 1}} \textbullet{} \mbox{\href{https://keras.io/api/applications/vgg/vgg_preprocessing/}{\color{uitlightblue}[20] Keras: tiền xử lý VGG16}}\par}
 \end{frame}
 
-\begin{frame}{Huấn luyện CNN: cách nhóm áp dụng}\relax
+\begin{frame}{Huấn luyện CNN: cấu hình khảo sát và cấu hình chọn}\relax
 \vspace*{\stretch{2}}
-\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.50\textheight}
+\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.46\textheight}
 \rowcolors{2}{uitbg}{white}
-\begin{tabular}{lll}\toprule
-\textbf{Thành phần} & \textbf{LeNet} & \textbf{VGG16} \\ \midrule
-Hàm mất mát & cross-entropy & cross-entropy \\
-Bộ tối ưu & SGD, lr 1e-3 & Adam, lr 1e-3 \\
-Kích thước lô & 16 & 16 \\
-Số epoch tối đa & 60 & 40 \\
-Dừng sớm & sau 10 epoch & sau 8 epoch \\
-Số seed & 3 & 3 \\
+\begin{tabular}{llll}\toprule
+\textbf{Thành phần} & \textbf{Giá trị khảo sát} & \textbf{LeNet chọn} & \textbf{VGG16 chọn} \\ \midrule
+Ảnh vào & LeNet: 32, 64, 128 & 128 $\times$ 128 & 224 $\times$ 224 \\
+Bộ tối ưu & Adam, SGD & SGD & Adam \\
+Learning rate & 1e-2, 1e-3, 1e-4 & 1e-3 & 1e-3 \\
+Kích thước lô & 16, 32, 64 & 16 & 16 \\
+Số epoch tối đa & -- & 60 & 40 \\
+Dừng sớm & -- & sau 10 epoch & sau 8 epoch \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \begin{itemize}\small
-\item \textbf{Khác bài giảng:} dừng sớm theo macro-F1 trên val, vì nhóm chọn mô hình bằng macro-F1
+\item Hàm mất mát cross-entropy; mỗi cấu hình chạy 3 seed, chọn theo macro-F1 trên val
+\item \textbf{Dừng sớm theo macro-F1 trên val}, vì nhóm chọn mô hình bằng macro-F1
+\item Không tăng cường dữ liệu: hai mạng học trên đúng tập ảnh gốc như các mô hình truyền thống
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://arxiv.org/pdf/1412.6980\#page=2}{\color{uitlightblue}[17] Kingma, Ba (2015), Adam, thuật toán 1}} \textbullet{} \mbox{\href{https://link.springer.com/chapter/10.1007/3-540-49430-8_3}{\color{uitlightblue}[42] Prechelt (1998), dừng sớm}}\par}
 \end{frame}
@@ -399,14 +434,14 @@ VGG16 đóng băng & học sẵn trên ImageNet & có & phần đầu mới \\
 \end{frame}
 
 \section{Thực nghiệm}
-\begin{frame}{Dataset: nguồn và phiên bản}\relax
+\begin{frame}{Bộ dữ liệu: nguồn ảnh}\relax
 \vspace*{\stretch{2}}
 \begin{columns}[c]
 \begin{column}{0.50\textwidth}
 \begin{itemize}\small
-\item BananaImageBD, Version 2: 2471 ảnh gốc, mỗi ảnh một quả trên giấy trắng
-\item Thử thêm 41 ảnh chỉ có ở Version 1: kết quả không tốt hơn
-\item Không dùng bản tăng cường sẵn: rò rỉ làm accuracy tăng từ 0.9776 lên \textbf{0.9992}
+\item BananaImageBD, Version 2: 2471 ảnh của bốn giống chuối phổ biến ở Bangladesh
+\item Mỗi ảnh một quả đặt trên giấy trắng, chụp bằng điện thoại, cỡ 256 $\times$ 256
+\item Nhóm dùng ảnh gốc, \textbf{không dùng bản tăng cường sẵn} của tác giả và không tự tăng cường
 \end{itemize}
 \end{column}
 \begin{column}{0.48\textwidth}
@@ -416,7 +451,7 @@ VGG16 đóng băng & học sẵn trên ImageNet & có & phần đầu mới \\
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://data.mendeley.com/datasets/ptfscwtnyz/2}{\color{uitlightblue}[1] Ferdaus và cộng sự (2024), BananaImageBD V2}} \textbullet{} \mbox{\href{https://pmc.ncbi.nlm.nih.gov/articles/PMC11742353/}{\color{uitlightblue}[12] Ferdaus và cộng sự (2025), Data in Brief}}\par}
 \end{frame}
 
-\begin{frame}{Dataset: chia train / val / test}\relax
+\begin{frame}{Bộ dữ liệu: chia train / val / test}\relax
 \begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.44\textheight}
 \rowcolors{2}{uitbg}{white}
 \begin{tabular}{lllll}\toprule
@@ -437,31 +472,40 @@ Tổng & 1729 & 371 & 371 & 2471 \\
 
 \begin{frame}{Độ đo đánh giá}\relax
 \vspace*{\stretch{2}}
-\textbf{Macro-F1 là độ đo chính:} trung bình cộng F1 của bốn lớp
-\[ \text{macro-F1}=\frac{1}{4}\sum_{k=1}^{4}F1_k,\qquad F1_k=\frac{2\,P_k R_k}{P_k+R_k} \]
-{\small ($P_k$, $R_k$: precision và recall của lớp $k$)\par}
-\vspace{4mm}
-\begin{itemize}\setlength{\itemsep}{4pt}
-\item Dữ liệu lệch lớp: luôn đoán Champa vẫn được accuracy 0.4024, nhưng macro-F1 chỉ \textbf{0.1435}.
+\begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.50\textheight}
+\rowcolors{2}{uitbg}{white}
+\begin{tabular}{l l l}\toprule
+\textbf{Độ đo} & \textbf{Công thức} & \textbf{Ý nghĩa} \\ \midrule
+Accuracy & số ảnh đúng / tổng số ảnh & tỉ lệ ảnh được phân loại đúng \\
+Precision của lớp k & P = TP / (TP + FP) & ảnh được đoán là lớp k: bao nhiêu ảnh đúng \\
+Recall của lớp k & R = TP / (TP + FN) & ảnh thật sự thuộc lớp k: nhận ra bao nhiêu \\
+F1 của lớp k & F1 = 2PR / (P + R) & trung bình điều hòa của P và R \\
+\textbf{Macro-F1} & \textbf{trung bình cộng F1 của 4 lớp} & \textbf{mỗi giống có trọng số bằng nhau} \\
+\bottomrule\end{tabular}
+\end{adjustbox}\end{center}
+\begin{itemize}\small
+\item \textbf{Macro-F1 là độ đo chính} để chọn mô hình; dữ liệu lệch lớp: luôn đoán Champa vẫn được accuracy 0.4024, nhưng macro-F1 chỉ \textbf{0.1435}.
+\item Ma trận nhầm lẫn cho biết giống nào bị đoán thành giống nào
 \end{itemize}
 \vspace{\stretch{3}}{\raggedleft\scriptsize\color{uitgray}Tài liệu: \mbox{\href{https://scikit-learn.org/1.9/modules/model_evaluation.html\#from-binary-to-multiclass-and-multilabel}{\color{uitlightblue}[11] scikit-learn: trung bình macro}} \textbullet{} \mbox{\href{https://arxiv.org/pdf/1911.03347\#page=1}{\color{uitlightblue}[45] Opitz, Burst (2019), hai công thức macro-F1, tr. 1-2}}\par}
 \end{frame}
 
 \begin{frame}{Màu và cạnh: chọn cấu hình trên dev}\relax
-{\small Macro-F1 trung bình 5-fold trên 2100 ảnh dev; màu dùng Logistic Regression, cạnh dùng KNN.\par}
+{\small Macro-F1 trung bình 5-fold trên 2100 ảnh dev; mỗi đặc trưng chạy với cả KNN và Logistic Regression.\par}
 \begin{center}\begin{adjustbox}{max width=\linewidth,max totalheight=0.52\textheight}
 \rowcolors{2}{uitbg}{white}
-\begin{tabular}{lll}\toprule
-\textbf{Đặc trưng} & \textbf{Số chiều} & \textbf{Macro-F1 dev} \\ \midrule
-Histogram HSV, 8 bin & 512 & 0.9913 \\
-Histogram HSV, 16 bin & 4096 & 0.9927 \\
-CCV 64 màu, 1\% & 128 & 0.9752 \\
-\textbf{CCV 512 màu, 0.5\%} & 1024 & \textbf{0.9967} \\
-Cạnh Sobel & 512 & 0.9524 \\
-\textbf{Cạnh Roberts} & 512 & \textbf{0.9550} \\
+\begin{tabular}{llll}\toprule
+\textbf{Đặc trưng} & \textbf{Số chiều} & \textbf{KNN} & \textbf{Logistic Regression} \\ \midrule
+Histogram HSV, 8 bin & 512 & 0.9875 & 0.9913 \\
+Histogram HSV, 16 bin & 4096 & 0.9919 & 0.9927 \\
+CCV 64 màu, 1\% & 128 & 0.9674 & 0.9752 \\
+CCV 512 màu, 0.5\% & 1024 & 0.9894 & \textbf{0.9967} \\
+Cạnh Sobel & 512 & 0.9524 & 0.8930 \\
+Cạnh Roberts & 512 & \textbf{0.9550} & 0.9309 \\
 \bottomrule\end{tabular}
 \end{adjustbox}\end{center}
 \begin{itemize}\small
+\item Đặc trưng màu cao hơn với Logistic Regression, vector cạnh cao hơn với KNN
 \item Roberts hơn Sobel chưa tới một độ lệch chuẩn, chưa đủ để nói toán tử nào tốt hơn
 \end{itemize}
 \end{frame}
@@ -853,7 +897,6 @@ VGG16 & bền nhất khi ảnh thay đổi & mô hình nặng \\
 
 \begin{frame}{Cảm ơn thầy và các bạn đã lắng nghe}\relax
 \begin{itemize}
-\item Nhóm xin nhận câu hỏi và góp ý
 \item Mã nguồn, báo cáo, slide và demo: github.com/Rod-HD/cs231-banana-classification
 \end{itemize}
 \end{frame}

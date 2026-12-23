@@ -60,14 +60,6 @@ PROBLEM_TEX = r"""
 và nhãn dự đoán là \textbf{giống có xác suất cao nhất}: $\hat{y}=\arg\max_k p_k$
 """
 
-METRIC_TEX = r"""
-\textbf{Macro-F1 là độ đo chính:} trung bình cộng F1 của bốn lớp
-\[ \text{macro-F1}=\frac{1}{4}\sum_{k=1}^{4}F1_k,\qquad F1_k=\frac{2\,P_k R_k}{P_k+R_k} \]
-{\small ($P_k$, $R_k$: precision và recall của lớp $k$)\par}
-\vspace{4mm}
-"""
-
-
 def intro():
     """Bìa, nội dung, lý do, phát biểu, phạm vi, minh họa, tổng quan phương pháp."""
     return _own([
@@ -77,11 +69,12 @@ def intro():
         {"key": "chung-toc", "title": "Nội dung báo cáo", "toc": True,
          "bullets": ["Lý do, cơ sở thực hiện đề tài", "Phát biểu và minh họa bài toán", "Phương pháp giải quyết", "Thực nghiệm", "Nhận xét và kết luận"],
          "notes": "Bài có năm phần. Phần nào thầy đã dạy thì nhóm em nói nhanh, để dành thời gian cho chỗ nhóm em làm khác."},
-        {"key": "chung-reason", "section": "Lý do, cơ sở thực hiện đề tài", "title": "Lý do chọn đề tài", "refs": "data ergun",
-         **_groups([("Nhu cầu thực tế", ["Mỗi giống chuối có giá bán và cách dùng khác nhau.", "Ở chợ, việc nhận ra giống vẫn dựa vào mắt người bán."]),
+        {"key": "chung-reason", "section": "Lý do, cơ sở thực hiện đề tài", "title": "Lý do chọn đề tài", "refs": "nutrition data-paper",
+         **_groups([("Nhu cầu thực tế", ["Mỗi giống chuối có **thành phần dinh dưỡng khác nhau**: đạm, carbohydrate, khoáng, chất chống oxy hóa.",
+                                         "Muốn chọn chuối đúng nhu cầu ăn uống, chế biến thì trước hết phải xác định được giống."]),
                     ("Cơ sở học thuật", ["Bốn giống khác nhau **cả màu lẫn hình dạng**, nên so được nhiều loại đặc trưng.",
                                          "Có bộ dữ liệu công khai và bài báo để đối chiếu."])], cols=True),
-         "notes": "Ở chợ, người bán nhận giống chuối bằng mắt, còn người không quen thì khó phân biệt. "
+         "notes": "Mỗi giống chuối có thành phần dinh dưỡng khác nhau, nên muốn chọn chuối đúng nhu cầu ăn uống hay chế biến thì trước hết phải xác định được giống. "
                   "Bài toán này cũng hợp với môn học: bốn giống khác nhau cả màu lẫn hình dạng, nên nhóm em so được đặc trưng màu, đặc trưng hình dạng và CNN."},
         {"key": "chung-problem", "section": "Phát biểu và minh họa bài toán", "title": "Phát biểu bài toán", "tex": PROBLEM_TEX,
          "bullets": ["**Đầu vào (Input):** tập N ảnh đã gán nhãn (x_i, y_i); x_i là ảnh màu chụp một quả chuối, y_i là một trong bốn giống Bangla Kola, Champa Kola, Sabri Kola, Sagor Kola",
@@ -141,18 +134,21 @@ def data_metrics():
     top = j("lech_lop/metrics.json")["Luôn đoán lớp đông nhất (Champa Kola)"]
     why_f1 = f"Dữ liệu lệch lớp: luôn đoán Champa vẫn được accuracy {f4(top['accuracy'])}, nhưng macro-F1 chỉ **{f4(top['macro_f1'])}**."
     return _own([
-        {"key": "chung-data", "section": "Thực nghiệm", "title": "Dataset: nguồn và phiên bản", "refs": "data data-paper",
+        {"key": "chung-data", "section": "Thực nghiệm", "title": "Bộ dữ liệu: nguồn ảnh", "refs": "data data-paper",
          "src": ["ro_ri_du_lieu/table.md"], "image": crop("data_samples", (0, 48, 880, 924)), "ratio": 0.50, "bsize": "\\small", "valign": "c", "img_h": "0.70\\textheight",
-         "bullets": [f"BananaImageBD, Version 2: {v2['Tổng']} ảnh gốc, mỗi ảnh một quả trên giấy trắng",
-                     f"Thử thêm {n1} ảnh chỉ có ở Version 1: kết quả không tốt hơn",
-                     f"Không dùng bản tăng cường sẵn: rò rỉ làm accuracy tăng từ {clean} lên **{leak}**"],
+         "bullets": [f"BananaImageBD, Version 2: {v2['Tổng']} ảnh của bốn giống chuối phổ biến ở Bangladesh",
+                     "Mỗi ảnh một quả đặt trên giấy trắng, chụp bằng điện thoại, cỡ 256 × 256",
+                     "Nhóm dùng ảnh gốc, **không dùng bản tăng cường sẵn** của tác giả và không tự tăng cường"],
          "why": [("Vì sao dùng Version 2 mà không Version 1?", f"Nhóm thêm {n1} ảnh chỉ có ở Version 1 (đều là Champa) vào phần huấn luyện của 4 cấu hình truyền thống đã chốt. Macro-F1 5-fold không tăng ở cấu hình nào, "
                   "mức giảm nhỏ hơn độ lệch chuẩn giữa các fold. Version 2 là bản tác giả cập nhật sau.", "phien_ban_du_lieu"),
+                 ("Vì sao không tăng cường dữ liệu?", "Bản tăng cường sẵn của tác giả trộn ảnh gốc với bản biến đổi của nó; chia sau khi tăng cường thì bản biến đổi của ảnh test lọt vào train. "
+                  "Nhóm cũng không tự tăng cường khi huấn luyện, để mọi mô hình học trên cùng một tập ảnh và giữ đúng cách huấn luyện trong bài giảng.", None),
                  ("Đo rò rỉ dữ liệu như thế nào?", f"Cùng histogram HSV + KNN, chia 80/20 năm lần. Tăng cường rồi mới chia: accuracy {leak}; chia rồi mới tăng cường train: {clean}. "
                   "Với HOG thì hai cách gần như bằng nhau. Code: src/experiments/chung/data_leakage.py.", "ro_ri_du_lieu")],
-         "notes": "Nhóm em dùng bộ BananaImageBD có sẵn, bản hai. Tác giả có kèm một bản đã tăng cường, nhưng nếu lấy bản đó rồi mới chia thì bản biến đổi của ảnh test lọt vào train. "
-                  "Nhóm em đã thử với histogram HSV và KNN, accuracy cao hơn nhưng là điểm ảo. Vì vậy nhóm em luôn chia trên ảnh gốc trước."},
-        {"key": "chung-split", "title": "Dataset: chia train / val / test", "table": split_rows(), "stack": True, "tab_h": "0.44\\textheight", "bsize": "\\normalsize",
+         "notes": "Nhóm em dùng bộ BananaImageBD, bản hai, mỗi ảnh là một quả chuối đặt trên giấy trắng. "
+                  "Tác giả có kèm một bản đã tăng cường, nhưng nếu lấy bản đó rồi mới chia thì bản biến đổi của ảnh test lọt vào train, điểm cao nhưng là điểm ảo. "
+                  "Vì vậy nhóm em chỉ dùng ảnh gốc."},
+        {"key": "chung-split", "title": "Bộ dữ liệu: chia train / val / test", "table": split_rows(), "stack": True, "tab_h": "0.44\\textheight", "bsize": "\\normalsize",
          "bullets": [f"Chia một lần, phân tầng theo lớp, tỉ lệ {' / '.join(str(round(100 * x)) for x in P.SPLIT)}",
                      f"Truyền thống chọn cấu hình bằng {P.N_FOLDS}-fold trên dev (train + val); CNN chọn trên val",
                      "**Test không dùng để chọn cấu hình**"],
@@ -162,8 +158,15 @@ def data_metrics():
          "notes": "Nhóm em chia một lần rồi giữ cố định. Tập test chỉ để chấm, không dùng để chọn cấu hình. "
                   "Mô hình truyền thống học nhanh nên chọn bằng năm fold, CNN học lâu hơn nên chọn trên một tập val cố định."},
         {"key": "chung-metric", "title": "Độ đo đánh giá", "src": ["lech_lop/metrics.json"], "refs": "sk-macro macro-f1",
-         "tex": METRIC_TEX + _items([why_f1]),
-         "bullets": ["**Macro-F1 là độ đo chính:** trung bình cộng F1 của bốn lớp, F1 = 2PR / (P + R)", why_f1],
+         "stack": True, "tab_h": "0.50\\textheight", "colspec": "l l l", "bsize": "\\small",
+         "table": [["Độ đo", "Công thức", "Ý nghĩa"],
+                   ["Accuracy", "số ảnh đúng / tổng số ảnh", "tỉ lệ ảnh được phân loại đúng"],
+                   ["Precision của lớp k", "P = TP / (TP + FP)", "ảnh được đoán là lớp k: bao nhiêu ảnh đúng"],
+                   ["Recall của lớp k", "R = TP / (TP + FN)", "ảnh thật sự thuộc lớp k: nhận ra bao nhiêu"],
+                   ["F1 của lớp k", "F1 = 2PR / (P + R)", "trung bình điều hòa của P và R"],
+                   ["**Macro-F1**", "**trung bình cộng F1 của 4 lớp**", "**mỗi giống có trọng số bằng nhau**"]],
+         "bullets": ["**Macro-F1 là độ đo chính** để chọn mô hình; " + why_f1[0].lower() + why_f1[1:],
+                     "Ma trận nhầm lẫn cho biết giống nào bị đoán thành giống nào"],
          "why": [("Macro-F1 tính bằng công thức nào?", "Tính F1 từng lớp rồi lấy trung bình cộng (như scikit-learn), không phải lấy F1 của precision trung bình và recall trung bình.", "metric-example")],
          "notes": "Độ đo thì thầy đã dạy, em chỉ nói vì sao chọn macro-F1. Champa nhiều ảnh gấp hơn hai lần Bangla, nên mô hình lúc nào cũng đoán Champa vẫn có accuracy khoảng bốn mươi phần trăm. "
                   "Macro-F1 tính riêng từng giống rồi mới lấy trung bình, nên lộ ra lỗi này."}])
@@ -265,8 +268,8 @@ def closing():
                           "**Khai báo:** nhóm có dùng công cụ AI (Claude Code, Codex CLI) hỗ trợ lập kế hoạch thí nghiệm, viết code, soạn nháp báo cáo và slide; chi tiết ở mục 7.3 của báo cáo."],
               "notes": "Đây là các tài liệu chính, danh sách đầy đủ có trong báo cáo. Nhóm em có dùng công cụ AI hỗ trợ và đã khai báo ở đây."})
     s.append({"key": "chung-thanks", "title": "Cảm ơn thầy và các bạn đã lắng nghe",
-              "bullets": ["Nhóm xin nhận câu hỏi và góp ý", f"Mã nguồn, báo cáo, slide và demo: {REPO}"],
-              "notes": "Nhóm em xin hết. Cảm ơn thầy và các bạn, nhóm em xin nhận câu hỏi."})
+              "bullets": [f"Mã nguồn, báo cáo, slide và demo: {REPO}"],
+              "notes": "Nhóm em xin hết. Cảm ơn thầy và các bạn đã lắng nghe."})
     return _own(s)
 
 

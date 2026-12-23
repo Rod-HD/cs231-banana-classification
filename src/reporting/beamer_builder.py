@@ -75,6 +75,19 @@ def _image(path, slides_dir: Path, width="\\linewidth", height="0.74\\textheight
     return f"\\begin{{center}}\\includegraphics[width={width},height={height},keepaspectratio]{{{rel}}}\\end{{center}}"
 
 
+def _flow(boxes) -> str:
+    """Sơ đồ các bước: hộp bo góc nối bằng mũi tên (TikZ), tự thu nhỏ cho vừa bề ngang; xuống dòng trong hộp bằng \\n."""
+    out = []
+    for i, b in enumerate(boxes):
+        pos = f", right=5mm of f{i - 1}" if i else ""
+        body = " \\\\ ".join(esc(l) for l in b.split("\n"))
+        out.append(f"\\node[flowbox{pos}] (f{i}) {{{body}}};")
+        if i:
+            out.append(f"\\draw[flowarrow] (f{i - 1}) -- (f{i});")
+    return ("\\begin{center}\\begin{adjustbox}{max width=\\linewidth}\n\\begin{tikzpicture}[flowbox/.style={draw=uitblue, rounded corners=2pt, align=center, inner sep=5pt},"
+            " flowarrow/.style={->, >=stealth, uitblue, thick}]\n" + "\n".join(out) + "\n\\end{tikzpicture}\n\\end{adjustbox}\\end{center}")
+
+
 def _notes(s) -> str:
     """Trang ghi chú: lời nói, lý giải "vì sao" (trường why, không in lên slide), câu chuyển sang người sau."""
     parts = [s.get("notes", "")]
@@ -124,6 +137,10 @@ def frame(s, slides_dir: Path) -> str:
     size = "\\small" if side or len(s.get("bullets") or []) > 6 else ""
     if s.get("lead"):                                    # một dòng dẫn phía trên bảng hoặc hình (ví dụ "Cấu hình: ...")
         out.append("{\\small " + esc(s["lead"]) + "\\par}")
+    if s.get("flow"):                                    # sơ đồ bước ở đầu trang, rồi tới bảng hoặc chữ
+        out.append(_flow(s["flow"]))
+    if s.get("sub"):                                     # một dòng tiêu đề đậm phía trên các gạch đầu dòng
+        out.append("{\\bfseries " + esc(s["sub"]) + "\\par}")
     if s.get("table") and s.get("image") and s.get("stack"):     # bảng rộng hết khung, hình ở dưới, rồi chữ
         out.append(_table(s, s.get("tab_h", "0.3\\textheight")))
         out.append(_image(s["image"], slides_dir, height=s.get("img_h", "0.4\\textheight")))
@@ -180,6 +197,8 @@ def build_tex(slides: list[dict], out_tex: Path, title: str, subtitle: str = "",
 \\usepackage{{lmodern}}
 \\usepackage{{array,booktabs,adjustbox,colortbl}}
 \\usepackage[table]{{xcolor}}
+\\usepackage{{tikz}}
+\\usetikzlibrary{{positioning}}
 \\usetheme{{UIT}}
 \\AtBeginSection[]{{\\begin{{frame}}\\vfill\\centering{{\\usebeamerfont{{title}}\\usebeamercolor[fg]{{structure}}\\insertsectionhead}}\\vfill\\end{{frame}}}}
 \\ifdefined\\shownotes\\setbeameroption{{show notes}}\\else\\setbeameroption{{hide notes}}\\fi

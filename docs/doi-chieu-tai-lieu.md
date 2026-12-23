@@ -1022,3 +1022,19 @@ Link: <https://arxiv.org/abs/1906.02569>
 - [25] Matplotlib: vẽ mọi biểu đồ. Code: `src/core/report_utils.py`. Link: <https://matplotlib.org/stable/project/citing.html>. Báo cáo: mục 5.3.
 - [28] NumPy: tính toán mảng, dùng ở mọi file đặc trưng. Link: <https://www.nature.com/articles/s41586-020-2649-2>. Báo cáo: mục 5.3.
 - [39] pandas: đọc và ghi bảng. Code: `src/core/data.py`. Link: <https://proceedings.scipy.org/articles/Majora-92bf1922-00a>. Báo cáo: mục 5.3.
+
+## Tài liệu bổ sung ngày 23/12 (đợt hai)
+
+### [46] Sad, Hoque, Zzaman (2018), thành phần dinh dưỡng của các giống chuối
+
+- **Dùng ở đâu:** lý do chọn đề tài (slide nộp trang 4; báo cáo mục 2.1).
+- **Link:** <https://doi.org/10.7455/ijfs/7.2.2018.a8> (mở ra trang bài báo của International Journal of Food Studies).
+- **Tìm bằng Ctrl+F trong phần Abstract:** "four local varieties of banana", "Sagor, Champa, Shail and Bichi", "protein, fat, moisture, ash and carbohydrate".
+- **Nội dung dùng:** thành phần hóa lý và hoạt tính chống oxy hóa của thịt quả khác nhau giữa các giống. Bài này không dùng cho phần code.
+
+### [47] Zhang, Lipton, Li, Smola (2023), Dive into Deep Learning
+
+- **Dùng ở đâu:** hình kiến trúc LeNet-5 trên trang "LeNet: ý tưởng" (slide nộp trang 26); báo cáo mục 4.3.1 và 7.2 có ghi nguồn.
+- **Link:** <https://commons.wikimedia.org/wiki/File:LeNet-5_architecture.svg> (trang ghi tác giả và giấy phép CC BY-SA 4.0).
+- **File trong repo:** `slides/figures/lenet5_d2l.png` (chỉ cắt lề trắng).
+

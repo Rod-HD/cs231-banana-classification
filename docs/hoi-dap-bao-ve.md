@@ -272,3 +272,30 @@ Theo macro-F1 trên val: sau mỗi epoch tính macro-F1 val, lưu trọng số t
 
 **8. Muốn đổi từ 4 lớp thành 2 lớp thì sửa gì trong code?**
 Sửa danh sách `CLASS_NAMES` trong `src/config.py` còn 2 tên và để 2 thư mục ảnh tương ứng; lớp ra của mạng là `Dense(N_CLASSES, activation="softmax")` với `N_CLASSES` ở đầu `src/models/cnn/models.py`, đổi thành 2. Hàm mất mát `sparse_categorical_crossentropy` giữ nguyên. Phần độ đo tự theo vì `compute_metrics` lấy số lớp từ `CLASS_NAMES`.
+
+## H. Câu hỏi bổ sung ngày 23/12 (đề tài, độ đo, kết quả 100%, demo)
+
+**1. Vì sao cần xác định giống chuối?**
+Mỗi giống chuối có thành phần dinh dưỡng khác nhau. Khảo sát bốn giống ở Bangladesh (có Sagor, Champa) cho thấy lượng đạm, chất béo, carbohydrate, tro và hoạt tính chống oxy hóa của thịt quả khác nhau giữa các giống [46]. Muốn chọn chuối đúng nhu cầu ăn uống hay chế biến thì trước hết phải biết quả thuộc giống nào.
+
+**2. Bốn giống này tiếng Việt gọi là gì, ở Việt Nam có bán không?**
+"Kola" trong tiếng Bengal nghĩa là "chuối", nên có thể đọc là chuối Sagor, chuối Sabri, chuối Champa, chuối Bangla. Đây là tên giống địa phương của Bangladesh, không có tên tiếng Việt chính thức, và nhóm không tìm thấy nguồn nào nói bốn giống này được bán ở Việt Nam. Theo bài báo mô tả bộ dữ liệu [12]: Sagor là *Musa acuminata*, quả vừa đến to, chín vàng tươi; Sabri (còn gọi Malbhog, Martaman) quả ngắn đến vừa, vỏ mỏng, ngọt; Champa (Chini Champa) quả ngắn, vàng óng, vị hơi chua; Bangla quả ngắn đến vừa, rất ngọt, hay có hạt. Xét về nhóm bộ gen thì Sagor cùng nhóm AAA với chuối tiêu (chuối già) ở Việt Nam, nhưng không phải cùng một giống.
+
+**3. Ghép đặc trưng là gì? Bỏ đi được không?**
+Ghép đặc trưng là nối vector màu (histogram H-S, 64 chiều) với vector HOG (3780 chiều) thành một vector 3844 chiều rồi mới đưa vào bộ phân lớp. Nó là một mô hình thứ tư trong nhóm truyền thống, chạy song song: ba mô hình đơn (màu, cạnh, HOG) vẫn được huấn luyện và chấm riêng. Lý do làm: màu không biết hình dáng, HOG không biết màu, và thực nghiệm cho thấy ghép tốt hơn từng phần (dev: 0.9964 so với 0.9854 của histogram H-S và 0.9861 của HOG). Bỏ đi thì đồ án vẫn đủ các phương pháp của môn học, chỉ mất mô hình có điểm cao nhất và mất câu trả lời cho câu hỏi "màu và hình dạng có bù nhau không".
+
+**4. Macro-F1 là gì, có trong bài giảng không, vì sao dùng?**
+Có trong bài giảng (bài Classification, phần độ đo macro-average). Tính F1 riêng cho từng lớp rồi lấy trung bình cộng, nên mỗi giống có trọng số bằng nhau. Nhóm dùng vì dữ liệu lệch lớp: Champa có 994 ảnh, Bangla chỉ 444. Mô hình luôn đoán Champa vẫn có accuracy 0.4024 nhưng macro-F1 chỉ 0.1435. Slide và báo cáo vẫn ghi cả accuracy, precision, recall, F1 và ma trận nhầm lẫn; macro-F1 là độ đo dùng để chọn mô hình.
+
+**5. Mô hình ghép đúng 371/371 ảnh test, có đáng tin không?**
+Kết quả tái lập được: tính lại đặc trưng từ ảnh gốc, học trên 2100 ảnh dev, vẫn đúng 371/371. Không thấy rò rỉ: tập test và dev không trùng file, bộ chuẩn hóa chỉ tính trên dev, và khi xáo ngẫu nhiên nhãn thì macro-F1 test rơi về mức đoán mò (khoảng 0.24). Nhưng 100% có phần may: chấm 5-fold trên dev vẫn sai 7/2100 ảnh, và khi chia lại ngẫu nhiên 20 lần thì số ảnh sai trên phần kiểm tra là từ 0 đến 3 (8 lần không sai ảnh nào). Bài toán dễ vì ảnh chụp trong điều kiện cố định và nền của mỗi giống khác nhau (chỉ nhìn bốn góc ảnh đã đạt 0.9679). Với 25 ảnh lấy từ kết quả tìm kiếm trên web (chụp cả nải, nền khác), mô hình ghép chỉ đúng 9 ảnh, LeNet đúng 5 ảnh. Vì vậy nhóm chỉ nói "đúng hết trên tập test của bộ dữ liệu", không nói mô hình hoàn hảo.
+
+**6. Nhóm có tăng cường dữ liệu không?**
+Không. Tác giả bộ dữ liệu có kèm bản đã tăng cường, nhưng nếu chia tập sau khi tăng cường thì bản biến đổi của ảnh test lọt vào train (thí nghiệm rò rỉ dữ liệu: accuracy tăng từ 0.9776 lên 0.9992 với histogram HSV + KNN). Khi huấn luyện CNN nhóm cũng không tăng cường, để mọi mô hình học trên cùng tập ảnh gốc và giữ cách huấn luyện như bài giảng.
+
+**7. Có so với bài báo trên cùng bộ dữ liệu không?**
+Có đối chiếu cách làm, không so trực tiếp con số. Bài [12] chỉ mô tả dữ liệu, không huấn luyện mô hình. Bài [13] (Ergün, 2025) dùng Vision Transformer để rút đặc trưng rồi SVM, chấm 5-fold trên bản đã tăng cường, công bố accuracy 99.70%. Cách chia đó để ảnh gốc và bản biến đổi của nó nằm ở hai phía, nên con số không so thẳng được với kết quả của nhóm (chia trên ảnh gốc).
+
+**8. Demo chạy mô hình nào, xử lý ảnh ra sao?**
+Demo có hai mô hình: LeNet và mô hình ghép (histogram H-S + HOG + Logistic Regression). Ảnh đưa vào được đổi sang RGB và resize về 256 × 256 (hàm `to_rgb256` trong `app/core.py`). Với mô hình ghép: tính histogram H-S và HOG, chuẩn hóa từng phần bằng số liệu đã lưu lúc huấn luyện, Logistic Regression cho xác suất bốn lớp. Với LeNet: resize về 128 × 128, mạng tự chia 255 rồi qua hai lần tích chập, pooling và các lớp Dense, lớp softmax cho xác suất bốn lớp. Chương trình hiện giống có xác suất cao nhất, thời gian dự đoán, và cảnh báo khi xác suất cao nhất dưới 0.6.
+

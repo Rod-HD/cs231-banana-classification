@@ -22,7 +22,7 @@ TOL = 1.15               # lời nói một trang không quá số giây × WORD
 # tổng giây theo phần (khóa who), mỗi trang = số tiếng ÷ WORDS_PER_SEC (build.main_slides); ba phần riêng lệch nhau ≤ 10%
 # ((max - min) / trung bình), tổng phần chính 900-1020 s (15-17 phút). Phần chung không tính vào khối lượng của ai.
 # Sửa lời nói thì dựng lại rồi cập nhật bảng này theo bảng đầu kịch bản (tests/test_slides, tests/test_script kiểm).
-PLAN_SEC = {"chung": 328, "quocduy": 220, "thaiduy": 229, "khoa": 237}
+PLAN_SEC = {"chung": 329, "quocduy": 220, "thaiduy": 231, "khoa": 240}
 ORDER = ["chung", "thaiduy", "quocduy", "khoa"]
 
 # Thang giá trị đầu vào (params.INPUT_SCALE) → dòng code thật làm việc đó: [(file, đoạn code)]
@@ -133,7 +133,8 @@ def write_script(main, out, extra=()):
          "`docs/kich-ban-phan-co-dinh.md`. Mọi số trong lời nói đọc từ `results/` và `src/params.py` lúc dựng.", "",
          f"Phần chính có {pages[-1]} trang, tổng {sum(sec.values())} giây (khoảng {sum(sec.values()) / 60:.1f} phút). "
          f"Lời nói mỗi trang khoảng {WORDS_PER_SEC} tiếng mỗi giây, không quá số giây × {WORDS_PER_SEC} × {TOL} tiếng. "
-         "Lời nói đi theo thứ tự trên slide; chữ trong ngoặc vuông [ ] là chỉ dẫn (chỉ vào đâu, bấm gì), không đọc.", "",
+         "Lời nói đi theo thứ tự trên slide; chữ trong ngoặc vuông [ ] là chỉ dẫn (chỉ vào đâu, bấm gì), không đọc. "
+         "Trên các trang \"cách nhóm áp dụng\", chữ in đậm là chỗ nhóm làm khác bài giảng: khi nói tới thì chỉ vào chỗ in đậm; slide không ghi chữ \"khác bài giảng\".", "",
          "## 1. Phân công và thời lượng", "", "| Phần | Người nói | Trang | Số trang | Giây | Phút |", "|---|---|---|---|---|---|"]
     for k in ORDER:
         ps = [p for p, x in zip(pages, main) if part(x) == k]
